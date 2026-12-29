@@ -10,13 +10,50 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>LCK 2027 Pro Manager — 가로모드 · 2인 감독 에디션</title>
+  <title>LCK 2027 Pro Manager v2.0 — 가로모드 · 2인 감독 에디션</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
+
+    /* Theme Tokens (only applied when user explicitly toggles theme or outside host vars) */
+    body[data-theme="dark"] {
+      --bg: #0d1117;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --card-bg: #151b24;
+      --sub-bg: #1c2432;
+      --side-bg: #11161f;
+      --brd: #283344;
+      --sub-brd: #222c3c;
+      --pri: #2563eb;
+      --pri-fg: #ffffff;
+      --sec: #232d3d;
+      --sec-fg: #e2e8f0;
+      --ok: #22c55e;
+      --wrn: #f59e0b;
+      --err: #ef4444;
+    }
+    body[data-theme="light"] {
+      --bg: #f1f5f9;
+      --fg: #0f172a;
+      --muted: #475569;
+      --card-bg: #ffffff;
+      --sub-bg: #f8fafc;
+      --side-bg: #e2e8f0;
+      --brd: #cbd5e1;
+      --sub-brd: #e2e8f0;
+      --pri: #2563eb;
+      --pri-fg: #ffffff;
+      --sec: #e2e8f0;
+      --sec-fg: #0f172a;
+      --ok: #16a34a;
+      --wrn: #d97706;
+      --err: #dc2626;
+    }
+
     html, body {
       margin: 0; padding: 0;
-      background: var(--background, #0d1117);
-      color: var(--foreground, #f1f5f9);
+      background: var(--bg, var(--background, #0d1117));
+      color: var(--fg, var(--foreground, #f1f5f9));
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
       font-size: 13px;
       line-height: 1.4;
@@ -26,18 +63,17 @@
     }
     button, input, select, textarea { font-family: inherit; color: inherit; }
     button { cursor: pointer; border: none; background: transparent; padding: 0; }
-    button:disabled { cursor: not-allowed; opacity: 0.42; }
+    button:disabled { cursor: not-allowed; opacity: 0.38; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
     .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: var(--border, #2e3847); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb { background: var(--brd, var(--border, #2e3847)); border-radius: 99px; }
 
-    /* Portrait helper banner on narrow phones */
     #portrait-hint {
       display: none;
-      background: var(--warning, #f59e0b);
+      background: var(--wrn, #f59e0b);
       color: #111827;
       font-size: 12px;
       font-weight: 700;
@@ -60,14 +96,14 @@
       margin: 0 auto;
     }
     .sidebar {
-      width: 162px;
+      width: 164px;
       flex-shrink: 0;
-      background: var(--sidebar, var(--card, #131820));
-      border-right: 1px solid var(--border, #263040);
-      padding: 10px 8px;
+      background: var(--side-bg, var(--sidebar, #11161f));
+      border-right: 1px solid var(--brd, var(--border, #283344));
+      padding: 9px 8px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       position: sticky;
       top: 0;
       height: 100dvh;
@@ -83,97 +119,79 @@
       overflow-y: auto;
     }
     @media (max-width: 720px) {
-      .sidebar { width: 132px; padding: 8px 6px; }
+      .sidebar { width: 136px; padding: 8px 6px; }
       .main-area { padding: 8px; }
     }
     @media (orientation: portrait) and (max-width: 560px) {
       .shell { flex-direction: column; }
       .sidebar {
         width: 100%; height: auto; position: static;
-        border-right: none; border-bottom: 1px solid var(--border, #263040);
+        border-right: none; border-bottom: 1px solid var(--brd, #283344);
         flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between;
       }
       .side-nav { flex-direction: row !important; overflow-x: auto; width: 100%; }
-      .side-footer { flex-direction: row !important; width: 100%; }
+      .side-footer { flex-direction: row !important; flex-wrap: wrap; width: 100%; }
     }
 
-    /* Cards & Surfaces */
     .card {
-      background: var(--card, #161c26);
-      border: 1px solid var(--border, #263040);
+      background: var(--card-bg, var(--card, #151b24));
+      border: 1px solid var(--brd, var(--border, #283344));
       border-radius: 10px;
       padding: 11px 12px;
     }
     .subcard {
-      background: var(--content, #1c2330);
-      border: 1px solid var(--card-border, var(--border, #242e3d));
+      background: var(--sub-bg, var(--content, #1c2432));
+      border: 1px solid var(--sub-brd, var(--card-border, #222c3c));
       border-radius: 8px;
       padding: 8px 10px;
     }
 
-    /* Buttons */
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      transition: opacity 0.14s, background-color 0.14s, border-color 0.14s, transform 0.1s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 7px 11px; border-radius: 8px;
+      font-size: 12px; font-weight: 700;
+      transition: opacity 0.14s, background-color 0.14s, transform 0.1s;
       white-space: nowrap;
     }
     .btn:active:not(:disabled) { transform: scale(0.98); }
-    .btn-primary { background: var(--primary, #2563eb); color: var(--primary-foreground, #ffffff); }
+    .btn-primary { background: var(--pri, var(--primary, #2563eb)); color: var(--pri-fg, #ffffff); }
     .btn-primary:hover:not(:disabled) { opacity: 0.92; }
     .btn-sec {
-      background: var(--secondary, #232c3b);
-      color: var(--secondary-foreground, #e2e8f0);
-      border: 1px solid var(--border, #2d384a);
+      background: var(--sec, var(--secondary, #232d3d));
+      color: var(--sec-fg, var(--secondary-foreground, #e2e8f0));
+      border: 1px solid var(--brd, var(--border, #283344));
     }
-    .btn-sec:hover:not(:disabled) { opacity: 0.9; }
+    .btn-sec:hover:not(:disabled) { opacity: 0.88; }
     .btn-warn { background: #f59e0b; color: #111827; }
-    .btn-danger { background: rgba(239, 68, 68, 0.16); color: var(--error, #ef4444); border: 1px solid rgba(239, 68, 68, 0.35); }
-    .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 6px; }
+    .btn-ok { background: #16a34a; color: #ffffff; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--err, #ef4444); border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-sm { padding: 5px 8px; font-size: 12px; border-radius: 6px; }
 
     .nav-btn {
-      width: 100%;
-      text-align: left;
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted-foreground, #94a3b8);
-      border: 1px solid transparent;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      white-space: nowrap;
+      width: 100%; text-align: left; padding: 7px 9px; border-radius: 8px;
+      font-size: 12px; font-weight: 700;
+      color: var(--muted, var(--muted-foreground, #94a3b8));
+      display: flex; align-items: center; justify-content: space-between; gap: 5px; white-space: nowrap;
     }
-    .nav-btn:hover { background: var(--secondary, #232c3b); color: var(--foreground, #f1f5f9); }
-    .nav-btn.active {
-      background: var(--primary, #2563eb);
-      color: var(--primary-foreground, #ffffff);
-    }
+    .nav-btn:hover { background: var(--sec, #232d3d); color: var(--fg, #f1f5f9); }
+    .nav-btn.active { background: var(--pri, #2563eb); color: var(--pri-fg, #ffffff); }
 
-    /* Typography helpers */
-    .muted { color: var(--muted-foreground, #94a3b8); }
-    .c-primary { color: var(--primary, #3b82f6); }
-    .c-success { color: var(--success, #22c55e); }
-    .c-warn { color: var(--warning, #f59e0b); }
-    .c-err { color: var(--error, #ef4444); }
+    .muted { color: var(--muted, var(--muted-foreground, #94a3b8)); }
+    .c-primary { color: var(--pri, #3b82f6); }
+    .c-success { color: var(--ok, #22c55e); }
+    .c-warn { color: var(--wrn, #f59e0b); }
+    .c-err { color: var(--err, #ef4444); }
 
     .badge {
       display: inline-flex; align-items: center; gap: 3px;
       padding: 2px 7px; border-radius: 5px;
       font-size: 12px; font-weight: 700; white-space: nowrap;
     }
-    .badge-sec { background: var(--secondary, #232c3b); color: var(--secondary-foreground, #e2e8f0); }
+    .badge-sec { background: var(--sec, #232d3d); color: var(--sec-fg, #e2e8f0); }
     .badge-p1 { background: #2563eb; color: #ffffff; }
     .badge-p2 { background: #d97706; color: #ffffff; }
     .badge-derby { background: linear-gradient(90deg, #dc2626, #d97706); color: #ffffff; }
+    .badge-exp { background: rgba(239, 68, 68, 0.18); color: var(--err, #ef4444); border: 1px solid rgba(239, 68, 68, 0.35); }
 
     .team-dot { width: 10px; height: 10px; border-radius: 99px; flex-shrink: 0; display: inline-block; }
     .team-crest {
@@ -182,7 +200,6 @@
       letter-spacing: -0.02em;
     }
 
-    /* Grids */
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
@@ -191,109 +208,76 @@
       .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
-    /* Setup Screen (Landscape 2-column) */
-    .setup-wrap {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .team-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-      gap: 9px;
-    }
+    .setup-wrap { max-width: 1220px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 9px; }
 
-    /* Draft Landscape 3-column (fits 1 landscape screen!) */
+    /* Draft Landscape 3-column */
     .draft-wrap {
-      padding: 8px 10px;
-      max-width: 1400px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-height: 100dvh;
+      padding: 8px 10px; max-width: 1420px; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 8px; min-height: 100dvh;
     }
-    .draft-grid {
-      display: grid;
-      grid-template-columns: 235px minmax(0, 1fr) 235px;
-      gap: 8px;
-      align-items: start;
-    }
+    .draft-grid { display: grid; grid-template-columns: 248px minmax(0, 1fr) 248px; gap: 8px; align-items: start; }
     .champ-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-      gap: 6px;
-      max-height: calc(100dvh - 155px);
-      overflow-y: auto;
-      padding-right: 2px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 6px; max-height: calc(100dvh - 175px); overflow-y: auto; padding-right: 2px;
     }
     .champ-btn {
-      background: var(--content, #1c2330);
-      border: 1px solid var(--border, #2a3444);
-      border-radius: 7px;
-      padding: 6px 7px;
-      text-align: left;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
+      background: var(--sub-bg, #1c2432);
+      border: 1px solid var(--brd, #283344);
+      border-radius: 7px; padding: 6px 7px; text-align: left;
+      display: flex; flex-direction: column; gap: 2px;
       transition: border-color 0.12s, background-color 0.12s;
     }
-    .champ-btn:hover:not(:disabled) {
-      border-color: var(--primary, #3b82f6);
-      background: var(--secondary, #232c3b);
+    .champ-btn:hover:not(:disabled) { border-color: var(--pri, #3b82f6); background: var(--sec, #232d3d); }
+    .ban-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+    .ban-pill {
+      background: var(--sub-bg, #1c2432); border: 1px solid var(--sub-brd, #222c3c);
+      border-radius: 5px; padding: 2px 3px; text-align: center; font-size: 12px;
     }
-    @media (max-width: 780px) {
-      .draft-grid { grid-template-columns: 195px minmax(0, 1fr) 195px; gap: 6px; }
+    .slot-waiting {
+      background: var(--sub-bg, #1c2432);
+      border: 1px dashed var(--brd, #283344);
+      border-radius: 7px; padding: 5px 7px;
+    }
+    .slot-picked-blue {
+      background: rgba(37, 99, 235, 0.14);
+      border: 1.5px solid #3b82f6;
+      border-radius: 7px; padding: 5px 7px;
+    }
+    .slot-picked-red {
+      background: rgba(220, 38, 38, 0.14);
+      border: 1.5px solid #ef4444;
+      border-radius: 7px; padding: 5px 7px;
+    }
+
+    @media (max-width: 820px) {
+      .draft-grid { grid-template-columns: 206px minmax(0, 1fr) 206px; gap: 6px; }
     }
     @media (max-width: 600px) {
       .draft-grid { grid-template-columns: 1fr; }
       .champ-grid { max-height: 260px; }
     }
 
-    /* Live Match Landscape 2-column (fits 1 landscape screen!) */
+    /* Live Match Landscape */
     .live-wrap {
-      padding: 8px 10px;
-      max-width: 1400px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-height: 100dvh;
+      padding: 8px 10px; max-width: 1400px; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 8px; min-height: 100dvh;
     }
-    .live-grid {
-      display: grid;
-      grid-template-columns: 295px minmax(0, 1fr);
-      gap: 8px;
-      align-items: start;
-    }
-    @media (min-width: 1024px) {
-      .live-grid { grid-template-columns: 340px minmax(0, 1fr); }
-    }
-    @media (max-width: 640px) {
-      .live-grid { grid-template-columns: 1fr; }
-    }
+    .live-grid { display: grid; grid-template-columns: 295px minmax(0, 1fr); gap: 8px; align-items: start; }
+    @media (min-width: 1024px) { .live-grid { grid-template-columns: 340px minmax(0, 1fr); } }
+    @media (max-width: 640px) { .live-grid { grid-template-columns: 1fr; } }
 
-    /* Tables */
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 6px 6px; text-align: left; border-bottom: 1px solid var(--card-border, var(--border, #232d3d)); }
-    th { color: var(--muted-foreground, #94a3b8); font-weight: 700; }
+    th, td { padding: 6px 6px; text-align: left; border-bottom: 1px solid var(--sub-brd, #222c3c); }
+    th { color: var(--muted, #94a3b8); font-weight: 700; }
 
-    /* Inputs */
     .input {
-      background: var(--content, #1c2330);
-      border: 1px solid var(--border, #2c3748);
-      border-radius: 7px;
-      padding: 6px 9px;
-      font-size: 12px;
-      font-weight: 600;
-      width: 100%;
+      background: var(--sub-bg, #1c2432);
+      border: 1px solid var(--brd, #283344);
+      border-radius: 7px; padding: 6px 9px; font-size: 12px; font-weight: 600; width: 100%;
     }
-    .input:focus { outline: 2px solid var(--primary, #3b82f6); outline-offset: -1px; }
+    .input:focus { outline: 2px solid var(--pri, #3b82f6); outline-offset: -1px; }
 
-    /* Modal & Toast */
     #modal-root {
       position: fixed; inset: 0; z-index: 60;
       display: none; align-items: center; justify-content: center;
@@ -302,17 +286,10 @@
     }
     #modal-root.open { display: flex; }
     .modal-box {
-      background: var(--card, #161c26);
-      border: 1px solid var(--border, #2d384a);
-      border-radius: 12px;
-      padding: 16px;
-      width: 100%;
-      max-width: 460px;
-      max-height: 90dvh;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      background: var(--card-bg, #151b24);
+      border: 1px solid var(--brd, #283344);
+      border-radius: 12px; padding: 15px; width: 100%; max-width: 500px;
+      max-height: 90dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 11px;
     }
     #toast-root {
       position: fixed; bottom: 12px; right: 12px; z-index: 70;
@@ -320,23 +297,18 @@
     }
     .toast {
       pointer-events: auto;
-      background: var(--card, #161c26);
-      border: 1px solid var(--primary, #3b82f6);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
-      max-width: 310px;
+      background: var(--card-bg, #151b24);
+      border: 1px solid var(--pri, #3b82f6);
+      border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); max-width: 320px;
     }
-
     @keyframes pulseSoft { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
     .pulse { animation: pulseSoft 1.6s ease-in-out infinite; }
   </style>
 </head>
-<body>
+<body data-theme="dark">
   <div id="portrait-hint">
-    <span>📱 가로 모드로 돌리면 밴픽·협곡 화면을 훨씬 편하게 볼 수 있습니다!</span>
+    <span>📱 가로 모드로 돌리면 밴픽·협곡 화면을 한눈에 볼 수 있습니다!</span>
     <button onclick="window._app.enterFullscreenLandscape()" class="btn btn-sm" style="background:#111827;color:#fff;">가로 전체화면</button>
   </div>
   <div id="app"></div>
@@ -347,14 +319,20 @@
 (() => {
   'use strict';
 
+  const APP_VERSION = 'v2.0';
   const SAVE_KEY = 'lck_2027_fm_landscape_v2';
+  const SLOTS_KEY = 'lck_2027_fm_slots_v2';
+  const SESSION_KEY = 'lck_2027_fm_session_v2';
+  const THEME_KEY = 'lck_2027_fm_theme_v2';
+
   const ROLES = ['TOP', 'JGL', 'MID', 'BOT', 'SUP'];
   const ROLE_KR = { TOP: '탑', JGL: '정글', MID: '미드', BOT: '원딜', SUP: '서폿' };
   const ROLE_SHORT = { TOP: 'T', JGL: 'J', MID: 'M', BOT: 'A', SUP: 'S' };
   const ROLE_COLOR = { TOP: '#ef4444', JGL: '#10b981', MID: '#3b82f6', BOT: '#f59e0b', SUP: '#06b6d4' };
 
-  // 40 Pro-Meta Champions (8 per role)
+  // 110 Pro-Meta Champions (22 per role — Bo5 Fearless Game 5 + 10 Bans proof!)
   const CHAMPIONS = [
+    // TOP (22)
     { id: 'ksante', name: '크산테', role: 'TOP', tag: '탱커·한타', early: 6, mid: 9, late: 9, tf: 9, counters: ['renekton', 'gnar'] },
     { id: 'rumble', name: '럼블', role: 'TOP', tag: '초반·한타', early: 9, mid: 9, late: 7, tf: 10, counters: ['ksante', 'jax'] },
     { id: 'jax', name: '잭스', role: 'TOP', tag: '사이드·후반', early: 6, mid: 8, late: 10, tf: 7, counters: ['ambessa', 'jayce'] },
@@ -362,8 +340,23 @@
     { id: 'jayce', name: '제이스', role: 'TOP', tag: '초반·포킹', early: 10, mid: 8, late: 6, tf: 6, counters: ['rumble', 'aatrox'] },
     { id: 'aatrox', name: '아트록스', role: 'TOP', tag: '교전·한타', early: 7, mid: 9, late: 8, tf: 9, counters: ['ksante', 'jax'] },
     { id: 'ambessa', name: '암베사', role: 'TOP', tag: '돌진·캐리', early: 7, mid: 9, late: 9, tf: 8, counters: ['jayce', 'gnar'] },
-    { id: 'renekton', name: '레넥톤', role: 'TOP', tag: '초반·다이브', early: 9, mid: 8, late: 5, tf: 7, counters: ['ambessa', 'jax'] },
+    { id: 'renekton', name: '레넥톤', role: 'TOP', tag: '초반·다이브', early: 9, mid: 8, late: 5, tf: 7, counters: ['ambessa', 'camille'] },
+    { id: 'camille', name: '카밀', role: 'TOP', tag: '사이드·암살', early: 6, mid: 9, late: 9, tf: 7, counters: ['gnar', 'jayce'] },
+    { id: 'ornn', name: '오른', role: 'TOP', tag: '탱커·후반', early: 6, mid: 8, late: 10, tf: 10, counters: ['rumble', 'jayce'] },
+    { id: 'gwen', name: '그웬', role: 'TOP', tag: '안티탱·후반', early: 6, mid: 8, late: 10, tf: 8, counters: ['ksante', 'ornn'] },
+    { id: 'fiora', name: '피오라', role: 'TOP', tag: '스플릿·1v1', early: 7, mid: 8, late: 10, tf: 6, counters: ['aatrox', 'ksante'] },
+    { id: 'gragas', name: '그라가스', role: 'TOP', tag: '받아치기·유틸', early: 7, mid: 9, late: 8, tf: 9, counters: ['jax', 'ambessa'] },
+    { id: 'kennen', name: '케넨', role: 'TOP', tag: '광역·한타', early: 8, mid: 9, late: 8, tf: 10, counters: ['renekton', 'fiora'] },
+    { id: 'sion', name: '사이온', role: 'TOP', tag: '탱커·라인전', early: 6, mid: 8, late: 9, tf: 9, counters: ['kennen', 'jayce'] },
+    { id: 'aurora', name: '오로라', role: 'TOP', tag: '교전·한타', early: 8, mid: 9, late: 8, tf: 9, counters: ['ornn', 'sion'] },
+    { id: 'mordekaiser', name: '모데카이저', role: 'TOP', tag: '교전·격리', early: 7, mid: 9, late: 8, tf: 8, counters: ['ksante', 'ornn'] },
+    { id: 'poppy_top', name: '뽀삐(탑)', role: 'TOP', tag: '탱커·카운터', early: 7, mid: 8, late: 8, tf: 9, counters: ['ambessa', 'camille'] },
+    { id: 'gangplank', name: '갱플랭크', role: 'TOP', tag: '후반·광역딜', early: 6, mid: 8, late: 10, tf: 9, counters: ['gragas', 'sion'] },
+    { id: 'vladimir', name: '블라디미르', role: 'TOP', tag: '극후반·한타', early: 5, mid: 8, late: 10, tf: 10, counters: ['kennen', 'gragas'] },
+    { id: 'olaf', name: '올라프', role: 'TOP', tag: '초반·돌진', early: 9, mid: 8, late: 6, tf: 7, counters: ['mordekaiser', 'sion'] },
+    { id: 'darius', name: '다리우스', role: 'TOP', tag: '초반·라인전', early: 9, mid: 8, late: 6, tf: 7, counters: ['sion', 'ornn'] },
 
+    // JGL (22)
     { id: 'leesin', name: '리 신', role: 'JGL', tag: '초반·변수', early: 10, mid: 8, late: 6, tf: 7, counters: ['nidalee', 'viego'] },
     { id: 'viego', name: '비에고', role: 'JGL', tag: '교전·캐리', early: 7, mid: 9, late: 9, tf: 9, counters: ['sejuani', 'maokai'] },
     { id: 'sejuani', name: '세주아니', role: 'JGL', tag: '탱커·이니시', early: 7, mid: 8, late: 8, tf: 9, counters: ['leesin', 'xinzhao'] },
@@ -372,7 +365,22 @@
     { id: 'xinzhao', name: '신 짜오', role: 'JGL', tag: '초반·소규모', early: 9, mid: 9, late: 6, tf: 8, counters: ['maokai', 'viego'] },
     { id: 'nocturne', name: '녹턴', role: 'JGL', tag: '글로벌·돌진', early: 7, mid: 9, late: 7, tf: 8, counters: ['nidalee', 'leesin'] },
     { id: 'nidalee', name: '니달리', role: 'JGL', tag: '초반·스노우볼', early: 10, mid: 8, late: 5, tf: 6, counters: ['sejuani', 'maokai'] },
+    { id: 'wukong', name: '오공', role: 'JGL', tag: '중반·한타', early: 7, mid: 10, late: 8, tf: 10, counters: ['leesin', 'xinzhao'] },
+    { id: 'skarner', name: '스카너', role: 'JGL', tag: '탱커·이니시', early: 7, mid: 9, late: 9, tf: 10, counters: ['viego', 'wukong'] },
+    { id: 'jarvan', name: '자르반 4세', role: 'JGL', tag: '초반·이니시', early: 9, mid: 9, late: 7, tf: 9, counters: ['nidalee', 'zyra'] },
+    { id: 'poppy', name: '뽀삐', role: 'JGL', tag: '받아치기·변수', early: 8, mid: 9, late: 8, tf: 9, counters: ['leesin', 'jarvan'] },
+    { id: 'zyra', name: '자이라', role: 'JGL', tag: '정글링·장악', early: 9, mid: 9, late: 7, tf: 8, counters: ['skarner', 'sejuani'] },
+    { id: 'lillia', name: '릴리아', role: 'JGL', tag: '후반·지속딜', early: 6, mid: 8, late: 10, tf: 9, counters: ['skarner', 'maokai'] },
+    { id: 'kindred', name: '킨드레드', role: 'JGL', tag: '캐리·변수', early: 8, mid: 9, late: 9, tf: 8, counters: ['sejuani', 'lillia'] },
+    { id: 'pantheon', name: '판테온', role: 'JGL', tag: '초반·글로벌', early: 9, mid: 9, late: 6, tf: 7, counters: ['kindred', 'lillia'] },
+    { id: 'elise', name: '엘리스', role: 'JGL', tag: '초반·다이브', early: 10, mid: 7, late: 5, tf: 6, counters: ['lillia', 'viego'] },
+    { id: 'ivern', name: '아이번', role: 'JGL', tag: '유틸·보호', early: 7, mid: 9, late: 9, tf: 9, counters: ['vi', 'jarvan'] },
+    { id: 'brand', name: '브랜드', role: 'JGL', tag: '광역딜·한타', early: 7, mid: 9, late: 9, tf: 10, counters: ['sejuani', 'skarner'] },
+    { id: 'trundle', name: '트런들', role: 'JGL', tag: '안티탱·소규모', early: 8, mid: 8, late: 8, tf: 7, counters: ['sejuani', 'skarner'] },
+    { id: 'graves', name: '그레이브즈', role: 'JGL', tag: '성장·캐리', early: 8, mid: 9, late: 9, tf: 8, counters: ['trundle', 'xinzhao'] },
+    { id: 'naafiri', name: '나피리', role: 'JGL', tag: '암살·돌진', early: 8, mid: 9, late: 7, tf: 7, counters: ['zyra', 'brand'] },
 
+    // MID (22)
     { id: 'azir', name: '아지르', role: 'MID', tag: '후반·한타', early: 7, mid: 8, late: 10, tf: 10, counters: ['orianna', 'viktor'] },
     { id: 'orianna', name: '오리아나', role: 'MID', tag: '밸런스·한타', early: 8, mid: 9, late: 9, tf: 10, counters: ['ahri', 'taliyah'] },
     { id: 'ahri', name: '아리', role: 'MID', tag: '메이킹·로밍', early: 8, mid: 9, late: 7, tf: 8, counters: ['taliyah', 'viktor'] },
@@ -381,7 +389,22 @@
     { id: 'taliyah', name: '탈리야', role: 'MID', tag: '운영·합류', early: 8, mid: 9, late: 8, tf: 9, counters: ['sylas', 'yone'] },
     { id: 'leblanc', name: '르블랑', role: 'MID', tag: '초반·암살', early: 10, mid: 9, late: 6, tf: 6, counters: ['azir', 'taliyah'] },
     { id: 'viktor', name: '빅토르', role: 'MID', tag: '후반·지속딜', early: 7, mid: 8, late: 10, tf: 9, counters: ['sylas', 'leblanc'] },
+    { id: 'akali', name: '아칼리', role: 'MID', tag: '암살·교전', early: 7, mid: 10, late: 8, tf: 8, counters: ['azir', 'yone'] },
+    { id: 'galio', name: '갈리오', role: 'MID', tag: '합류·받아치기', early: 7, mid: 9, late: 8, tf: 10, counters: ['akali', 'leblanc'] },
+    { id: 'syndra', name: '신드라', role: 'MID', tag: '라인전·폭딜', early: 9, mid: 9, late: 8, tf: 8, counters: ['orianna', 'hwei'] },
+    { id: 'hwei', name: '흐웨이', role: 'MID', tag: '장악·포킹', early: 8, mid: 9, late: 9, tf: 9, counters: ['galio', 'viktor'] },
+    { id: 'tristana', name: '트리스타나', role: 'MID', tag: '초반·포탑', early: 9, mid: 9, late: 8, tf: 7, counters: ['azir', 'hwei'] },
+    { id: 'ryze', name: '라이즈', role: 'MID', tag: '운영·후반', early: 6, mid: 9, late: 10, tf: 8, counters: ['sylas', 'akali'] },
+    { id: 'cassiopeia', name: '카시오페아', role: 'MID', tag: '후반·지속딜', early: 7, mid: 8, late: 10, tf: 9, counters: ['ryze', 'sylas'] },
+    { id: 'annie', name: '애니', role: 'MID', tag: '이니시·폭딜', early: 8, mid: 9, late: 8, tf: 9, counters: ['ahri', 'leblanc'] },
+    { id: 'mel', name: '멜', role: 'MID', tag: '반사·포킹', early: 8, mid: 9, late: 9, tf: 9, counters: ['syndra', 'ahri'] },
+    { id: 'corki_mid', name: '코르키(미드)', role: 'MID', tag: '중반·포킹', early: 8, mid: 10, late: 8, tf: 8, counters: ['galio', 'ryze'] },
+    { id: 'lissandra', name: '리산드라', role: 'MID', tag: '확정CC·한타', early: 7, mid: 9, late: 8, tf: 10, counters: ['akali', 'yone'] },
+    { id: 'aurelion', name: '아우렐리온 솔', role: 'MID', tag: '극후반·한타', early: 5, mid: 8, late: 10, tf: 10, counters: ['galio', 'lissandra'] },
+    { id: 'jayce_mid', name: '제이스(미드)', role: 'MID', tag: '초반·포킹', early: 10, mid: 8, late: 6, tf: 6, counters: ['aurelion', 'ryze'] },
+    { id: 'swain', name: '스웨인', role: 'MID', tag: '중반·지속한타', early: 7, mid: 9, late: 9, tf: 10, counters: ['lissandra', 'galio'] },
 
+    // BOT (22)
     { id: 'kaisa', name: '카이사', role: 'BOT', tag: '돌진·후반', early: 7, mid: 9, late: 10, tf: 9, counters: ['ezreal', 'jhin'] },
     { id: 'ezreal', name: '이즈리얼', role: 'BOT', tag: '포킹·안전', early: 8, mid: 9, late: 7, tf: 7, counters: ['varus', 'xayah'] },
     { id: 'jhin', name: '진', role: 'BOT', tag: '유틸·초반', early: 9, mid: 8, late: 7, tf: 8, counters: ['varus', 'jinx'] },
@@ -390,7 +413,22 @@
     { id: 'zeri', name: '제리', role: 'BOT', tag: '후반·한타', early: 5, mid: 8, late: 10, tf: 10, counters: ['ezreal', 'corki'] },
     { id: 'corki', name: '코르키', role: 'BOT', tag: '중반·폭딜', early: 8, mid: 10, late: 8, tf: 8, counters: ['xayah', 'jinx'] },
     { id: 'jinx', name: '징크스', role: 'BOT', tag: '후반·하이퍼', early: 6, mid: 8, late: 10, tf: 10, counters: ['varus', 'jhin'] },
+    { id: 'lucian', name: '루시안', role: 'BOT', tag: '초반·라인전', early: 10, mid: 9, late: 6, tf: 7, counters: ['zeri', 'smolder'] },
+    { id: 'kalista', name: '칼리스타', role: 'BOT', tag: '초반·오브젝트', early: 10, mid: 8, late: 5, tf: 7, counters: ['kaisa', 'sivir'] },
+    { id: 'ashe', name: '애쉬', role: 'BOT', tag: '시야·이니시', early: 9, mid: 8, late: 8, tf: 9, counters: ['kalista', 'lucian'] },
+    { id: 'caitlyn', name: '케이틀린', role: 'BOT', tag: '라인전·공성', early: 10, mid: 7, late: 9, tf: 8, counters: ['kaisa', 'vayne'] },
+    { id: 'aphelios', name: '아펠리오스', role: 'BOT', tag: '후반·한타', early: 6, mid: 8, late: 10, tf: 10, counters: ['sivir', 'ashe'] },
+    { id: 'sivir', name: '시비르', role: 'BOT', tag: '라인클·한타', early: 6, mid: 8, late: 10, tf: 9, counters: ['caitlyn', 'jhin'] },
+    { id: 'smolder', name: '스몰더', role: 'BOT', tag: '극후반·스택', early: 5, mid: 7, late: 10, tf: 10, counters: ['sivir', 'ezreal'] },
+    { id: 'ziggs', name: '직스', role: 'BOT', tag: '포킹·철거', early: 8, mid: 9, late: 8, tf: 8, counters: ['aphelios', 'jinx'] },
+    { id: 'missfortune', name: '미스 포츈', role: 'BOT', tag: '초반·광역궁', early: 9, mid: 9, late: 7, tf: 10, counters: ['ashe', 'jhin'] },
+    { id: 'draven', name: '드레이븐', role: 'BOT', tag: '초반·스노우볼', early: 10, mid: 9, late: 6, tf: 7, counters: ['zeri', 'smolder'] },
+    { id: 'senna', name: '세나', role: 'BOT', tag: '유틸·후반', early: 7, mid: 8, late: 10, tf: 9, counters: ['ashe', 'ziggs'] },
+    { id: 'yunara', name: '유나라', role: 'BOT', tag: '지속딜·한타', early: 7, mid: 9, late: 9, tf: 9, counters: ['draven', 'lucian'] },
+    { id: 'vayne', name: '베인', role: 'BOT', tag: '안티탱·후반', early: 5, mid: 8, late: 10, tf: 8, counters: ['sivir', 'ezreal'] },
+    { id: 'tristana_bot', name: '트리스타나(원딜)', role: 'BOT', tag: '교전·철거', early: 8, mid: 9, late: 9, tf: 8, counters: ['ziggs', 'smolder'] },
 
+    // SUP (22)
     { id: 'nautilus', name: '노틸러스', role: 'SUP', tag: '초반·이니시', early: 9, mid: 8, late: 7, tf: 8, counters: ['lulu', 'renata'] },
     { id: 'rakan', name: '라칸', role: 'SUP', tag: '돌진·한타', early: 7, mid: 9, late: 9, tf: 10, counters: ['nautilus', 'bard'] },
     { id: 'leona', name: '레오나', role: 'SUP', tag: '탱커·이니시', early: 9, mid: 9, late: 7, tf: 9, counters: ['rakan', 'lulu'] },
@@ -398,15 +436,30 @@
     { id: 'rell', name: '렐', role: 'SUP', tag: '광역CC·한타', early: 7, mid: 9, late: 9, tf: 10, counters: ['alistar', 'bard'] },
     { id: 'bard', name: '바드', role: 'SUP', tag: '로밍·변수', early: 8, mid: 10, late: 8, tf: 8, counters: ['renata', 'alistar'] },
     { id: 'renata', name: '레나타', role: 'SUP', tag: '역이니시·후반', early: 7, mid: 8, late: 10, tf: 10, counters: ['rell', 'leona'] },
-    { id: 'lulu', name: '룰루', role: 'SUP', tag: '유틸·보호', early: 8, mid: 8, late: 10, tf: 9, counters: ['rakan', 'bard'] }
+    { id: 'lulu', name: '룰루', role: 'SUP', tag: '유틸·보호', early: 8, mid: 8, late: 10, tf: 9, counters: ['rakan', 'bard'] },
+    { id: 'thresh', name: '쓰레쉬', role: 'SUP', tag: '만능·메이킹', early: 8, mid: 9, late: 8, tf: 8, counters: ['leona', 'alistar'] },
+    { id: 'braum', name: '브라움', role: 'SUP', tag: '받아치기·보호', early: 7, mid: 9, late: 9, tf: 9, counters: ['nautilus', 'rell'] },
+    { id: 'tahmkench', name: '탐 켄치', role: 'SUP', tag: '세이브·탱커', early: 7, mid: 8, late: 9, tf: 9, counters: ['thresh', 'nautilus'] },
+    { id: 'nami', name: '나미', role: 'SUP', tag: '라인전·유틸', early: 9, mid: 8, late: 8, tf: 8, counters: ['braum', 'tahmkench'] },
+    { id: 'karma', name: '카르마', role: 'SUP', tag: '라인전·포킹', early: 10, mid: 8, late: 7, tf: 8, counters: ['braum', 'alistar'] },
+    { id: 'blitzcrank', name: '블리츠크랭크', role: 'SUP', tag: '변수·그랩', early: 9, mid: 8, late: 7, tf: 7, counters: ['lulu', 'nami'] },
+    { id: 'pyke', name: '파이크', role: 'SUP', tag: '초반·로밍', early: 10, mid: 8, late: 5, tf: 6, counters: ['karma', 'nami'] },
+    { id: 'neeko', name: '니코', role: 'SUP', tag: '변수·광역CC', early: 9, mid: 9, late: 8, tf: 10, counters: ['karma', 'lulu'] },
+    { id: 'poppy_sup', name: '뽀삐(서폿)', role: 'SUP', tag: '돌진카운터', early: 8, mid: 9, late: 8, tf: 9, counters: ['rakan', 'rell'] },
+    { id: 'milio', name: '밀리오', role: 'SUP', tag: '후반·정화유틸', early: 7, mid: 8, late: 10, tf: 9, counters: ['nautilus', 'leona'] },
+    { id: 'elise_sup', name: '엘리스(서폿)', role: 'SUP', tag: '초반·다이브', early: 10, mid: 8, late: 5, tf: 6, counters: ['milio', 'lulu'] },
+    { id: 'ashe_sup', name: '애쉬(서폿)', role: 'SUP', tag: '시야·포킹', early: 9, mid: 8, late: 7, tf: 8, counters: ['braum', 'tahmkench'] },
+    { id: 'maokai_sup', name: '마오카이(서폿)', role: 'SUP', tag: '시야·한타', early: 7, mid: 9, late: 9, tf: 10, counters: ['pyke', 'elise_sup'] },
+    { id: 'janna', name: '잔나', role: 'SUP', tag: '받아치기·유틸', early: 7, mid: 8, late: 10, tf: 9, counters: ['leona', 'rell'] }
   ];
   const CHAMP_MAP = Object.fromEntries(CHAMPIONS.map(c => [c.id, c]));
 
   let nextPlayerUid = 1;
-  function mkP(name, role, age, lan, mec, mac, syn, clu, pot, traits, champs) {
+  function mkP(name, role, age, lan, mec, mac, syn, clu, pot, traits, champs, contract = 2) {
     return {
       id: 'p_' + (nextPlayerUid++),
       name, role, age, lan, mec, mac, syn, clu, pot, traits, champs,
+      contract, // years remaining (1~3)
       condition: 0, isStarter: true,
       stats: { games: 0, wins: 0, kills: 0, deaths: 0, assists: 0, cs: 0, pog: 0 }
     };
@@ -419,110 +472,110 @@
         id: 'T1', name: 'T1', short: 'T1', color: '#E4002B', budget: 52,
         desc: '제우스 복귀·페이커 중심 명가. 폭발적 클러치와 교전력.',
         roster: [
-          mkP('Zeus', 'TOP', 23, 94, 95, 86, 87, 93, 96, ['칼챔 장인', '라인전 괴물'], ['jayce', 'rumble', 'gnar', 'ambessa']),
-          mkP('Oner', 'JGL', 24, 86, 92, 88, 90, 92, 93, ['초반 설계', '큰 경기 강함'], ['leesin', 'vi', 'xinzhao', 'viego']),
-          mkP('Faker', 'MID', 30, 88, 89, 97, 95, 99, 95, ['오더형', '강심장'], ['azir', 'orianna', 'ahri', 'sylas']),
-          mkP('Peyz', 'BOT', 21, 90, 94, 84, 88, 89, 96, ['한타 파괴자', '후반 캐리'], ['kaisa', 'zeri', 'ezreal', 'jinx']),
-          mkP('Keria', 'SUP', 24, 92, 95, 96, 94, 93, 96, ['변수 창출', '시야 장악'], ['bard', 'renata', 'rakan', 'nautilus'])
+          mkP('Zeus', 'TOP', 23, 94, 95, 86, 87, 93, 96, ['칼챔 장인', '라인전 괴물'], ['jayce', 'rumble', 'gnar', 'ambessa'], 3),
+          mkP('Oner', 'JGL', 24, 86, 92, 88, 90, 92, 93, ['초반 설계', '큰 경기 강함'], ['leesin', 'vi', 'xinzhao', 'viego'], 2),
+          mkP('Faker', 'MID', 30, 88, 89, 97, 95, 99, 95, ['오더형', '강심장'], ['azir', 'orianna', 'ahri', 'sylas'], 2),
+          mkP('Peyz', 'BOT', 21, 90, 94, 84, 88, 89, 96, ['한타 파괴자', '후반 캐리'], ['kaisa', 'zeri', 'ezreal', 'jinx'], 2),
+          mkP('Keria', 'SUP', 24, 92, 95, 96, 94, 93, 96, ['변수 창출', '시야 장악'], ['bard', 'renata', 'rakan', 'thresh'], 1)
         ]
       },
       {
         id: 'HLE', name: 'Hanwha Life Esports', short: 'HLE', color: '#F37321', budget: 58,
         desc: '기인·캐니언 영입으로 완성한 2027 초호화 슈퍼팀.',
         roster: [
-          mkP('Kiin', 'TOP', 27, 94, 92, 92, 91, 90, 94, ['육각형 탑', '라인전 괴물'], ['ksante', 'gnar', 'rumble', 'jax']),
-          mkP('Canyon', 'JGL', 25, 88, 94, 96, 90, 93, 95, ['초반 설계', '정글 캐리'], ['nidalee', 'viego', 'leesin', 'sejuani']),
-          mkP('Zeka', 'MID', 24, 90, 94, 85, 87, 94, 94, ['칼챔 장인', '큰 경기 강함'], ['sylas', 'yone', 'azir', 'ahri']),
-          mkP('Gumayusi', 'BOT', 25, 93, 91, 87, 90, 94, 93, ['라인전 괴물', '강심장'], ['varus', 'xayah', 'jhin', 'corki']),
-          mkP('Career', 'SUP', 20, 82, 85, 85, 86, 82, 91, ['유망주', '이니시 전문'], ['rell', 'rakan', 'alistar', 'leona'])
+          mkP('Kiin', 'TOP', 27, 94, 92, 92, 91, 90, 94, ['육각형 탑', '라인전 괴물'], ['ksante', 'gnar', 'rumble', 'jax'], 2),
+          mkP('Canyon', 'JGL', 25, 88, 94, 96, 90, 93, 95, ['초반 설계', '정글 캐리'], ['nidalee', 'viego', 'leesin', 'sejuani'], 1),
+          mkP('Zeka', 'MID', 24, 90, 94, 85, 87, 94, 94, ['칼챔 장인', '큰 경기 강함'], ['sylas', 'yone', 'akali', 'azir'], 2),
+          mkP('Gumayusi', 'BOT', 25, 93, 91, 87, 90, 94, 93, ['라인전 괴물', '강심장'], ['varus', 'xayah', 'jhin', 'caitlyn'], 2),
+          mkP('Career', 'SUP', 20, 82, 85, 85, 86, 82, 91, ['유망주', '이니시 전문'], ['rell', 'rakan', 'alistar', 'leona'], 3)
         ]
       },
       {
         id: 'GEN', name: 'Gen.G Esports', short: 'GEN', color: '#C59B00', budget: 54,
         desc: '쵸비·룰러 쌍두마차와 특급 유망주 시우·샤벨·클라우드.',
         roster: [
-          mkP('Siwoo', 'TOP', 19, 88, 90, 82, 84, 83, 95, ['슈퍼 루키', '칼챔 장인'], ['ambessa', 'jax', 'aatrox', 'ksante']),
-          mkP('Sharvel', 'JGL', 20, 82, 86, 84, 85, 81, 91, ['초반 설계', '유망주'], ['viego', 'xinzhao', 'vi', 'sejuani']),
-          mkP('Chovy', 'MID', 25, 99, 97, 95, 92, 92, 98, ['라인전 괴물', '후반 캐리'], ['azir', 'yone', 'orianna', 'taliyah']),
-          mkP('Ruler', 'BOT', 28, 93, 95, 90, 93, 95, 94, ['한타 파괴자', '강심장'], ['zeri', 'xayah', 'kaisa', 'jinx']),
-          mkP('Cloud', 'SUP', 19, 80, 84, 83, 85, 80, 91, ['유망주', '시야 장악'], ['rakan', 'nautilus', 'lulu', 'rell'])
+          mkP('Siwoo', 'TOP', 19, 88, 90, 82, 84, 83, 95, ['슈퍼 루키', '칼챔 장인'], ['ambessa', 'jax', 'aatrox', 'ksante'], 3),
+          mkP('Sharvel', 'JGL', 20, 82, 86, 84, 85, 81, 91, ['초반 설계', '유망주'], ['viego', 'xinzhao', 'vi', 'wukong'], 2),
+          mkP('Chovy', 'MID', 25, 99, 97, 95, 92, 92, 98, ['라인전 괴물', '후반 캐리'], ['azir', 'yone', 'orianna', 'taliyah'], 3),
+          mkP('Ruler', 'BOT', 28, 93, 95, 90, 93, 95, 94, ['한타 파괴자', '강심장'], ['zeri', 'xayah', 'kaisa', 'jinx'], 1),
+          mkP('Cloud', 'SUP', 19, 80, 84, 83, 85, 80, 91, ['유망주', '시야 장악'], ['rakan', 'nautilus', 'lulu', 'rell'], 2)
         ]
       },
       {
         id: 'DK', name: 'Dplus KIA', short: 'DK', color: '#00A896', budget: 44,
         desc: '도란·카나비·딜라이트 합류! 쇼메이커·스매쉬 공격형 로스터.',
         roster: [
-          mkP('Doran', 'TOP', 26, 88, 87, 86, 89, 84, 89, ['이니시 전문', '팀플레이'], ['gnar', 'ksante', 'renekton', 'aatrox']),
-          mkP('Kanavi', 'JGL', 26, 88, 93, 91, 86, 88, 92, ['정글 캐리', '초반 설계'], ['viego', 'nidalee', 'vi', 'xinzhao']),
-          mkP('ShowMaker', 'MID', 26, 87, 89, 91, 91, 90, 90, ['오더형', '변수 창출'], ['ahri', 'leblanc', 'orianna', 'taliyah']),
-          mkP('Smash', 'BOT', 20, 88, 91, 83, 86, 86, 94, ['슈퍼 루키', '한타 파괴자'], ['kaisa', 'ezreal', 'corki', 'zeri']),
-          mkP('Delight', 'SUP', 24, 86, 89, 90, 92, 90, 92, ['이니시 전문', '한타 파괴자'], ['rakan', 'rell', 'alistar', 'leona'])
+          mkP('Doran', 'TOP', 26, 88, 87, 86, 89, 84, 89, ['이니시 전문', '팀플레이'], ['gnar', 'ksante', 'renekton', 'aatrox'], 1),
+          mkP('Kanavi', 'JGL', 26, 88, 93, 91, 86, 88, 92, ['정글 캐리', '초반 설계'], ['viego', 'nidalee', 'wukong', 'vi'], 2),
+          mkP('ShowMaker', 'MID', 26, 87, 89, 91, 91, 90, 90, ['오더형', '변수 창출'], ['ahri', 'leblanc', 'syndra', 'taliyah'], 2),
+          mkP('Smash', 'BOT', 20, 88, 91, 83, 86, 86, 94, ['슈퍼 루키', '한타 파괴자'], ['kaisa', 'ezreal', 'corki', 'zeri'], 3),
+          mkP('Delight', 'SUP', 24, 86, 89, 90, 92, 90, 92, ['이니시 전문', '한타 파괴자'], ['rakan', 'rell', 'alistar', 'leona'], 2)
         ]
       },
       {
         id: 'KRX', name: 'KIWOOM DRX', short: 'KRX', color: '#2563EB', budget: 48,
         desc: '바이퍼·스카웃·루시드·듀로! 2027 최대 다크호스.',
         roster: [
-          mkP('Haetae', 'TOP', 19, 80, 83, 79, 81, 80, 90, ['유망주', '칼챔 장인'], ['aatrox', 'ambessa', 'ksante', 'jax']),
-          mkP('Lucid', 'JGL', 21, 85, 90, 87, 86, 85, 94, ['초반 설계', '슈퍼 루키'], ['leesin', 'viego', 'maokai', 'vi']),
-          mkP('Scout', 'MID', 28, 88, 89, 91, 88, 91, 90, ['큰 경기 강함', '오더형'], ['azir', 'orianna', 'sylas', 'viktor']),
-          mkP('Viper', 'BOT', 26, 94, 96, 89, 90, 93, 95, ['한타 파괴자', '후반 캐리'], ['kaisa', 'ezreal', 'xayah', 'zeri']),
-          mkP('Duro', 'SUP', 24, 86, 88, 90, 91, 87, 91, ['시야 장악', '이니시 전문'], ['rell', 'rakan', 'alistar', 'nautilus'])
+          mkP('Haetae', 'TOP', 19, 80, 83, 79, 81, 80, 90, ['유망주', '칼챔 장인'], ['aatrox', 'ambessa', 'ksante', 'jax'], 3),
+          mkP('Lucid', 'JGL', 21, 85, 90, 87, 86, 85, 94, ['초반 설계', '슈퍼 루키'], ['leesin', 'viego', 'maokai', 'vi'], 2),
+          mkP('Scout', 'MID', 28, 88, 89, 91, 88, 91, 90, ['큰 경기 강함', '오더형'], ['azir', 'orianna', 'sylas', 'viktor'], 1),
+          mkP('Viper', 'BOT', 26, 94, 96, 89, 90, 93, 95, ['한타 파괴자', '후반 캐리'], ['kaisa', 'ezreal', 'aphelios', 'zeri'], 2),
+          mkP('Duro', 'SUP', 24, 86, 88, 90, 91, 87, 91, ['시야 장악', '이니시 전문'], ['rell', 'rakan', 'alistar', 'nautilus'], 2)
         ]
       },
       {
         id: 'KT', name: 'KT Rolster', short: 'KT', color: '#D61F3C', budget: 40,
         desc: '비디디 중심의 롤러코스터 한타 팀. 랩터·태윤·켈린 합류.',
         roster: [
-          mkP('PerfecT', 'TOP', 22, 83, 84, 83, 85, 83, 89, ['안정감', '탱커 전문'], ['ksante', 'rumble', 'renekton', 'gnar']),
-          mkP('Raptor', 'JGL', 22, 83, 86, 84, 85, 83, 90, ['초반 설계', '교전 선호'], ['vi', 'xinzhao', 'nocturne', 'viego']),
-          mkP('Bdd', 'MID', 27, 91, 91, 90, 89, 91, 92, ['라인전 괴물', '강심장'], ['azir', 'taliyah', 'orianna', 'yone']),
-          mkP('Taeyoon', 'BOT', 24, 82, 84, 80, 83, 81, 86, ['후반 캐리'], ['jinx', 'varus', 'ezreal', 'jhin']),
-          mkP('Kellin', 'SUP', 25, 84, 84, 86, 87, 82, 87, ['시야 장악', '유틸 장인'], ['lulu', 'renata', 'rakan', 'nautilus'])
+          mkP('PerfecT', 'TOP', 22, 83, 84, 83, 85, 83, 89, ['안정감', '탱커 전문'], ['ksante', 'rumble', 'renekton', 'ornn'], 2),
+          mkP('Raptor', 'JGL', 22, 83, 86, 84, 85, 83, 90, ['초반 설계', '교전 선호'], ['vi', 'xinzhao', 'nocturne', 'jarvan'], 2),
+          mkP('Bdd', 'MID', 27, 91, 91, 90, 89, 91, 92, ['라인전 괴물', '강심장'], ['azir', 'taliyah', 'orianna', 'yone'], 2),
+          mkP('Taeyoon', 'BOT', 24, 82, 84, 80, 83, 81, 86, ['후반 캐리'], ['jinx', 'varus', 'ezreal', 'jhin'], 1),
+          mkP('Kellin', 'SUP', 25, 84, 84, 86, 87, 82, 87, ['시야 장악', '유틸 장인'], ['lulu', 'renata', 'nami', 'rakan'], 1)
         ]
       },
       {
         id: 'NS', name: 'Nongshim RedForce', short: 'NS', color: '#DC2626', budget: 38,
         desc: '돌아온 데프트와 킹겐·표식의 감동 재회! 불굴의 투지.',
         roster: [
-          mkP('Kingen', 'TOP', 26, 86, 86, 85, 86, 89, 88, ['큰 경기 강함', '교전 선호'], ['aatrox', 'ksante', 'renekton', 'gnar']),
-          mkP('Pyosik', 'JGL', 26, 81, 84, 85, 86, 88, 86, ['변수 창출', '오브젝트 강타'], ['leesin', 'viego', 'sejuani', 'maokai']),
-          mkP('Calix', 'MID', 20, 81, 84, 80, 82, 81, 89, ['유망주', '교전 선호'], ['sylas', 'ahri', 'orianna', 'taliyah']),
-          mkP('Deft', 'BOT', 30, 86, 85, 91, 92, 95, 87, ['오더형', '강심장'], ['jhin', 'varus', 'ezreal', 'jinx']),
-          mkP('Andil', 'SUP', 24, 80, 82, 83, 84, 80, 86, ['이니시 전문'], ['leona', 'nautilus', 'rell', 'alistar'])
+          mkP('Kingen', 'TOP', 26, 86, 86, 85, 86, 89, 88, ['큰 경기 강함', '교전 선호'], ['aatrox', 'ksante', 'renekton', 'gnar'], 2),
+          mkP('Pyosik', 'JGL', 26, 81, 84, 85, 86, 88, 86, ['변수 창출', '오브젝트 강타'], ['kindred', 'leesin', 'viego', 'sejuani'], 1),
+          mkP('Calix', 'MID', 20, 81, 84, 80, 82, 81, 89, ['유망주', '교전 선호'], ['sylas', 'ahri', 'orianna', 'taliyah'], 3),
+          mkP('Deft', 'BOT', 30, 86, 85, 91, 92, 95, 87, ['오더형', '강심장'], ['jhin', 'varus', 'caitlyn', 'jinx'], 1),
+          mkP('Andil', 'SUP', 24, 80, 82, 83, 84, 80, 86, ['이니시 전문'], ['leona', 'nautilus', 'rell', 'alistar'], 2)
         ]
       },
       {
         id: 'DNS', name: 'DN SOOPers', short: 'DNS', color: '#0284C7', budget: 36,
         desc: '두두·커즈·유칼·덕담의 베테랑 코어. 단단한 중반 운영.',
         roster: [
-          mkP('DuDu', 'TOP', 25, 86, 85, 83, 84, 84, 88, ['라인전 괴물', '안정감'], ['renekton', 'gnar', 'ksante', 'rumble']),
-          mkP('Cuzz', 'JGL', 27, 83, 84, 90, 88, 85, 87, ['오더형', '시야 장악'], ['sejuani', 'maokai', 'vi', 'xinzhao']),
-          mkP('Ucal', 'MID', 25, 84, 86, 83, 83, 84, 87, ['교전 선호', '칼챔 장인'], ['ahri', 'leblanc', 'sylas', 'taliyah']),
-          mkP('deokdam', 'BOT', 26, 84, 86, 82, 84, 83, 87, ['한타 파괴자'], ['kaisa', 'jinx', 'corki', 'varus']),
-          mkP('Bluffing', 'SUP', 21, 78, 80, 80, 82, 79, 86, ['유망주'], ['nautilus', 'rell', 'rakan', 'leona'])
+          mkP('DuDu', 'TOP', 25, 86, 85, 83, 84, 84, 88, ['라인전 괴물', '안정감'], ['renekton', 'gnar', 'ksante', 'rumble'], 2),
+          mkP('Cuzz', 'JGL', 27, 83, 84, 90, 88, 85, 87, ['오더형', '시야 장악'], ['sejuani', 'maokai', 'skarner', 'vi'], 2),
+          mkP('Ucal', 'MID', 25, 84, 86, 83, 83, 84, 87, ['교전 선호', '칼챔 장인'], ['ahri', 'leblanc', 'sylas', 'akali'], 1),
+          mkP('deokdam', 'BOT', 26, 84, 86, 82, 84, 83, 87, ['한타 파괴자'], ['kaisa', 'jinx', 'aphelios', 'varus'], 1),
+          mkP('Bluffing', 'SUP', 21, 78, 80, 80, 82, 79, 86, ['유망주'], ['nautilus', 'rell', 'rakan', 'leona'], 2)
         ]
       },
       {
         id: 'BFX', name: 'BNK FEARX', short: 'BFX', color: '#D97706', budget: 35,
         desc: '타나토스·노아 합류! 패기 넘치는 초반 스노우볼 팀.',
         roster: [
-          mkP('Thanatos', 'TOP', 22, 84, 86, 81, 82, 82, 90, ['칼챔 장인', '유망주'], ['jayce', 'jax', 'ambessa', 'gnar']),
-          mkP('Vincenzo', 'JGL', 20, 79, 82, 80, 81, 80, 88, ['유망주', '초반 설계'], ['leesin', 'viego', 'nocturne', 'xinzhao']),
-          mkP('VicLa', 'MID', 23, 82, 85, 81, 82, 82, 88, ['교전 선호'], ['ahri', 'yone', 'sylas', 'orianna']),
-          mkP('Noah', 'BOT', 25, 84, 86, 82, 84, 82, 87, ['후반 캐리'], ['ezreal', 'kaisa', 'xayah', 'corki']),
-          mkP('Quantum', 'SUP', 21, 78, 80, 80, 81, 79, 86, ['이니시 전문'], ['leona', 'alistar', 'nautilus', 'rell'])
+          mkP('Thanatos', 'TOP', 22, 84, 86, 81, 82, 82, 90, ['칼챔 장인', '유망주'], ['jayce', 'jax', 'ambessa', 'camille'], 2),
+          mkP('Vincenzo', 'JGL', 20, 79, 82, 80, 81, 80, 88, ['유망주', '초반 설계'], ['leesin', 'viego', 'nocturne', 'xinzhao'], 3),
+          mkP('VicLa', 'MID', 23, 82, 85, 81, 82, 82, 88, ['교전 선호'], ['ahri', 'yone', 'sylas', 'orianna'], 1),
+          mkP('Noah', 'BOT', 25, 84, 86, 82, 84, 82, 87, ['후반 캐리'], ['ezreal', 'kaisa', 'xayah', 'aphelios'], 2),
+          mkP('Quantum', 'SUP', 21, 78, 80, 80, 81, 79, 86, ['이니시 전문'], ['leona', 'alistar', 'nautilus', 'rell'], 2)
         ]
       },
       {
         id: 'BRO', name: 'HANJIN BRION', short: 'BRO', color: '#059669', budget: 34,
         desc: '테디 중심의 끈끈한 팀워크. 강팀 킬러 기질의 언더독.',
         roster: [
-          mkP('Casting', 'TOP', 22, 79, 80, 80, 82, 81, 86, ['탱커 전문'], ['ksante', 'renekton', 'rumble', 'gnar']),
-          mkP('GIDEON', 'JGL', 23, 81, 83, 82, 83, 82, 87, ['초반 설계'], ['vi', 'sejuani', 'nocturne', 'xinzhao']),
-          mkP('Roamer', 'MID', 23, 80, 82, 81, 82, 80, 86, ['안정감'], ['orianna', 'taliyah', 'viktor', 'azir']),
-          mkP('Teddy', 'BOT', 28, 85, 87, 86, 86, 89, 87, ['후반 캐리', '강심장'], ['ezreal', 'jinx', 'kaisa', 'xayah']),
-          mkP('Namgung', 'SUP', 21, 78, 79, 80, 83, 80, 86, ['팀플레이'], ['alistar', 'nautilus', 'lulu', 'renata'])
+          mkP('Casting', 'TOP', 22, 79, 80, 80, 82, 81, 86, ['탱커 전문'], ['ksante', 'ornn', 'renekton', 'rumble'], 2),
+          mkP('GIDEON', 'JGL', 23, 81, 83, 82, 83, 82, 87, ['초반 설계'], ['vi', 'sejuani', 'nocturne', 'jarvan'], 1),
+          mkP('Roamer', 'MID', 23, 80, 82, 81, 82, 80, 86, ['안정감'], ['orianna', 'taliyah', 'viktor', 'azir'], 2),
+          mkP('Teddy', 'BOT', 28, 85, 87, 86, 86, 89, 87, ['후반 캐리', '강심장'], ['ezreal', 'jinx', 'kaisa', 'sivir'], 1),
+          mkP('Namgung', 'SUP', 21, 78, 79, 80, 83, 80, 86, ['팀플레이'], ['alistar', 'braum', 'nautilus', 'lulu'], 2)
         ]
       }
     ];
@@ -530,18 +583,18 @@
 
   function createInitialFreeAgents() {
     const fas = [
-      mkP('Aiming', 'BOT', 26, 89, 91, 85, 86, 87, 91, ['한타 파괴자', '후반 캐리'], ['kaisa', 'zeri', 'ezreal', 'corki']),
-      mkP('Lehends', 'SUP', 28, 85, 86, 94, 93, 91, 90, ['오더형', '변수 창출'], ['bard', 'alistar', 'renata', 'nautilus']),
-      mkP('BeryL', 'SUP', 29, 80, 81, 96, 90, 95, 88, ['오더형', '큰 경기 강함'], ['bard', 'renata', 'leona', 'rell']),
-      mkP('Clozer', 'MID', 23, 87, 89, 82, 82, 84, 90, ['칼챔 장인', '라인전 괴물'], ['yone', 'sylas', 'leblanc', 'ahri']),
-      mkP('Clear', 'TOP', 24, 84, 85, 82, 83, 82, 88, ['교전 선호'], ['rumble', 'aatrox', 'ambessa', 'ksante']),
-      mkP('Sponge', 'JGL', 22, 82, 85, 82, 83, 82, 89, ['초반 설계'], ['viego', 'leesin', 'vi', 'nidalee']),
-      mkP('Jiwoo', 'BOT', 22, 84, 87, 81, 83, 83, 90, ['후반 캐리', '유망주'], ['zeri', 'kaisa', 'jinx', 'xayah']),
-      mkP('Life', 'SUP', 26, 82, 84, 86, 86, 85, 87, ['이니시 전문'], ['rakan', 'rell', 'alistar', 'nautilus']),
-      mkP('Morgan', 'TOP', 25, 82, 81, 83, 84, 85, 85, ['탱커 전문', '안정감'], ['renekton', 'ksante', 'gnar', 'aatrox']),
-      mkP('Peter', 'SUP', 23, 81, 83, 84, 85, 82, 88, ['이니시 전문'], ['leona', 'nautilus', 'rakan', 'rell']),
-      mkP('SeTab', 'MID', 22, 81, 83, 80, 81, 81, 87, ['유망주'], ['azir', 'taliyah', 'orianna', 'viktor']),
-      mkP('Sylvie', 'JGL', 23, 81, 83, 83, 84, 81, 87, ['안정감'], ['sejuani', 'maokai', 'xinzhao', 'vi'])
+      mkP('Aiming', 'BOT', 26, 89, 91, 85, 86, 87, 91, ['한타 파괴자', '후반 캐리'], ['kaisa', 'zeri', 'ezreal', 'smolder'], 0),
+      mkP('Lehends', 'SUP', 28, 85, 86, 94, 93, 91, 90, ['오더형', '변수 창출'], ['bard', 'alistar', 'blitzcrank', 'renata'], 0),
+      mkP('BeryL', 'SUP', 29, 80, 81, 96, 90, 95, 88, ['오더형', '큰 경기 강함'], ['bard', 'renata', 'leona', 'rell'], 0),
+      mkP('Clozer', 'MID', 23, 87, 89, 82, 82, 84, 90, ['칼챔 장인', '라인전 괴물'], ['yone', 'sylas', 'akali', 'leblanc'], 0),
+      mkP('Clear', 'TOP', 24, 84, 85, 82, 83, 82, 88, ['교전 선호'], ['rumble', 'aatrox', 'ambessa', 'ksante'], 0),
+      mkP('Sponge', 'JGL', 22, 82, 85, 82, 83, 82, 89, ['초반 설계'], ['viego', 'leesin', 'vi', 'nidalee'], 0),
+      mkP('Jiwoo', 'BOT', 22, 84, 87, 81, 83, 83, 90, ['후반 캐리', '유망주'], ['zeri', 'kaisa', 'jinx', 'xayah'], 0),
+      mkP('Life', 'SUP', 26, 82, 84, 86, 86, 85, 87, ['이니시 전문'], ['rakan', 'rell', 'alistar', 'nautilus'], 0),
+      mkP('Morgan', 'TOP', 25, 82, 81, 83, 84, 85, 85, ['탱커 전문', '안정감'], ['renekton', 'ksante', 'ornn', 'gnar'], 0),
+      mkP('Peter', 'SUP', 23, 81, 83, 84, 85, 82, 88, ['이니시 전문'], ['leona', 'nautilus', 'rakan', 'rell'], 0),
+      mkP('SeTab', 'MID', 22, 81, 83, 80, 81, 81, 87, ['유망주'], ['azir', 'taliyah', 'orianna', 'hwei'], 0),
+      mkP('Sylvie', 'JGL', 23, 81, 83, 83, 84, 81, 87, ['안정감'], ['sejuani', 'maokai', 'skarner', 'xinzhao'], 0)
     ];
     fas.forEach(p => { p.isStarter = false; });
     return fas;
@@ -563,6 +616,13 @@
     const ovr = getOvr(p);
     const ageF = p.age <= 22 ? 1.15 : (p.age >= 28 ? 0.85 : 1.0);
     return Math.min(48, Math.max(4, Math.round(Math.pow(Math.max(1, ovr - 70), 1.48) * 0.34 * ageF)));
+  }
+
+  function getResignCost(p, years) {
+    // Re-signing costs less than buying a new FA on the open market (~45% base + per year)
+    const base = Math.max(2, Math.round(getPrice(p) * 0.36));
+    const mult = years === 1 ? 0.7 : (years === 2 ? 1.0 : 1.35);
+    return Math.max(2, Math.round(base * mult));
   }
 
   function getStarters(team) {
@@ -591,6 +651,12 @@
     if (c === 0) return { txt: '•보통', cls: 'muted' };
     if (c === -1) return { txt: '▼저조', cls: 'c-warn' };
     return { txt: '▼▼피로', cls: 'c-err' };
+  }
+
+  function contractLabel(p, season) {
+    if (p.contract <= 0) return { txt: '계약 만료!', cls: 'badge-exp' };
+    const expYear = season + p.contract - 1;
+    return { txt: `계약 ${p.contract}년 (${expYear}말)`, cls: p.contract === 1 ? 'badge-exp' : 'badge-sec' };
   }
 
   function shuffle(arr) {
@@ -626,18 +692,42 @@
     return rounds;
   }
 
+  function migrateState(st) {
+    if (!st || !st.teams) return st;
+    st.teams.forEach(t => {
+      t.roster.forEach((p, idx) => {
+        if (typeof p.contract !== 'number') p.contract = 1 + (idx % 3);
+      });
+    });
+    if (st.freeAgents) {
+      st.freeAgents.forEach(p => { if (typeof p.contract !== 'number') p.contract = 0; });
+    }
+    return st;
+  }
+
+  // ---------- Theme System ----------
+  let currentTheme = 'dark';
+  function applyTheme(theme) {
+    currentTheme = theme === 'light' ? 'light' : 'dark';
+    if (document.body) document.body.setAttribute('data-theme', currentTheme);
+    try { localStorage.setItem(THEME_KEY, currentTheme); } catch (e) {}
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', currentTheme === 'light' ? '#f1f5f9' : '#0d1117');
+    if (M && M.phase === 'LIVE') { drawMinimapCanvas(); drawGoldChartCanvas(); }
+  }
+  function loadSavedTheme() {
+    try {
+      const t = localStorage.getItem(THEME_KEY);
+      if (t === 'light' || t === 'dark') return t;
+    } catch (e) {}
+    return 'dark';
+  }
+
   // ---------- Global State ----------
-  const SESSION_KEY = 'lck_2027_fm_session_v2';
   let G = null;
-  let setupState = {
-    mode: '2P', // '1P' | '2P'
-    step: 1,    // 1: pick P1 team, 2: pick P2 team
-    p1Name: 'P1',
-    p2Name: 'P2',
-    p1TeamId: null
-  };
+  let setupState = { mode: '2P', step: 1, p1Name: 'P1', p2Name: 'P2', p1TeamId: null };
   let activeTab = 'home';
-  let activeManagerIdx = 0; // 0 = P1, 1 = P2
+  let activeManagerIdx = 0;
   let inspectTeamId = null;
   let marketRoleFilter = 'ALL';
   let marketSubTab = 'fa';
@@ -648,32 +738,83 @@
   let lastFrameTime = 0;
   let simAccumMs = 0;
 
+  // ---------- 3-Slot Save / Load System ----------
+  function getSaveSlots() {
+    try {
+      const raw = localStorage.getItem(SLOTS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [null, null, null];
+      return [parsed[0] || null, parsed[1] || null, parsed[2] || null];
+    } catch (e) {
+      return [null, null, null];
+    }
+  }
+  function setSaveSlots(slots) {
+    try { localStorage.setItem(SLOTS_KEY, JSON.stringify(slots)); } catch (e) {}
+  }
+  function fmtSaveTime(ts) {
+    const d = new Date(ts);
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mi = String(d.getMinutes()).padStart(2, '0');
+    return `${mm}/${dd} ${hh}:${mi}`;
+  }
+  function saveToSlot(slotIdx) {
+    if (!G) return;
+    const slots = getSaveSlots();
+    const mgrLabel = G.mode === '2P'
+      ? `${G.managers[0].label}(${G.managers[0].teamId}) vs ${G.managers[1].label}(${G.managers[1].teamId})`
+      : `${G.managers[0].label}(${G.managers[0].teamId})`;
+    const phaseTxt = G.phase === 'REGULAR' ? `R${G.round}/9` : (G.phase === 'PLAYOFFS' ? 'PO' : '스토브리그');
+    slots[slotIdx] = {
+      savedAt: Date.now(),
+      season: G.season,
+      mode: G.mode,
+      summary: `${G.season} ${phaseTxt} · ${mgrLabel}`,
+      data: JSON.parse(JSON.stringify(G))
+    };
+    setSaveSlots(slots);
+    showToast(`슬롯 ${slotIdx + 1}에 저장 완료!`, 'success');
+  }
+  function loadFromSlot(slotIdx) {
+    const slots = getSaveSlots();
+    const s = slots[slotIdx];
+    if (!s || !s.data) { showToast('비어있는 슬롯입니다.', 'error'); return; }
+    stopLiveLoop();
+    M = null;
+    G = migrateState(JSON.parse(JSON.stringify(s.data)));
+    activeManagerIdx = 0;
+    inspectTeamId = G.managers[0].teamId;
+    activeTab = 'home';
+    saveGame();
+    closeModal();
+    render();
+    showToast(`슬롯 ${slotIdx + 1} 불러오기 완료! (${s.summary})`, 'success');
+  }
+  function deleteSlot(slotIdx) {
+    const slots = getSaveSlots();
+    slots[slotIdx] = null;
+    setSaveSlots(slots);
+    showToast(`슬롯 ${slotIdx + 1}을 비웠습니다.`, 'info');
+  }
+
+  // ---------- Session Auto-Restore (Rotation Safe) ----------
   function serializeMatch(matchObj) {
     if (!matchObj) return null;
     const snap = {
       matchId: matchObj.match?.id || null,
-      isPlayoff: matchObj.isPlayoff,
-      bestOf: matchObj.bestOf,
-      teamAId: matchObj.teamAId,
-      teamBId: matchObj.teamBId,
-      scoreA: matchObj.scoreA,
-      scoreB: matchObj.scoreB,
-      gameNum: matchObj.gameNum,
-      fearless: matchObj.fearless,
-      fearlessLocked: matchObj.fearlessLocked,
-      seriesPogVotes: matchObj.seriesPogVotes,
-      phase: matchObj.phase,
-      blueId: matchObj.blueId,
-      redId: matchObj.redId,
-      draft: matchObj.draft,
-      lastGameSummary: matchObj.lastGameSummary,
-      live: null
+      isPlayoff: matchObj.isPlayoff, bestOf: matchObj.bestOf,
+      teamAId: matchObj.teamAId, teamBId: matchObj.teamBId,
+      scoreA: matchObj.scoreA, scoreB: matchObj.scoreB, gameNum: matchObj.gameNum,
+      fearless: matchObj.fearless, fearlessLocked: matchObj.fearlessLocked,
+      seriesPogVotes: matchObj.seriesPogVotes, phase: matchObj.phase,
+      blueId: matchObj.blueId, redId: matchObj.redId,
+      draft: matchObj.draft, lastGameSummary: matchObj.lastGameSummary, live: null
     };
     if (matchObj.live) {
       const L = matchObj.live;
       snap.live = {
-        ...L,
-        fx: [],
+        ...L, fx: [],
         units: {
           blue: L.units.blue.map(u => ({ ...u, playerId: u.player.id, player: undefined, champ: undefined })),
           red: L.units.red.map(u => ({ ...u, playerId: u.player.id, player: undefined, champ: undefined }))
@@ -685,18 +826,17 @@
 
   function restoreMatch(snap) {
     if (!snap || !G) return null;
-    let foundMatch = null;
+    let found = null;
     if (snap.isPlayoff && G.playoffs) {
-      const allPo = [G.playoffs.r1a, G.playoffs.r1b, G.playoffs.sf1, G.playoffs.sf2, G.playoffs.fin];
-      foundMatch = allPo.find(m => m && m.id === snap.matchId) || null;
+      found = [G.playoffs.r1a, G.playoffs.r1b, G.playoffs.sf1, G.playoffs.sf2, G.playoffs.fin].find(m => m && m.id === snap.matchId) || null;
     } else if (G.schedule) {
       for (const rd of G.schedule) {
         const hit = rd.find(m => m.id === snap.matchId);
-        if (hit) { foundMatch = hit; break; }
+        if (hit) { found = hit; break; }
       }
     }
-    if (!foundMatch) return null;
-    const restored = { ...snap, match: foundMatch };
+    if (!found) return null;
+    const restored = { ...snap, match: found };
     if (snap.live) {
       const rebind = (side, list) => {
         const team = getTeam(side === 'blue' ? snap.blueId : snap.redId);
@@ -706,14 +846,7 @@
           champ: CHAMP_MAP[u.champId]
         }));
       };
-      restored.live = {
-        ...snap.live,
-        fx: [],
-        units: {
-          blue: rebind('blue', snap.live.units.blue),
-          red: rebind('red', snap.live.units.red)
-        }
-      };
+      restored.live = { ...snap.live, fx: [], units: { blue: rebind('blue', snap.live.units.blue), red: rebind('red', snap.live.units.red) } };
     }
     return restored;
   }
@@ -721,15 +854,8 @@
   function saveSession() {
     try {
       const payload = JSON.stringify({
-        inGame: !!G,
-        G,
-        setupState,
-        activeTab,
-        activeManagerIdx,
-        inspectTeamId,
-        marketRoleFilter,
-        marketSubTab,
-        tradeTargetTeamId,
+        inGame: !!G, G, setupState, activeTab, activeManagerIdx,
+        inspectTeamId, marketRoleFilter, marketSubTab, tradeTargetTeamId,
         M_snap: serializeMatch(M)
       });
       try { localStorage.setItem(SESSION_KEY, payload); } catch (e) {}
@@ -741,22 +867,14 @@
   function restoreSession() {
     let raw = null;
     try { raw = sessionStorage.getItem(SESSION_KEY); } catch (e) {}
-    if (!raw) {
-      try { raw = localStorage.getItem(SESSION_KEY); } catch (e) {}
-    }
-    if (!raw) {
-      try {
-        if (typeof window.name === 'string' && window.name.startsWith('LCKFM:')) {
-          raw = window.name.slice(6);
-        }
-      } catch (e) {}
-    }
+    if (!raw) { try { raw = localStorage.getItem(SESSION_KEY); } catch (e) {} }
+    if (!raw) { try { if (typeof window.name === 'string' && window.name.startsWith('LCKFM:')) raw = window.name.slice(6); } catch (e) {} }
     if (!raw) return false;
     try {
       const data = JSON.parse(raw);
       if (data.setupState) setupState = { ...setupState, ...data.setupState };
       if (data.inGame && data.G && data.G.teams && data.G.managers) {
-        G = data.G;
+        G = migrateState(data.G);
         activeTab = data.activeTab || 'home';
         activeManagerIdx = data.activeManagerIdx || 0;
         inspectTeamId = data.inspectTeamId || G.managers[0].teamId;
@@ -773,14 +891,12 @@
   function loadSavedGame() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
-      return raw ? JSON.parse(raw) : null;
+      return raw ? migrateState(JSON.parse(raw)) : null;
     } catch (e) { return null; }
   }
 
   function saveGame() {
-    if (G) {
-      try { localStorage.setItem(SAVE_KEY, JSON.stringify(G)); } catch (e) {}
-    }
+    if (G) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(G)); } catch (e) {} }
     saveSession();
   }
 
@@ -788,8 +904,8 @@
     const root = document.getElementById('toast-root');
     const el = document.createElement('div');
     el.className = 'toast';
-    if (type === 'success') el.style.borderColor = 'var(--success, #22c55e)';
-    if (type === 'error') el.style.borderColor = 'var(--error, #ef4444)';
+    if (type === 'success') el.style.borderColor = 'var(--ok, #22c55e)';
+    if (type === 'error') el.style.borderColor = 'var(--err, #ef4444)';
     el.textContent = msg;
     root.appendChild(el);
     setTimeout(() => {
@@ -815,7 +931,7 @@
 
   function addNews(tag, text) {
     G.news.unshift({ season: G.season, tag, text });
-    if (G.news.length > 28) G.news.length = 28;
+    if (G.news.length > 30) G.news.length = 30;
   }
 
   function initNewGame(managers) {
@@ -826,34 +942,24 @@
       season: 2027,
       mode: managers.length === 2 ? '2P' : '1P',
       managers: managers.map((m, idx) => ({
-        id: idx === 0 ? 'P1' : 'P2',
-        label: m.label,
-        teamId: m.teamId,
-        prep: 'NONE'
+        id: idx === 0 ? 'P1' : 'P2', label: m.label, teamId: m.teamId, prep: 'NONE'
       })),
       h2h: { p1Wins: 0, p2Wins: 0, p1Sets: 0, p2Sets: 0 },
-      phase: 'REGULAR',
-      round: 1,
-      fearlessDefault: true,
-      teams,
-      freeAgents: fa,
-      schedule: generateSchedule(teams),
-      playoffs: null,
-      news: [],
-      history: []
+      phase: 'REGULAR', round: 1, fearlessDefault: true,
+      teams, freeAgents: fa, schedule: generateSchedule(teams),
+      playoffs: null, news: [], history: []
     };
     if (G.mode === '2P') {
       const t1 = getTeam(G.managers[0].teamId), t2 = getTeam(G.managers[1].teamId);
-      addNews('2P 개막', `${G.managers[0].label}(${t1.short}) vs ${G.managers[1].label}(${t2.short})! 2027 LCK 2인 감독 라이벌전 개막!`);
+      addNews('2P 개막', `${G.managers[0].label}(${t1.short}) vs ${G.managers[1].label}(${t2.short})! 2027 LCK 2인 감독전 개막!`);
     } else {
       addNews('부임', `${getTeam(G.managers[0].teamId).name} 감독으로 부임했습니다!`);
     }
     activeManagerIdx = 0;
     inspectTeamId = G.managers[0].teamId;
     activeTab = 'home';
-    saveGame();
-    render();
-    showToast(G.mode === '2P' ? '2인 감독 모드 시작! 두 감독의 자존심 대결이 펼쳐집니다.' : '2027 LCK 시즌이 시작되었습니다!', 'success');
+    saveGame(); render();
+    showToast(G.mode === '2P' ? '2인 감독 모드 시작!' : '2027 LCK 시즌이 시작되었습니다!', 'success');
   }
 
   // ---------- Quick Sim & Series Resolution ----------
@@ -908,9 +1014,7 @@
     const winId = sA > sB ? tA.id : tB.id;
     const wList = Object.values(getStarters(getTeam(winId)));
     let topPog = wList[0].name, maxC = -1;
-    for (const p of wList) {
-      if ((pogs[p.name] || 0) > maxC) { maxC = pogs[p.name] || 0; topPog = p.name; }
-    }
+    for (const p of wList) { if ((pogs[p.name] || 0) > maxC) { maxC = pogs[p.name] || 0; topPog = p.name; } }
     applySeriesResult(match, sA, sB, winId, topPog, bestOf === 5);
   }
 
@@ -928,13 +1032,11 @@
       if (tB.form.length > 5) tB.form.shift();
     }
 
-    // Update 2P H2H record
     if (isDerbyMatch(match)) {
       const p1Id = G.managers[0].teamId;
       const p1IsA = match.teamA === p1Id;
-      const p1S = p1IsA ? scoreA : scoreB;
-      const p2S = p1IsA ? scoreB : scoreA;
-      G.h2h.p1Sets += p1S; G.h2h.p2Sets += p2S;
+      G.h2h.p1Sets += p1IsA ? scoreA : scoreB;
+      G.h2h.p2Sets += p1IsA ? scoreB : scoreA;
       if (winnerId === p1Id) G.h2h.p1Wins++; else G.h2h.p2Wins++;
     }
 
@@ -953,22 +1055,16 @@
 
   function checkAndAdvanceRegularRound() {
     const matches = G.schedule[G.round - 1];
-    // Wait until ALL human matches in this round are played
     const pendingHuman = matches.some(m => !m.played && (isHumanTeam(m.teamA) || isHumanTeam(m.teamB)));
-    if (pendingHuman) {
-      saveGame();
-      return;
-    }
-    for (const m of matches) {
-      if (!m.played) quickSimulateSeries(m, 3);
-    }
+    if (pendingHuman) { saveGame(); return; }
+    for (const m of matches) { if (!m.played) quickSimulateSeries(m, 3); }
     G.managers.forEach(mg => { mg.prep = 'NONE'; });
     if (G.round < 9) G.round++;
     else startPlayoffs();
     saveGame();
   }
 
-  // ---------- Playoffs (Top 6, Bo5) ----------
+  // ---------- Playoffs ----------
   function startPlayoffs() {
     const standings = getSortedStandings();
     const seeds = standings.slice(0, 6).map(t => t.id);
@@ -1007,12 +1103,10 @@
       po.sf2.teamB = sA > sB ? wB : wA;
       po.stage = 'SF';
     } else if (po.stage === 'SF') {
-      po.fin.teamA = po.sf1.winnerId;
-      po.fin.teamB = po.sf2.winnerId;
+      po.fin.teamA = po.sf1.winnerId; po.fin.teamB = po.sf2.winnerId;
       po.stage = 'FIN';
     } else if (po.stage === 'FIN') {
-      po.stage = 'DONE';
-      po.championId = po.fin.winnerId;
+      po.stage = 'DONE'; po.championId = po.fin.winnerId;
       const champ = getTeam(po.championId);
       const runUp = getTeam(po.fin.teamA === po.championId ? po.fin.teamB : po.fin.teamA);
       const mg = getManagerByTeam(champ.id);
@@ -1025,7 +1119,7 @@
     saveGame();
   }
 
-  // ---------- Offseason / Stove League ----------
+  // ---------- Offseason, Contracts & Stove League ----------
   const ROOKIE_NAMES = [
     'Kaelen', 'Hyeon', 'Luka', 'Vortex', 'Sora', 'Daeun', 'Pino', 'Kuroi', 'Mino', 'Yul',
     'Jinwoo', 'Zeno', 'Rion', 'Sejun', 'Haru', 'Kain', 'Nabi', 'Taro', 'Joon', 'Eunho',
@@ -1041,10 +1135,10 @@
     const base = 74 + Math.floor(Math.random() * 11);
     const pot = Math.min(96, base + 6 + Math.floor(Math.random() * 10));
     const cl = v => Math.max(66, Math.min(94, v));
-    const rc = shuffle(CHAMPIONS.filter(c => c.role === role)).slice(0, 3).map(c => c.id);
+    const rc = shuffle(CHAMPIONS.filter(c => c.role === role)).slice(0, 4).map(c => c.id);
     const tr = [...new Set(['유망주', TRAIT_POOL[Math.floor(Math.random() * TRAIT_POOL.length)]])];
     const p = mkP(name, role, age, cl(base + Math.floor(Math.random() * 9 - 4)), cl(base + Math.floor(Math.random() * 9 - 4)),
-      cl(base + Math.floor(Math.random() * 9 - 4)), cl(base + Math.floor(Math.random() * 9 - 4)), cl(base + Math.floor(Math.random() * 9 - 4)), pot, tr, rc);
+      cl(base + Math.floor(Math.random() * 9 - 4)), cl(base + Math.floor(Math.random() * 9 - 4)), cl(base + Math.floor(Math.random() * 9 - 4)), pot, tr, rc, 0);
     p.isStarter = false;
     return p;
   }
@@ -1053,16 +1147,17 @@
     G.phase = 'OFFSEASON';
     const po = G.playoffs;
     G.teams.forEach(t => {
-      let prize = 8;
-      if (po && po.championId === t.id) prize = 28;
-      else if (po && (po.fin.teamA === t.id || po.fin.teamB === t.id)) prize = 18;
-      else if (po && po.seeds.includes(t.id)) prize = 13;
+      let prize = 10;
+      if (po && po.championId === t.id) prize = 30;
+      else if (po && (po.fin.teamA === t.id || po.fin.teamB === t.id)) prize = 20;
+      else if (po && po.seeds.includes(t.id)) prize = 14;
       t.budget += prize;
     });
 
     const cl = v => Math.max(60, Math.min(99, v));
     const evolve = p => {
       p.age++; p.condition = 0;
+      if (p.contract > 0) p.contract--;
       const o = getOvr(p);
       if (p.age <= 23 && o < p.pot) {
         const g = 1 + Math.floor(Math.random() * 3);
@@ -1079,36 +1174,83 @@
     };
     G.teams.forEach(t => t.roster.forEach(evolve));
     G.freeAgents.forEach(evolve);
-    G.freeAgents = G.freeAgents.filter(p => !(p.age >= 33 && getOvr(p) < 82));
+    G.freeAgents = G.freeAgents.filter(p => !(p.age >= 34 && getOvr(p) < 82));
 
+    // Add 10 fresh CL rookies
     for (const r of ROLES) { G.freeAgents.push(generateRookie(r), generateRookie(r)); }
 
+    // AI Contract Expirations: re-sign ~55%, release ~45% into FA market for exciting Stove League!
     const aiTeams = shuffle(G.teams.filter(t => !isHumanTeam(t.id)));
-    let moves = 0;
     for (const t of aiTeams) {
-      if (moves >= 4) break;
-      const st = getStarters(t);
-      let wR = ROLES[0], wO = 100;
-      for (const r of ROLES) { if (getOvr(st[r]) < wO) { wO = getOvr(st[r]); wR = r; } }
-      const cands = G.freeAgents.filter(p => p.role === wR && getOvr(p) >= wO + 2 && getPrice(p) <= t.budget)
-        .sort((a, b) => getOvr(b) - getOvr(a));
-      if (cands.length) {
-        const pick = cands[0], oldP = st[wR];
-        t.budget -= getPrice(pick);
-        G.freeAgents = G.freeAgents.filter(p => p.id !== pick.id);
-        t.roster = t.roster.filter(p => p.id !== oldP.id);
-        oldP.isStarter = false; G.freeAgents.push(oldP);
-        pick.isStarter = true; t.roster.push(pick);
-        addNews('스토브리그', `${t.short}, FA ${pick.name}(${pick.role}, ${getOvr(pick)}) 영입!`);
-        moves++;
+      const expired = t.roster.filter(p => p.contract <= 0);
+      for (const p of expired) {
+        const cost = getResignCost(p, 2);
+        if (Math.random() < 0.55 && t.budget >= cost) {
+          t.budget -= cost;
+          p.contract = 1 + Math.floor(Math.random() * 3);
+        } else {
+          // Release to FA market!
+          t.roster = t.roster.filter(x => x.id !== p.id);
+          p.isStarter = false; p.contract = 0;
+          G.freeAgents.push(p);
+          if (getOvr(p) >= 87) addNews('FA 대어', `${t.short} ${p.name}(${p.role}, OVR ${getOvr(p)}), 계약 만료로 FA 시장 진출!`);
+        }
       }
     }
-    activeTab = 'market';
+
+    // AI teams fill any empty roles first, then make upgrades
+    for (const t of aiTeams) {
+      for (const r of ROLES) {
+        if (!t.roster.some(p => p.role === r)) {
+          const pool = G.freeAgents.filter(p => p.role === r).sort((a, b) => getOvr(b) - getOvr(a));
+          const affordable = pool.find(p => getPrice(p) <= t.budget) || pool[pool.length - 1];
+          if (affordable) {
+            t.budget = Math.max(5, t.budget - getPrice(affordable));
+            G.freeAgents = G.freeAgents.filter(x => x.id !== affordable.id);
+            affordable.isStarter = true; affordable.contract = 2;
+            t.roster.push(affordable);
+            if (getOvr(affordable) >= 85) addNews('스토브리그', `${t.short}, FA ${affordable.name}(${r}, OVR ${getOvr(affordable)}) 영입!`);
+          }
+        }
+      }
+    }
+
+    activeTab = 'home';
     saveGame(); render();
-    showToast('스토브리그 오픈! 상금 지급 및 CL 유망주가 등록되었습니다.', 'success');
+    showToast(`${G.season} 스토브리그 오픈! 계약 만료 선수 재계약 및 FA 영입을 진행하세요.`, 'success');
+  }
+
+  function getUnresolvedExpirations() {
+    const issues = [];
+    for (const mg of G.managers) {
+      const t = getTeam(mg.teamId);
+      const exp = t.roster.filter(p => p.contract <= 0);
+      const missingRoles = ROLES.filter(r => !t.roster.some(p => p.role === r));
+      if (exp.length || missingRoles.length) issues.push({ mg, team: t, exp, missingRoles });
+    }
+    return issues;
   }
 
   function startNextSeason() {
+    const issues = getUnresolvedExpirations();
+    if (issues.length) {
+      const first = issues[0];
+      const msg = first.exp.length
+        ? `${first.team.short}의 계약 만료 선수(${first.exp.map(p => p.name).join(', ')}) 재계약 또는 방출을 먼저 결정해 주세요!`
+        : `${first.team.short}의 빈 포지션(${first.missingRoles.join(', ')})을 FA 시장에서 영입해 주세요!`;
+      showToast(msg, 'error');
+      return;
+    }
+    // Ensure every human team has starters for all 5 roles
+    for (const mg of G.managers) {
+      const t = getTeam(mg.teamId);
+      for (const r of ROLES) {
+        if (!t.roster.some(p => p.role === r && p.isStarter)) {
+          const cand = t.roster.find(p => p.role === r);
+          if (cand) cand.isStarter = true;
+        }
+      }
+    }
     G.season++; G.phase = 'REGULAR'; G.round = 1; G.playoffs = null;
     G.managers.forEach(m => { m.prep = 'NONE'; });
     G.teams.forEach(t => { t.wins = 0; t.losses = 0; t.setWins = 0; t.setLosses = 0; t.form = []; });
@@ -1116,20 +1258,27 @@
     addNews('개막', `${G.season} LCK 정규시즌 개막!`);
     activeTab = 'home';
     saveGame(); render();
-    showToast(`${G.season} LCK 시즌이 개막했습니다!`, 'success');
+    showToast(`${G.season} LCK 정규시즌이 개막했습니다!`, 'success');
   }
 
-  // ---------- Draft & Live Match Engine (Supports 1P vs AI AND 2P vs 2P!) ----------
+  // ---------- Authentic LCK 5-Ban (20-Step) Tournament Draft ----------
   const DRAFT_STEPS = [
-    { type: 'BAN', side: 'blue' }, { type: 'BAN', side: 'red' },
-    { type: 'BAN', side: 'blue' }, { type: 'BAN', side: 'red' },
-    { type: 'BAN', side: 'blue' }, { type: 'BAN', side: 'red' },
-    { type: 'PICK', side: 'blue' },
-    { type: 'PICK', side: 'red' }, { type: 'PICK', side: 'red' },
-    { type: 'PICK', side: 'blue' }, { type: 'PICK', side: 'blue' },
-    { type: 'PICK', side: 'red' }, { type: 'PICK', side: 'red' },
-    { type: 'PICK', side: 'blue' }, { type: 'PICK', side: 'blue' },
-    { type: 'PICK', side: 'red' }
+    // Phase 1 Bans (6)
+    { type: 'BAN', side: 'blue', phase: 1 }, { type: 'BAN', side: 'red', phase: 1 },
+    { type: 'BAN', side: 'blue', phase: 1 }, { type: 'BAN', side: 'red', phase: 1 },
+    { type: 'BAN', side: 'blue', phase: 1 }, { type: 'BAN', side: 'red', phase: 1 },
+    // Phase 1 Picks (6): B1, R1, R2, B2, B3, R3
+    { type: 'PICK', side: 'blue', phase: 1 },
+    { type: 'PICK', side: 'red', phase: 1 }, { type: 'PICK', side: 'red', phase: 1 },
+    { type: 'PICK', side: 'blue', phase: 1 }, { type: 'PICK', side: 'blue', phase: 1 },
+    { type: 'PICK', side: 'red', phase: 1 },
+    // Phase 2 Bans (4): R4, B4, R5, B5
+    { type: 'BAN', side: 'red', phase: 2 }, { type: 'BAN', side: 'blue', phase: 2 },
+    { type: 'BAN', side: 'red', phase: 2 }, { type: 'BAN', side: 'blue', phase: 2 },
+    // Phase 2 Picks (4): R4, B4, B5, R5
+    { type: 'PICK', side: 'red', phase: 2 },
+    { type: 'PICK', side: 'blue', phase: 2 }, { type: 'PICK', side: 'blue', phase: 2 },
+    { type: 'PICK', side: 'red', phase: 2 }
   ];
 
   function startSeries(match, isPlayoff = false) {
@@ -1156,7 +1305,7 @@
     M.redId = swap ? M.teamAId : M.teamBId;
     M.phase = 'DRAFT';
     M.draft = {
-      stepIdx: 0, roleFilter: 'ALL',
+      stepIdx: 0, roleFilter: 'ALL', search: '',
       bans: { blue: [], red: [] },
       picks: { blue: {}, red: {} }
     };
@@ -1165,8 +1314,7 @@
 
   function getSideManager(side) {
     if (!M) return null;
-    const tid = side === 'blue' ? M.blueId : M.redId;
-    return getManagerByTeam(tid);
+    return getManagerByTeam(side === 'blue' ? M.blueId : M.redId);
   }
 
   function getTakenChampsInDraft() {
@@ -1181,14 +1329,20 @@
   function aiChooseBan(side) {
     const oppSide = side === 'blue' ? 'red' : 'blue';
     const oppTeam = getTeam(oppSide === 'blue' ? M.blueId : M.redId);
+    const oppPicks = M.draft.picks[oppSide];
     const taken = getTakenChampsInDraft();
-    const sorted = Object.values(getStarters(oppTeam)).sort((a, b) => getOvr(b) - getOvr(a));
-    for (const p of sorted) {
+    // Phase 2 smartly targets opponent's UNFILLED roles!
+    const openOppRoles = ROLES.filter(r => !oppPicks[r]);
+    const oppStarters = getStarters(oppTeam);
+    const targetPlayers = openOppRoles.map(r => oppStarters[r]).sort((a, b) => getOvr(b) - getOvr(a));
+    for (const p of targetPlayers) {
       const av = p.champs.filter(cid => !taken.has(cid));
-      if (av.length && Math.random() < 0.78) return av[Math.floor(Math.random() * av.length)];
+      if (av.length && Math.random() < 0.8) return av[Math.floor(Math.random() * av.length)];
     }
-    const pool = CHAMPIONS.filter(c => !taken.has(c.id));
-    return pool[Math.floor(Math.random() * pool.length)].id;
+    const rolePool = CHAMPIONS.filter(c => openOppRoles.includes(c.role) && !taken.has(c.id));
+    if (rolePool.length) return rolePool[Math.floor(Math.random() * rolePool.length)].id;
+    const any = CHAMPIONS.filter(c => !taken.has(c.id));
+    return any[Math.floor(Math.random() * any.length)].id;
   }
 
   function aiChoosePick(side) {
@@ -1216,13 +1370,9 @@
     if (!M || M.phase !== 'DRAFT') return;
     while (M.draft.stepIdx < DRAFT_STEPS.length) {
       const step = DRAFT_STEPS[M.draft.stepIdx];
-      // Stop whenever it is a human manager's turn (P1 or P2)!
       if (getSideManager(step.side)) break;
       if (step.type === 'BAN') M.draft.bans[step.side].push(aiChooseBan(step.side));
-      else {
-        const pk = aiChoosePick(step.side);
-        M.draft.picks[step.side][pk.role] = pk.champId;
-      }
+      else { const pk = aiChoosePick(step.side); M.draft.picks[step.side][pk.role] = pk.champId; }
       M.draft.stepIdx++;
     }
   }
@@ -1238,7 +1388,7 @@
     } else {
       const champ = CHAMP_MAP[champId];
       if (M.draft.picks[step.side][champ.role]) {
-        showToast(`${ROLE_KR[champ.role]} 포지션은 이미 픽했습니다.`, 'error');
+        showToast(`${ROLE_KR[champ.role]} 포지션은 이미 픽을 완료했습니다.`, 'error');
         return;
       }
       M.draft.picks[step.side][champ.role] = champId;
@@ -1253,17 +1403,13 @@
     while (M.draft.stepIdx < DRAFT_STEPS.length) {
       const step = DRAFT_STEPS[M.draft.stepIdx];
       if (step.type === 'BAN') M.draft.bans[step.side].push(aiChooseBan(step.side));
-      else {
-        const pk = aiChoosePick(step.side);
-        M.draft.picks[step.side][pk.role] = pk.champId;
-      }
+      else { const pk = aiChoosePick(step.side); M.draft.picks[step.side][pk.role] = pk.champId; }
       M.draft.stepIdx++;
     }
     render();
   }
 
   function evaluateComp(teamId, picks) {
-    const st = getStarters(getTeam(teamId));
     let early = 0, mid = 0, late = 0, tf = 0, cnt = 0;
     for (const r of ROLES) {
       const cid = picks[r]; if (!cid) continue;
@@ -1335,9 +1481,7 @@
     startLiveLoop();
   }
 
-  function stopLiveLoop() {
-    if (liveLoopId) { cancelAnimationFrame(liveLoopId); liveLoopId = null; }
-  }
+  function stopLiveLoop() { if (liveLoopId) { cancelAnimationFrame(liveLoopId); liveLoopId = null; } }
 
   function startLiveLoop() {
     stopLiveLoop();
@@ -1350,21 +1494,12 @@
       if (!M.live.paused && !M.live.finished) {
         const tickMs = 250 / M.live.speed;
         simAccumMs += dt;
-        while (simAccumMs >= tickMs && !M.live.finished) {
-          simAccumMs -= tickMs;
-          stepLiveSimulation();
-        }
+        while (simAccumMs >= tickMs && !M.live.finished) { simAccumMs -= tickMs; stepLiveSimulation(); }
         const lerp = Math.min(1, (dt / 1000) * 3.3 * Math.sqrt(M.live.speed));
         for (const s of ['blue', 'red']) {
-          for (const u of M.live.units[s]) {
-            u.x += (u.tx - u.x) * lerp;
-            u.y += (u.ty - u.y) * lerp;
-          }
+          for (const u of M.live.units[s]) { u.x += (u.tx - u.x) * lerp; u.y += (u.ty - u.y) * lerp; }
         }
-        M.live.fx.forEach(f => {
-          f.radius += (f.maxRadius - f.radius) * Math.min(1, dt * 0.008);
-          f.alpha -= dt * 0.0014;
-        });
+        M.live.fx.forEach(f => { f.radius += (f.maxRadius - f.radius) * Math.min(1, dt * 0.008); f.alpha -= dt * 0.0014; });
         M.live.fx = M.live.fx.filter(f => f.alpha > 0.03);
       }
       drawMinimapCanvas();
@@ -1375,18 +1510,14 @@
     liveLoopId = requestAnimationFrame(loop);
   }
 
-  function fmtClock(sec) {
-    return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
-  }
+  function fmtClock(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
   function getSideGold(side) { return M.live.units[side].reduce((a, u) => a + u.gold, 0); }
 
   function getSideCombatPower(side, context = 'skirmish') {
-    const L = M.live;
-    const min = L.sec / 60;
+    const L = M.live, min = L.sec / 60;
     const mg = getSideManager(side);
     const tac = L.tactic[side] || 'BALANCED';
     const prep = mg ? mg.prep : 'NONE';
-
     let score = 0;
     for (const u of L.units[side]) {
       const p = u.player, c = u.champ;
@@ -1415,13 +1546,10 @@
     M.live.logs.unshift({ time: fmtClock(M.live.sec), type, text });
     if (M.live.logs.length > 55) M.live.logs.length = 55;
   }
-  function addFx(x, y, color, maxRadius = 22) {
-    M.live.fx.push({ x, y, color, radius: 4, maxRadius, alpha: 0.95 });
-  }
+  function addFx(x, y, color, maxRadius = 22) { M.live.fx.push({ x, y, color, radius: 4, maxRadius, alpha: 0.95 }); }
 
   function stepLiveSimulation() {
-    const L = M.live;
-    L.sec += 15;
+    const L = M.live; L.sec += 15;
     const min = L.sec / 60;
     const bT = getTeam(M.blueId), rT = getTeam(M.redId);
     if (L.baronBuff.blue > 0) L.baronBuff.blue = Math.max(0, L.baronBuff.blue - 15);
@@ -1493,7 +1621,6 @@
       return true;
     };
 
-    // Void Grubs
     if (L.sec >= L.nextGrubSec && L.nextGrubSec <= 700) {
       L.nextGrubSec = L.nextGrubSec < 500 ? 630 : 99999;
       const ws = getSideCombatPower('blue', 'skirmish') + Math.random() * 26 >= getSideCombatPower('red', 'skirmish') + Math.random() * 26 ? 'blue' : 'red';
@@ -1504,7 +1631,6 @@
       updateLiveHudDom(); return;
     }
 
-    // Dragon
     if (L.sec >= L.nextDragonSec) {
       L.nextDragonSec = L.sec + 315;
       for (const s of ['blue', 'red']) L.units[s].forEach(u => { u.tx = DRAGON_POS.x + (s === 'blue' ? -0.05 : 0.05) + (Math.random() - 0.5) * 0.06; u.ty = DRAGON_POS.y + (s === 'blue' ? 0.04 : -0.04) + (Math.random() - 0.5) * 0.06; });
@@ -1522,13 +1648,10 @@
         const mvp = L.units[ws].slice().sort((a, b) => (b.player.mec + b.champ.tf * 3) - (a.player.mec + a.champ.tf * 3))[0];
         pushLiveLog('fight', `[드래곤 한타!] ${mvp.player.name}(${mvp.champ.name}) 대활약! ${wn} ${wK}:${lK} 승리 + 용 획득!${soul}`);
         if (wK >= 3 && Math.random() < 0.65) destroyTurret(ws);
-      } else {
-        pushLiveLog('obj', `[드래곤] ${wn}, 깔끔하게 드래곤 확보.${soul}`);
-      }
+      } else pushLiveLog('obj', `[드래곤] ${wn}, 깔끔하게 드래곤 확보.${soul}`);
       updateLiveHudDom(); return;
     }
 
-    // Baron
     if (L.sec >= L.nextBaronSec) {
       L.nextBaronSec = L.sec + 360;
       for (const s of ['blue', 'red']) L.units[s].forEach(u => { u.tx = BARON_POS.x + (s === 'blue' ? -0.05 : 0.05) + (Math.random() - 0.5) * 0.06; u.ty = BARON_POS.y + (s === 'blue' ? 0.05 : -0.05) + (Math.random() - 0.5) * 0.06; });
@@ -1553,7 +1676,6 @@
       updateLiveHudDom(); return;
     }
 
-    // Skirmishes
     const aggAny = L.tactic.blue === 'AGGRESSIVE' || L.tactic.red === 'AGGRESSIVE';
     const scaleBoth = L.tactic.blue === 'SCALE' && L.tactic.red === 'SCALE';
     const fightRate = aggAny ? 0.165 : (scaleBoth ? 0.085 : 0.125);
@@ -1594,7 +1716,6 @@
       if (Math.random() < (Math.abs(goldDiff) > 3500 || L.baronBuff[lead] > 0 ? 0.78 : 0.55)) destroyTurret(lead);
     }
 
-    // Siege & Nexus check
     if (min >= 23) {
       for (const atk of ['blue', 'red']) {
         const def = atk === 'blue' ? 'red' : 'blue';
@@ -1612,9 +1733,7 @@
               L.finished = true; L.winnerSide = atk;
               pushLiveLog('end', `[넥서스 파괴!!] ${atk === 'blue' ? bT.short : rT.short}, ${M.gameNum}세트 승리! GG!`);
               break;
-            } else {
-              pushLiveLog('turret', `[본진 공성] ${atk === 'blue' ? bT.short : rT.short}, 넥서스 진격 중!`);
-            }
+            } else pushLiveLog('turret', `[본진 공성] ${atk === 'blue' ? bT.short : rT.short}, 넥서스 진격 중!`);
           }
         }
       }
@@ -1633,8 +1752,7 @@
   }
 
   function finalizeLiveGame() {
-    const L = M.live;
-    const ws = L.winnerSide;
+    const L = M.live, ws = L.winnerSide;
     const winId = ws === 'blue' ? M.blueId : M.redId;
 
     if (M.fearless) {
@@ -1680,49 +1798,40 @@
       applySeriesResult(M.match, M.scoreA, M.scoreB, sWinId, sPog, M.isPlayoff);
       if (M.isPlayoff) advancePlayoffBracketIfReady();
       else checkAndAdvanceRegularRound();
-    } else {
-      M.phase = 'POST_GAME';
-    }
+    } else M.phase = 'POST_GAME';
     render();
   }
 
-  // ---------- Canvas Renderers ----------
-  function isLightTheme() { return document.documentElement.classList.contains('light'); }
-  function getCssVar(name, fb) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb; }
+  // ---------- Canvas Renderers (Theme-Aware) ----------
+  function isLightTheme() { return currentTheme === 'light'; }
+  function getCssVar(name, fb) { return getComputedStyle(document.body).getPropertyValue(name).trim() || fb; }
 
   function drawMinimapCanvas() {
     const cv = document.getElementById('rift-canvas');
     if (!cv || !M || !M.live) return;
     const ctx = cv.getContext('2d');
     const W = cv.width, H = cv.height;
-    const light = isLightTheme();
-    const L = M.live;
+    const light = isLightTheme(), L = M.live;
 
-    ctx.fillStyle = light ? '#dfe8df' : '#121c1a';
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = light ? '#dfe8df' : '#121c1a'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = light ? '#cde0cf' : '#182823';
     ctx.beginPath(); ctx.roundRect(W * 0.16, H * 0.22, W * 0.26, H * 0.24, 10); ctx.fill();
     ctx.beginPath(); ctx.roundRect(W * 0.58, H * 0.54, W * 0.26, H * 0.24, 10); ctx.fill();
     ctx.beginPath(); ctx.roundRect(W * 0.22, H * 0.58, W * 0.24, H * 0.22, 10); ctx.fill();
     ctx.beginPath(); ctx.roundRect(W * 0.54, H * 0.18, W * 0.24, H * 0.22, 10); ctx.fill();
 
-    // River
-    ctx.strokeStyle = light ? '#93c5fd' : '#1e3a5f';
-    ctx.lineWidth = W * 0.085; ctx.lineCap = 'round';
+    ctx.strokeStyle = light ? '#93c5fd' : '#1e3a5f'; ctx.lineWidth = W * 0.085; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(W * 0.22, H * 0.22); ctx.lineTo(W * 0.78, H * 0.78); ctx.stroke();
 
-    // Lanes
-    ctx.strokeStyle = light ? '#cbd5e1' : '#2c363f';
-    ctx.lineWidth = W * 0.055; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.strokeStyle = light ? '#cbd5e1' : '#2c363f'; ctx.lineWidth = W * 0.055; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(W * 0.10, H * 0.90); ctx.lineTo(W * 0.10, H * 0.10); ctx.lineTo(W * 0.90, H * 0.10);
     ctx.moveTo(W * 0.10, H * 0.90); ctx.lineTo(W * 0.90, H * 0.90); ctx.lineTo(W * 0.90, H * 0.10);
     ctx.moveTo(W * 0.10, H * 0.90); ctx.lineTo(W * 0.90, H * 0.10);
     ctx.stroke();
 
-    // Pits
     const drawPit = (pos, color, lbl) => {
-      ctx.fillStyle = light ? 'rgba(255,255,255,0.8)' : 'rgba(15,23,42,0.8)';
+      ctx.fillStyle = light ? 'rgba(255,255,255,0.85)' : 'rgba(15,23,42,0.8)';
       ctx.beginPath(); ctx.arc(pos.x * W, pos.y * H, W * 0.048, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
       ctx.fillStyle = color; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1731,34 +1840,28 @@
     drawPit(BARON_POS, '#a855f7', L.sec >= 1200 ? 'B' : '유');
     drawPit(DRAGON_POS, '#f59e0b', 'D');
 
-    // Nexus
     const drawNex = (x, y, col, hp) => {
       ctx.fillStyle = col; ctx.globalAlpha = 0.22;
       ctx.beginPath(); ctx.arc(x * W, y * H, W * 0.085, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1; ctx.fillStyle = col;
       ctx.beginPath(); ctx.arc(x * W, y * H, W * 0.036, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
-      if (hp < 100) { ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`${hp}%`, x * W, y * H - W * 0.055); }
+      if (hp < 100) { ctx.fillStyle = light ? '#0f172a' : '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`${hp}%`, x * W, y * H - W * 0.055); }
     };
     drawNex(0.09, 0.91, '#3b82f6', L.nexusHp.blue);
     drawNex(0.91, 0.09, '#ef4444', L.nexusHp.red);
 
-    // Turrets
     for (const s of ['blue', 'red']) {
       for (const t of L.turrets[s]) {
         ctx.beginPath(); ctx.arc(t.x * W, t.y * H, 4.2, 0, Math.PI * 2);
-        ctx.fillStyle = t.alive ? (s === 'blue' ? '#60a5fa' : '#f87171') : 'rgba(148,163,184,0.25)';
+        ctx.fillStyle = t.alive ? (s === 'blue' ? '#60a5fa' : '#f87171') : 'rgba(148,163,184,0.28)';
         ctx.fill();
       }
     }
-
-    // FX
     for (const f of L.fx) {
       ctx.save(); ctx.globalAlpha = Math.max(0, f.alpha); ctx.strokeStyle = f.color; ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.arc(f.x * W, f.y * H, f.radius, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
     }
-
-    // Champions
     for (const s of ['blue', 'red']) {
       const fill = s === 'blue' ? '#2563eb' : '#dc2626';
       for (const u of L.units[s]) {
@@ -1777,8 +1880,8 @@
     if (!cv || !M || !M.live) return;
     const ctx = cv.getContext('2d');
     const W = cv.width, H = cv.height;
-    const fg = getCssVar('--muted-foreground', '#94a3b8');
-    const brd = getCssVar('--border', '#2d384a');
+    const fg = getCssVar('--muted', '#94a3b8');
+    const brd = getCssVar('--brd', '#283344');
     const hist = M.live.goldHistory;
     ctx.clearRect(0, 0, W, H);
     const midY = H / 2;
@@ -1816,12 +1919,12 @@
     const lb = document.getElementById('live-logs');
     if (lb) {
       lb.innerHTML = L.logs.slice(0, 16).map(l => {
-        const cls = l.type === 'baron' ? 'color:#c084fc;font-weight:700'
-          : (l.type === 'fight' || l.type === 'end') ? 'color:var(--primary,#3b82f6);font-weight:700'
-          : l.type === 'kill' ? 'color:var(--error,#ef4444)'
-          : (l.type === 'obj' || l.type === 'turret') ? 'color:var(--warning,#f59e0b)'
-          : 'color:var(--muted-foreground,#94a3b8)';
-        return `<div style="display:flex;gap:6px;padding:3px 0;border-bottom:1px solid var(--card-border,#222b3a);font-size:12px;">
+        const cls = l.type === 'baron' ? 'color:#a855f7;font-weight:700'
+          : (l.type === 'fight' || l.type === 'end') ? 'color:var(--pri,#3b82f6);font-weight:700'
+          : l.type === 'kill' ? 'color:var(--err,#ef4444)'
+          : (l.type === 'obj' || l.type === 'turret') ? 'color:var(--wrn,#f59e0b)'
+          : 'color:var(--muted,#94a3b8)';
+        return `<div style="display:flex;gap:6px;padding:3px 0;border-bottom:1px solid var(--sub-brd,#222c3c);font-size:12px;">
           <span class="mono muted" style="flex-shrink:0;">${l.time}</span>
           <span style="${cls}">${l.text}</span>
         </div>`;
@@ -1831,7 +1934,7 @@
     if (sb) {
       sb.innerHTML = ROLES.map((r, i) => {
         const ub = L.units.blue[i], ur = L.units.red[i];
-        return `<div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--card-border,#222b3a);font-size:12px;">
+        return `<div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--sub-brd,#222c3c);font-size:12px;">
           <div style="display:flex;justify-content:space-between;gap:4px;min-width:0;">
             <span class="truncate"><b>${ub.player.name}</b> <span class="muted">${ub.champ.name}</span></span>
             <span class="mono" style="flex-shrink:0;"><b>${ub.kills}/${ub.deaths}/${ub.assists}</b> <span class="muted">${ub.cs}</span></span>
@@ -1846,7 +1949,7 @@
     }
   }
 
-  // ---------- Main Render Dispatcher ----------
+  // ---------- Main Render ----------
   function render() {
     saveSession();
     const app = document.getElementById('app');
@@ -1865,10 +1968,10 @@
     const standings = getSortedStandings();
     const rank = standings.findIndex(t => t.id === myTeam.id) + 1;
     const phaseTxt = G.phase === 'REGULAR' ? `${G.season} R${G.round}/9` : G.phase === 'PLAYOFFS' ? `${G.season} 플레이오프` : `${G.season} 스토브리그`;
+    const expCount = myTeam.roster.filter(p => p.contract <= 0).length;
 
     app.innerHTML = `
       <div class="shell">
-        <!-- Landscape Left Sidebar -->
         <aside class="sidebar">
           <div style="display:flex;align-items:center;gap:8px;padding:2px 4px;">
             <div class="team-crest" style="width:34px;height:34px;font-size:12px;background:${myTeam.color};">${myTeam.short}</div>
@@ -1886,7 +1989,7 @@
                   const t = getTeam(m.teamId);
                   const active = idx === activeManagerIdx;
                   return `<button onclick="window._app.switchManager(${idx})" class="btn btn-sm"
-                    style="padding:5px 4px;${active ? `background:${idx === 0 ? '#2563eb' : '#d97706'};color:#fff;` : 'background:var(--card,#161c26);color:var(--muted-foreground,#94a3b8);border:1px solid var(--border,#263040);'}">
+                    style="padding:5px 4px;${active ? `background:${idx === 0 ? '#2563eb' : '#d97706'};color:#fff;` : 'background:var(--card-bg,#151b24);color:var(--muted,#94a3b8);border:1px solid var(--brd,#283344);'}">
                     ${m.id} ${t.short}
                   </button>`;
                 }).join('')}
@@ -1904,23 +2007,28 @@
 
           <div class="side-nav" style="display:flex;flex-direction:column;gap:4px;flex:1;">
             ${[
-              ['home', '🏠 라커룸·일정'],
+              ['home', expCount > 0 ? `🏠 라커룸 (${expCount}만료)` : '🏠 라커룸·일정'],
               ['standings', G.phase === 'PLAYOFFS' ? '🏆 순위·PO ★' : '🏆 순위·대진'],
-              ['roster', '👥 로스터·편집'],
+              ['roster', '👥 로스터·계약'],
               ['market', G.phase === 'OFFSEASON' ? '💼 스토브리그 ★' : '💼 이적·트레이드']
             ].map(([id, lbl]) => `
               <button onclick="window._app.setTab('${id}')" class="nav-btn ${activeTab === id ? 'active' : ''}">${lbl}</button>
             `).join('')}
           </div>
 
-          <div class="side-footer" style="display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--border,#263040);padding-top:8px;">
-            <button onclick="window._app.enterFullscreenLandscape()" class="btn btn-sec btn-sm" style="width:100%;">⛶ 가로 전체화면</button>
-            <button onclick="window._app.openSaveTransferModal()" class="btn btn-sec btn-sm" style="width:100%;">💾 기기이동 세이브</button>
-            <button onclick="window._app.openResetModal()" class="btn btn-sec btn-sm" style="width:100%;">🔄 새 게임</button>
+          <div class="side-footer" style="display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--brd,#283344);padding-top:7px;">
+            <button onclick="window._app.openSaveSlotsModal()" class="btn btn-primary btn-sm" style="width:100%;">💾 저장 · 불러오기</button>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+              <button onclick="window._app.toggleTheme()" class="btn btn-sec btn-sm">${currentTheme === 'dark' ? '☀️ 라이트' : '🌙 다크'}</button>
+              <button onclick="window._app.enterFullscreenLandscape()" class="btn btn-sec btn-sm">⛶ 풀화면</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+              <button onclick="window._app.checkUpdate()" class="btn btn-sec btn-sm">🔄 ${APP_VERSION}</button>
+              <button onclick="window._app.openResetModal()" class="btn btn-sec btn-sm">새 게임</button>
+            </div>
           </div>
         </aside>
 
-        <!-- Landscape Main Workspace -->
         <main class="main-area">
           ${activeTab === 'home' ? renderHomeTab() : ''}
           ${activeTab === 'standings' ? renderStandingsTab() : ''}
@@ -1931,67 +2039,60 @@
     `;
   }
 
-  // ---------- 1. Setup Screen (1P / 2P Team Select) ----------
+  // ---------- 1. Setup Screen ----------
   function renderSetupScreen() {
     const saved = loadSavedGame();
+    const slots = getSaveSlots();
+    const hasSlot = slots.some(Boolean);
     const teams = createInitialTeams();
     const is2P = setupState.mode === '2P';
     const pickingP2 = is2P && setupState.step === 2;
 
     return `
       <div class="setup-wrap">
-        <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+        <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
           <div style="display:flex;flex-direction:column;gap:4px;">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span class="badge badge-p1">LCK 2027 FM</span>
-              <span class="badge badge-p2">가로모드 · 폰/태블릿 최적화</span>
-              <span class="badge badge-sec">완전 오프라인</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="badge badge-p1">LCK 2027 FM ${APP_VERSION}</span>
+              <span class="badge badge-p2">110챔프 · 실제 5밴</span>
+              <span class="badge badge-sec">계약시스템 · 3슬롯 저장</span>
             </div>
             <h1 style="margin:2px 0 0;font-size:18px;font-weight:900;">롤 프로게이머 FM — 감독 부임</h1>
-            <div class="muted" style="font-size:12px;">실제 2027 LCK 10개 구단 · 피어리스 밴픽 · 2D 협곡 실시간 전술 대결</div>
+            <div class="muted" style="font-size:12px;">실제 2027 LCK 10개 구단 · 피어리스 Bo5 5밴 · 2D 협곡 실시간 전술 대결</div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <button onclick="window._app.toggleTheme()" class="btn btn-sec">${currentTheme === 'dark' ? '☀️ 라이트모드' : '🌙 다크모드'}</button>
             <button onclick="window._app.enterFullscreenLandscape()" class="btn btn-sec">⛶ 가로 전체화면</button>
-            <button onclick="window._app.openSaveTransferModal()" class="btn btn-sec">📥 세이브 코드 불러오기</button>
-            ${saved ? `
-              <button onclick="window._app.continueSaved()" class="btn btn-primary">
-                ▶ 이어하기 (${saved.season} ${saved.mode === '2P' ? `${saved.managers[0].teamId} vs ${saved.managers[1].teamId}` : saved.managers[0].teamId})
-              </button>
-            ` : ''}
+            <button onclick="window._app.openSaveSlotsModal()" class="btn ${hasSlot ? 'btn-warn' : 'btn-sec'}">💾 슬롯 불러오기</button>
+            ${saved ? `<button onclick="window._app.continueSaved()" class="btn btn-primary">▶ 최근 이어하기 (${saved.season})</button>` : ''}
           </div>
         </div>
 
-        <!-- Mode Switcher & Names -->
         <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <button onclick="window._app.setSetupMode('2P')" class="btn ${is2P ? 'btn-primary' : 'btn-sec'}">👥 2인 감독 모드 (라이벌 대전)</button>
             <button onclick="window._app.setSetupMode('1P')" class="btn ${!is2P ? 'btn-primary' : 'btn-sec'}">👤 1인 감독 모드</button>
           </div>
-
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <label style="display:flex;align-items:center;gap:5px;font-size:12px;">
               <span class="badge badge-p1">P1</span>
-              <input class="input" style="width:105px;" value="${setupState.p1Name}" onchange="window._app.setSetupName(1, this.value)" />
+              <input class="input" style="width:95px;" value="${setupState.p1Name}" onchange="window._app.setSetupName(1, this.value)" />
             </label>
             ${is2P ? `
               <label style="display:flex;align-items:center;gap:5px;font-size:12px;">
                 <span class="badge badge-p2">P2</span>
-                <input class="input" style="width:105px;" value="${setupState.p2Name}" onchange="window._app.setSetupName(2, this.value)" />
+                <input class="input" style="width:95px;" value="${setupState.p2Name}" onchange="window._app.setSetupName(2, this.value)" />
               </label>
             ` : ''}
           </div>
-
           <div style="font-size:12px;font-weight:800;" class="${pickingP2 ? 'c-warn' : 'c-primary'}">
-            ${!is2P
-              ? '👉 지휘할 LCK 구단을 선택하세요'
-              : pickingP2
-              ? `👉 [2/2] ${setupState.p2Name} 감독님의 구단을 선택하세요! (P1: ${setupState.p1TeamId} 선택됨)`
-              : `👉 [1/2] ${setupState.p1Name} 감독님의 구단을 먼저 선택하세요!`}
-            ${pickingP2 ? `<button onclick="window._app.resetP1Pick()" class="btn btn-sec btn-sm" style="margin-left:6px;">P1 다시 고르기</button>` : ''}
+            ${!is2P ? '👉 지휘할 LCK 구단을 선택하세요'
+              : pickingP2 ? `👉 [2/2] ${setupState.p2Name} 감독 구단 선택 (P1: ${setupState.p1TeamId})`
+              : `👉 [1/2] ${setupState.p1Name} 감독 구단을 먼저 선택하세요`}
+            ${pickingP2 ? `<button onclick="window._app.resetP1Pick()" class="btn btn-sec btn-sm" style="margin-left:6px;">P1 다시 선택</button>` : ''}
           </div>
         </div>
 
-        <!-- 10 LCK Teams Grid -->
         <div class="team-grid">
           ${teams.map(t => {
             const ovr = getTeamOvr(t);
@@ -2025,7 +2126,7 @@
                 </div>
                 <button onclick="window._app.pickSetupTeam('${t.id}')" ${pickedByP1 ? 'disabled' : ''}
                   class="btn ${pickedByP1 ? 'btn-sec' : (pickingP2 ? 'btn-warn' : 'btn-primary')}" style="width:100%;">
-                  ${pickedByP1 ? `${setupState.p1Name} 선택 완료` : (pickingP2 ? `${setupState.p2Name} 팀으로 확정 & 시작!` : `${t.short} 감독으로 선택`)}
+                  ${pickedByP1 ? `${setupState.p1Name} 선택 완료` : (pickingP2 ? `${setupState.p2Name} 팀 확정 & 시작!` : `${t.short} 감독으로 선택`)}
                 </button>
               </div>
             `;
@@ -2035,47 +2136,84 @@
     `;
   }
 
-  // ---------- 2. Home / Locker Room Tab ----------
+  // ---------- 2. Home Tab ----------
   function renderHomeTab() {
     const mg = getActiveManager();
     const myTeam = getTeam(mg.teamId);
     const standings = getSortedStandings();
 
-    // Build Match Center cards (handles both 1P and 2P cleanly!)
     let matchCenterHtml = '';
     if (G.phase === 'OFFSEASON') {
+      const expiring = myTeam.roster.filter(p => p.contract <= 0);
+      const missingRoles = ROLES.filter(r => !myTeam.roster.some(p => p.role === r));
       matchCenterHtml = `
-        <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-          <div>
-            <span class="badge badge-p2">스토브리그 진행 중</span>
-            <h2 style="margin:6px 0 2px;font-size:16px;font-weight:900;">${G.season} 시즌 종료 — 다음 시즌 로스터를 구성하세요!</h2>
-            <div class="muted" style="font-size:12px;">${G.mode === '2P' ? '좌측 사이드바에서 P1/P2를 번갈아 전환하며 FA 영입·2P 트레이드를 진행한 뒤 개막하세요.' : 'FA 영입과 트레이드를 마친 뒤 다음 시즌을 개막하세요.'}</div>
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+            <div>
+              <span class="badge badge-p2">${G.season} 스토브리그 진행 중</span>
+              <h2 style="margin:5px 0 2px;font-size:16px;font-weight:900;">계약 만료 선수 재계약 & 로스터 구성 후 ${G.season + 1} 시즌 개막!</h2>
+              <div class="muted" style="font-size:12px;">${G.mode === '2P' ? 'P1/P2 각 팀의 계약 만료 처리를 끝내고 이적시장에서 FA 영입·2P 트레이드를 진행하세요.' : '계약 만료 선수를 재계약하거나 FA 시장에서 새 선수를 영입하세요.'}</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button onclick="window._app.setTab('market')" class="btn btn-sec">💼 FA 시장 보기</button>
+              <button onclick="window._app.startNextSeason()" class="btn btn-primary">${G.season + 1} 시즌 개막 →</button>
+            </div>
           </div>
-          <div style="display:flex;gap:8px;">
-            <button onclick="window._app.setTab('market')" class="btn btn-sec">💼 이적시장 가기</button>
-            <button onclick="window._app.startNextSeason()" class="btn btn-primary">${G.season + 1} 시즌 개막 →</button>
-          </div>
+
+          ${expiring.length ? `
+            <div class="subcard" style="border:1.5px solid var(--err,#ef4444);display:flex;flex-direction:column;gap:7px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <b class="c-err">⚠️ ${myTeam.short} 계약 만료 선수 (${expiring.length}명) — 재계약 또는 FA 방출 선택</b>
+                <span class="mono c-warn" style="font-weight:800;">예산 ${myTeam.budget}억</span>
+              </div>
+              ${expiring.map(p => {
+                const c1 = getResignCost(p, 1), c2 = getResignCost(p, 2), c3 = getResignCost(p, 3);
+                return `
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px;border-radius:6px;background:var(--card-bg,#151b24);">
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <span class="badge" style="background:${ROLE_COLOR[p.role]};color:#fff;">${p.role}</span>
+                      <b>${p.name}</b>
+                      <span class="mono ${ovrCls(getOvr(p))}" style="font-weight:800;">OVR ${getOvr(p)}</span>
+                      <span class="muted">${p.age}세</span>
+                    </div>
+                    <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                      <button onclick="window._app.resignPlayer('${p.id}', 1)" ${myTeam.budget < c1 ? 'disabled' : ''} class="btn btn-sec btn-sm">1년 (${c1}억)</button>
+                      <button onclick="window._app.resignPlayer('${p.id}', 2)" ${myTeam.budget < c2 ? 'disabled' : ''} class="btn btn-primary btn-sm">2년 (${c2}억)</button>
+                      <button onclick="window._app.resignPlayer('${p.id}', 3)" ${myTeam.budget < c3 ? 'disabled' : ''} class="btn btn-ok btn-sm">3년 (${c3}억)</button>
+                      <button onclick="window._app.letWalkExpired('${p.id}')" class="btn btn-danger btn-sm">FA 방출</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
+
+          ${missingRoles.length ? `
+            <div class="subcard" style="border:1.5px solid var(--wrn,#f59e0b);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="c-warn" style="font-weight:800;">⚠️ ${myTeam.short} 빈 포지션: ${missingRoles.join(', ')} — FA 시장에서 선수를 영입해야 시즌을 개막할 수 있습니다.</span>
+              <button onclick="window._app.setTab('market')" class="btn btn-warn btn-sm">FA 영입하러 가기 →</button>
+            </div>
+          ` : ''}
         </div>
       `;
     } else if (G.phase === 'PLAYOFFS') {
       const po = G.playoffs;
       if (po.stage === 'DONE') {
-        const champ = getTeam(po.championId);
-        const champMg = getManagerByTeam(champ.id);
+        const champ = getTeam(po.championId), champMg = getManagerByTeam(champ.id);
         matchCenterHtml = `
           <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
             <div>
               <span class="badge badge-derby">🏆 ${G.season} LCK FINAL CHAMPION</span>
               <h2 style="margin:6px 0 2px;font-size:18px;font-weight:900;">${champ.name} ${champMg ? `(${champMg.label})` : ''} 우승!!</h2>
-              <div class="muted" style="font-size:12px;">결승: ${getTeam(po.fin.teamA).short} ${po.fin.scoreA}:${po.fin.scoreB} ${getTeam(po.fin.teamB).short} · 결승 MVP: ${po.fin.pog}</div>
+              <div class="muted" style="font-size:12px;">결승: ${getTeam(po.fin.teamA).short} ${po.fin.scoreA}:${po.fin.scoreB} ${getTeam(po.fin.teamB).short} · MVP: ${po.fin.pog}</div>
             </div>
-            <button onclick="window._app.enterOffseason()" class="btn btn-primary">스토브리그 진입 →</button>
+            <button onclick="window._app.enterOffseason()" class="btn btn-primary">스토브리그 진입 (계약 정산) →</button>
           </div>
         `;
       } else {
         const list = getActivePoMatches();
         const humanMatches = list.filter(m => !m.played && (isHumanTeam(m.teamA) || isHumanTeam(m.teamB)));
-        if (humanMatches.length > 0) {
+        if (humanMatches.length) {
           matchCenterHtml = `
             <div class="card" style="display:flex;flex-direction:column;gap:8px;">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
@@ -2102,7 +2240,6 @@
         }
       }
     } else {
-      // REGULAR SEASON: collect human matches in current round
       const roundMatches = G.schedule[G.round - 1];
       const humanMatches = roundMatches.filter(m => isHumanTeam(m.teamA) || isHumanTeam(m.teamB));
       matchCenterHtml = `
@@ -2119,7 +2256,6 @@
           <div class="${humanMatches.length > 1 ? 'grid-2 grid-2-md' : ''}" style="display:grid;gap:8px;">
             ${humanMatches.map(m => renderMatchCard(m, false)).join('')}
           </div>
-          <!-- Active Manager Weekly Prep -->
           <div class="subcard" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
             <div style="font-size:12px;font-weight:700;">
               ${G.mode === '2P' ? `<span class="badge ${mg.id === 'P1' ? 'badge-p1' : 'badge-p2'}" style="margin-right:4px;">${mg.label}</span>` : ''}
@@ -2138,7 +2274,6 @@
     return `
       ${matchCenterHtml}
       <div class="grid-2 grid-2-md">
-        <!-- Compact Standings -->
         <div class="card" style="display:flex;flex-direction:column;gap:6px;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <span style="font-weight:800;font-size:13px;">LCK 실시간 순위 (상위 6팀 PO)</span>
@@ -2146,10 +2281,9 @@
           </div>
           <div>
             ${standings.map((t, i) => {
-              const mOwner = getManagerByTeam(t.id);
-              const diff = t.setWins - t.setLosses;
+              const mOwner = getManagerByTeam(t.id), diff = t.setWins - t.setLosses;
               return `
-                <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 6px;border-radius:6px;font-size:12px;${mOwner ? 'background:var(--secondary,#232c3b);font-weight:700;' : ''}${i === 5 ? 'border-bottom:2px solid var(--primary,#3b82f6);' : ''}">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 6px;border-radius:6px;font-size:12px;${mOwner ? 'background:var(--sec,#232d3d);font-weight:700;' : ''}${i === 5 ? 'border-bottom:2px solid var(--pri,#3b82f6);' : ''}">
                   <div style="display:flex;align-items:center;gap:6px;min-width:0;">
                     <span class="mono ${i < 6 ? 'c-primary' : 'muted'}" style="width:16px;font-weight:800;">${i + 1}</span>
                     <span class="team-dot" style="background:${t.color};"></span>
@@ -2166,7 +2300,6 @@
           </div>
         </div>
 
-        <!-- League News -->
         <div class="card" style="display:flex;flex-direction:column;gap:6px;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <span style="font-weight:800;font-size:13px;">LCK 속보 · 경기 결과</span>
@@ -2196,12 +2329,10 @@
     return `
       <div class="subcard" style="display:flex;flex-direction:column;gap:8px;${derby ? 'border:1.5px solid #f59e0b;' : ''}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-          ${derby
-            ? `<span class="badge badge-derby">🔥 P1 vs P2 라이벌 더비!!</span>`
+          ${derby ? `<span class="badge badge-derby">🔥 P1 vs P2 라이벌 더비!!</span>`
             : `<span class="badge ${mA?.id === 'P1' || mB?.id === 'P1' ? 'badge-p1' : 'badge-p2'}">${(mA || mB).label} 경기</span>`}
           <span class="muted mono" style="font-size:12px;">${m.played ? `종료 ${m.scoreA}:${m.scoreB}` : (isPlayoff ? 'Bo5' : 'Bo3')}</span>
         </div>
-
         <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;">
           <div style="display:flex;align-items:center;gap:7px;min-width:0;">
             <span class="team-crest" style="width:32px;height:32px;font-size:12px;background:${tA.color};">${tA.short}</span>
@@ -2212,8 +2343,8 @@
           </div>
           <div style="text-align:center;">
             <div class="mono" style="font-size:12px;font-weight:800;">${pctA}% : ${100 - pctA}%</div>
-            <div style="width:76px;height:5px;border-radius:99px;background:var(--border,#2d384a);overflow:hidden;margin:3px auto 0;">
-              <div style="height:100%;background:var(--primary,#3b82f6);width:${pctA}%;"></div>
+            <div style="width:76px;height:5px;border-radius:99px;background:var(--brd,#283344);overflow:hidden;margin:3px auto 0;">
+              <div style="height:100%;background:var(--pri,#3b82f6);width:${pctA}%;"></div>
             </div>
           </div>
           <div style="display:flex;align-items:center;justify-content:flex-end;gap:7px;min-width:0;">
@@ -2224,17 +2355,15 @@
             <span class="team-crest" style="width:32px;height:32px;font-size:12px;background:${tB.color};">${tB.short}</span>
           </div>
         </div>
-
         <div class="grid-5">
           ${ROLES.map(r => `
-            <div style="background:var(--card,#161c26);border-radius:6px;padding:4px 2px;text-align:center;font-size:12px;">
+            <div style="background:var(--card-bg,#151b24);border-radius:6px;padding:4px 2px;text-align:center;font-size:12px;">
               <div style="font-weight:800;color:${ROLE_COLOR[r]};">${ROLE_SHORT[r]}</div>
               <div class="truncate" style="font-weight:700;">${sA[r].name}</div>
               <div class="truncate muted">${sB[r].name}</div>
             </div>
           `).join('')}
         </div>
-
         ${m.played ? `
           <div style="text-align:center;font-size:12px;font-weight:700;" class="c-success">
             경기 완료 — ${getTeam(m.winnerId).short} 승리 (${m.scoreA}:${m.scoreB}, POG: ${m.pog})
@@ -2243,7 +2372,7 @@
           <div style="display:flex;gap:6px;justify-content:flex-end;">
             <button onclick="window._app.quickSimMatch('${m.id}', ${isPlayoff})" class="btn btn-sec btn-sm">빠른 시뮬</button>
             <button onclick="window._app.playMatch('${m.id}', ${isPlayoff})" class="btn ${derby ? 'btn-warn' : 'btn-primary'} btn-sm" style="flex:1;">
-              ${derby ? '🔥 라이벌 더비 직접 지휘 (2인 밴픽) →' : '직접 지휘 (밴픽 시작) →'}
+              ${derby ? '🔥 라이벌 더비 직접 지휘 (2인 밴픽) →' : '직접 지휘 (5밴 픽 시작) →'}
             </button>
           </div>
         `}
@@ -2253,8 +2382,7 @@
 
   // ---------- 3. Standings & Playoffs Tab ----------
   function renderStandingsTab() {
-    const standings = getSortedStandings();
-    const po = G.playoffs;
+    const standings = getSortedStandings(), po = G.playoffs;
     const renderPoBox = (m) => {
       if (!m) return '';
       const tA = m.teamA ? getTeam(m.teamA) : null, tB = m.teamB ? getTeam(m.teamB) : null;
@@ -2263,8 +2391,8 @@
           <div style="display:flex;justify-content:space-between;font-size:12px;" class="muted">
             <span>${m.label}</span><span>${m.played ? '종료' : 'Bo5'}</span>
           </div>
-          ${[ [tA, m.scoreA, m.teamA], [tB, m.scoreB, m.teamB] ].map(([t, sc, tid]) => `
-            <div style="display:flex;justify-content:space-between;padding:4px 6px;border-radius:5px;font-size:12px;${m.winnerId && m.winnerId === tid ? 'background:var(--secondary,#232c3b);font-weight:800;' : ''}">
+          ${[[tA, m.scoreA, m.teamA], [tB, m.scoreB, m.teamB]].map(([t, sc, tid]) => `
+            <div style="display:flex;justify-content:space-between;padding:4px 6px;border-radius:5px;font-size:12px;${m.winnerId && m.winnerId === tid ? 'background:var(--sec,#232d3d);font-weight:800;' : ''}">
               <span style="display:flex;align-items:center;gap:6px;">
                 ${t ? `<span class="team-dot" style="background:${t.color};"></span>${t.short}${getManagerByTeam(t.id) ? ` (${getManagerByTeam(t.id).id})` : ''}` : '<span class="muted">미정</span>'}
               </span>
@@ -2297,10 +2425,9 @@
             <thead><tr><th>#</th><th>팀</th><th>OVR</th><th>승-패</th><th>득실</th><th>최근</th></tr></thead>
             <tbody>
               ${standings.map((t, i) => {
-                const mg = getManagerByTeam(t.id);
-                const diff = t.setWins - t.setLosses;
+                const mg = getManagerByTeam(t.id), diff = t.setWins - t.setLosses;
                 return `
-                  <tr style="${mg ? 'background:var(--secondary,#232c3b);font-weight:700;' : ''}${i === 5 ? 'border-bottom:2px solid var(--primary,#3b82f6);' : ''}">
+                  <tr style="${mg ? 'background:var(--sec,#232d3d);font-weight:700;' : ''}${i === 5 ? 'border-bottom:2px solid var(--pri,#3b82f6);' : ''}">
                     <td class="mono ${i < 6 ? 'c-primary' : 'muted'}" style="font-weight:800;">${i + 1}</td>
                     <td>
                       <button onclick="window._app.inspectTeam('${t.id}')" style="display:inline-flex;align-items:center;gap:5px;font-weight:700;">
@@ -2338,7 +2465,6 @@
               </div>
             </div>
           ` : ''}
-
           <div class="card" style="display:flex;flex-direction:column;gap:6px;">
             <div style="font-weight:800;font-size:13px;">POG 순위 & 역대 우승</div>
             ${G.history.map(h => `
@@ -2361,7 +2487,7 @@
     `;
   }
 
-  // ---------- 4. Roster & Live Editor Tab ----------
+  // ---------- 4. Roster & Contracts Tab ----------
   function renderRosterTab() {
     const activeMg = getActiveManager();
     const team = getTeam(inspectTeamId || activeMg.teamId);
@@ -2374,8 +2500,8 @@
           <div style="display:flex;align-items:center;gap:8px;">
             <span class="team-crest" style="width:30px;height:30px;font-size:12px;background:${team.color};">${team.short}</span>
             <div>
-              <div style="font-weight:800;font-size:14px;">${team.name} 로스터 (OVR ${getTeamOvr(team)})</div>
-              <div class="muted" style="font-size:12px;">선수 능력치·닉네임 직접 편집 및 주전 교체 가능</div>
+              <div style="font-weight:800;font-size:14px;">${team.name} 로스터 · 계약 현황 (OVR ${getTeamOvr(team)})</div>
+              <div class="muted" style="font-size:12px;">능력치 편집, 주전 교체, 계약 연장(재계약) 관리</div>
             </div>
           </div>
           <select onchange="window._app.inspectTeam(this.value)" class="input" style="width:auto;min-width:170px;">
@@ -2388,20 +2514,21 @@
 
         <div class="grid-2 grid-2-md">
           ${list.map(p => {
-            const ovr = getOvr(p), ci = condInfo(p.condition);
+            const ovr = getOvr(p), ci = condInfo(p.condition), cl = contractLabel(p, G.season);
             const kda = p.stats.games ? ((p.stats.kills + p.stats.assists) / Math.max(1, p.stats.deaths)).toFixed(2) : '-';
+            const extCost = getResignCost(p, 2);
             return `
               <div class="subcard" style="display:flex;flex-direction:column;gap:7px;${!p.isStarter ? 'border-style:dashed;opacity:0.9;' : ''}">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
                   <div style="display:flex;align-items:center;gap:7px;min-width:0;">
                     <span class="badge" style="background:${ROLE_COLOR[p.role]};color:#fff;">${p.role}</span>
                     <div style="min-width:0;">
-                      <div style="display:flex;align-items:center;gap:5px;">
+                      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                         <b style="font-size:14px;">${p.name}</b>
                         <span class="muted" style="font-size:12px;">${p.age}세</span>
-                        <span class="badge badge-sec" style="padding:0 5px;">${p.isStarter ? '주전' : '후보'}</span>
+                        <span class="badge ${cl.cls}" style="padding:1px 6px;">${cl.txt}</span>
                       </div>
-                      <div style="font-size:12px;display:flex;gap:8px;">
+                      <div style="font-size:12px;display:flex;gap:8px;margin-top:2px;">
                         <span class="${ci.cls}" style="font-weight:700;">${ci.txt}</span>
                         <span class="muted">가치 ${getPrice(p)}억 · 잠재 ${p.pot}</span>
                       </div>
@@ -2412,7 +2539,7 @@
 
                 <div class="grid-5">
                   ${[['라인', p.lan], ['피지', p.mec], ['운영', p.mac], ['팀웤', p.syn], ['클러', p.clu]].map(([l, v]) => `
-                    <div style="background:var(--card,#161c26);border-radius:5px;padding:4px 2px;text-align:center;">
+                    <div style="background:var(--card-bg,#151b24);border-radius:5px;padding:4px 2px;text-align:center;">
                       <div class="muted" style="font-size:12px;">${l}</div>
                       <div class="mono" style="font-weight:800;font-size:12px;">${v}</div>
                     </div>
@@ -2423,14 +2550,17 @@
                   <div style="display:flex;gap:4px;flex-wrap:wrap;">
                     ${p.traits.map(tr => `<span class="badge badge-sec">${tr}</span>`).join('')}
                   </div>
-                  <span class="muted">주력: <b style="color:var(--foreground,#f1f5f9);">${p.champs.slice(0, 3).map(id => CHAMP_MAP[id]?.name || id).join(', ')}</b></span>
+                  <span class="muted">주력: <b style="color:var(--fg,#f1f5f9);">${p.champs.slice(0, 3).map(id => CHAMP_MAP[id]?.name || id).join(', ')}</b></span>
                 </div>
 
-                <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--card-border,#242e3d);padding-top:6px;font-size:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--sub-brd,#222c3c);padding-top:6px;font-size:12px;gap:4px;flex-wrap:wrap;">
                   <span class="mono muted">${p.stats.games}G · KDA ${kda} · POG ${p.stats.pog}</span>
-                  <div style="display:flex;gap:5px;">
+                  <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                    ${isMine && p.contract <= 1 ? `
+                      <button onclick="window._app.resignPlayer('${p.id}', 2)" ${team.budget < extCost ? 'disabled' : ''} class="btn btn-ok btn-sm">2년 재계약 (${extCost}억)</button>
+                    ` : ''}
                     ${isMine && !p.isStarter ? `
-                      <button onclick="window._app.promoteStarter('${p.id}')" class="btn btn-primary btn-sm">주전 기용</button>
+                      <button onclick="window._app.promoteStarter('${p.id}')" class="btn btn-primary btn-sm">주전</button>
                       <button onclick="window._app.releasePlayer('${p.id}')" class="btn btn-danger btn-sm">방출</button>
                     ` : ''}
                     <button onclick="window._app.openEditPlayer('${team.id}', '${p.id}')" class="btn btn-sec btn-sm">편집</button>
@@ -2444,18 +2574,17 @@
     `;
   }
 
-  // ---------- 5. Transfer Market & Sibling Trade Tab ----------
+  // ---------- 5. Transfer Market Tab ----------
   function renderMarketTab() {
     const mg = getActiveManager();
     const myTeam = getTeam(mg.teamId);
     const others = G.teams.filter(t => t.id !== myTeam.id);
     if (!tradeTargetTeamId || tradeTargetTeamId === myTeam.id) {
-      // In 2P mode, default trade target to the OTHER human manager for easy sibling deals!
       const otherHuman = G.managers.find(m => m.teamId !== myTeam.id);
       tradeTargetTeamId = otherHuman ? otherHuman.teamId : others[0].id;
     }
     const tgtTeam = getTeam(tradeTargetTeamId);
-    const isSiblingTrade = isHumanTeam(tgtTeam.id);
+    const is2PTrade = isHumanTeam(tgtTeam.id);
     const faList = G.freeAgents.filter(p => marketRoleFilter === 'ALL' || p.role === marketRoleFilter).sort((a, b) => getOvr(b) - getOvr(a));
 
     return `
@@ -2490,8 +2619,8 @@
                     </div>
                     <div class="mono muted" style="font-size:12px;margin-top:4px;">라${p.lan} 피${p.mec} 운${p.mac} 팀${p.syn} 클${p.clu}</div>
                   </div>
-                  <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--card-border,#242e3d);padding-top:6px;">
-                    <span class="mono c-warn" style="font-weight:800;">${pr}억</span>
+                  <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--sub-brd,#222c3c);padding-top:6px;">
+                    <span class="mono c-warn" style="font-weight:800;">${pr}억 (2년)</span>
                     <button onclick="window._app.signFa('${p.id}')" ${!ok ? 'disabled' : ''} class="btn btn-primary btn-sm">영입</button>
                   </div>
                 </div>
@@ -2507,12 +2636,12 @@
                 return `<option value="${t.id}" ${t.id === tgtTeam.id ? 'selected' : ''}>${t.name}${ow ? ` (${ow.label} 직거래!)` : ` (OVR ${getTeamOvr(t)})`}</option>`;
               }).join('')}
             </select>
-            ${isSiblingTrade ? `<span class="badge badge-derby">2P 합의 직거래 — 거절 없이 즉시 성사!</span>` : ''}
+            ${is2PTrade ? `<span class="badge badge-derby">2P 합의 직거래 — 거절 없이 즉시 성사!</span>` : ''}
           </div>
           <div style="display:flex;flex-direction:column;gap:6px;">
             ${ROLES.map(r => {
               const myP = getStarters(myTeam)[r], thP = getStarters(tgtTeam)[r];
-              const cash = isSiblingTrade ? Math.max(0, getPrice(thP) - getPrice(myP)) : Math.max(0, getPrice(thP) - getPrice(myP) + 4);
+              const cash = is2PTrade ? Math.max(0, getPrice(thP) - getPrice(myP)) : Math.max(0, getPrice(thP) - getPrice(myP) + 4);
               const ok = myTeam.budget >= cash;
               return `
                 <div class="subcard" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
@@ -2525,7 +2654,7 @@
                   <div style="display:flex;align-items:center;gap:8px;">
                     <span class="mono c-warn" style="font-weight:700;">추가금 ${cash}억</span>
                     <button onclick="window._app.proposeTrade('${tgtTeam.id}', '${r}', ${cash})" ${!ok ? 'disabled' : ''} class="btn btn-primary btn-sm">
-                      ${isSiblingTrade ? '합의 트레이드' : '트레이드 제안'}
+                      ${is2PTrade ? '합의 트레이드' : '트레이드 제안'}
                     </button>
                   </div>
                 </div>
@@ -2537,7 +2666,7 @@
     `;
   }
 
-  // ---------- 6. Landscape Ban/Pick Draft Screen ----------
+  // ---------- 6. Landscape 5-Ban (110 Champs) Draft Screen — Clear Pick vs Signature Display ----------
   function renderDraftView() {
     const bT = getTeam(M.blueId), rT = getTeam(M.redId);
     const bS = getStarters(bT), rS = getStarters(rT);
@@ -2551,7 +2680,12 @@
 
     const curOpenRoles = step ? ROLES.filter(r => !M.draft.picks[step.side][r]) : [];
     const curTeamStarters = step ? getStarters(getTeam(step.side === 'blue' ? M.blueId : M.redId)) : null;
-    const champList = CHAMPIONS.filter(c => M.draft.roleFilter === 'ALL' || c.role === M.draft.roleFilter);
+    const q = (M.draft.search || '').trim().toLowerCase();
+    const champList = CHAMPIONS.filter(c => {
+      if (M.draft.roleFilter !== 'ALL' && c.role !== M.draft.roleFilter) return false;
+      if (q && !c.name.toLowerCase().includes(q) && !c.tag.toLowerCase().includes(q)) return false;
+      return true;
+    });
 
     const renderSide = (side, team, starters, comp, mg) => {
       const isBlue = side === 'blue';
@@ -2566,31 +2700,42 @@
             </div>
             <span class="muted" style="font-size:12px;">${comp.label}</span>
           </div>
-          <div style="display:flex;gap:4px;flex-wrap:wrap;font-size:12px;">
-            ${[0, 1, 2].map(i => {
+
+          <!-- 5 Bans Strip -->
+          <div class="ban-strip">
+            ${[0, 1, 2, 3, 4].map(i => {
               const cid = M.draft.bans[side][i];
-              return `<span class="subcard" style="padding:2px 5px;font-size:12px;${cid ? 'text-decoration:line-through;color:var(--error,#ef4444);' : 'color:var(--muted-foreground,#94a3b8);'}">${cid ? CHAMP_MAP[cid].name : 'BAN'}</span>`;
+              return `<div class="ban-pill truncate" title="${cid ? CHAMP_MAP[cid].name : 'BAN'}" style="${cid ? 'text-decoration:line-through;color:var(--err,#ef4444);font-weight:700;' : 'color:var(--muted,#94a3b8);'}">${cid ? CHAMP_MAP[cid].name : `B${i + 1}`}</div>`;
             }).join('')}
           </div>
-          <div style="display:flex;flex-direction:column;gap:4px;">
+
+          <!-- 5 Pick Slots (Crystal clear: Picked vs Waiting + separate Signature hint) -->
+          <div style="display:flex;flex-direction:column;gap:5px;">
             ${ROLES.map(r => {
               const cid = M.draft.picks[side][r], c = cid ? CHAMP_MAP[cid] : null, p = starters[r];
               const mast = cid && p.champs.includes(cid);
+              const sigNames = p.champs.slice(0, 2).map(id => CHAMP_MAP[id]?.name || '').filter(Boolean).join('·');
+              const slotCls = c ? (isBlue ? 'slot-picked-blue' : 'slot-picked-red') : 'slot-waiting';
               return `
-                <div class="subcard" style="padding:5px 7px;display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12px;">
-                  <div style="display:flex;align-items:center;gap:5px;min-width:0;">
-                    <span style="width:18px;text-align:center;font-weight:900;color:${ROLE_COLOR[r]};flex-shrink:0;">${ROLE_SHORT[r]}</span>
-                    <div style="min-width:0;">
-                      <div class="truncate" style="font-weight:700;">${p.name}</div>
-                      <div class="truncate muted" style="font-size:12px;">${c ? c.name : p.champs.slice(0, 2).map(id => CHAMP_MAP[id].name).join('/')}</div>
+                <div class="${slotCls}" style="display:flex;flex-direction:column;gap:2px;font-size:12px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                    <div style="display:flex;align-items:center;gap:5px;min-width:0;">
+                      <span style="font-weight:900;color:${ROLE_COLOR[r]};width:15px;text-align:center;flex-shrink:0;">${ROLE_SHORT[r]}</span>
+                      <b class="truncate">${p.name}</b>
                     </div>
+                    ${c
+                      ? `<span class="truncate" style="font-weight:900;color:${isBlue ? '#60a5fa' : '#f87171'};">${c.name}${mast ? ' ★' : ''}</span>`
+                      : `<span class="muted" style="font-size:12px;">— 픽 대기 —</span>`}
                   </div>
-                  ${c ? `<span class="${mast ? 'c-warn' : ''}" style="font-weight:800;flex-shrink:0;">${mast ? '★' : '✓'}</span>` : ''}
+                  <div class="muted truncate" style="font-size:12px;opacity:0.82;">
+                    ${c ? `${c.tag}` : `주력: ${sigNames}`}
+                  </div>
                 </div>
               `;
             }).join('')}
           </div>
-          <div class="mono" style="display:flex;justify-content:space-around;font-size:12px;border-top:1px solid var(--card-border,#242e3d);padding-top:4px;">
+
+          <div class="mono" style="display:flex;justify-content:space-around;font-size:12px;border-top:1px solid var(--sub-brd,#222c3c);padding-top:4px;">
             <span>초<b>${comp.early}</b></span><span>한<b>${comp.tf}</b></span><span>후<b>${comp.late}</b></span>
           </div>
         </div>
@@ -2600,9 +2745,10 @@
     return `
       <div class="draft-wrap">
         <div class="card" style="padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <span class="badge badge-sec mono">${M.isPlayoff ? 'PO Bo5' : 'Bo3'} · ${M.gameNum}세트 (${getTeam(M.teamAId).short} ${M.scoreA}:${M.scoreB} ${getTeam(M.teamBId).short})</span>
-            ${M.fearless ? `<span class="badge" style="background:rgba(245,158,11,0.18);color:var(--warning,#f59e0b);">피어리스 (${M.fearlessLocked.length}잠금)</span>` : ''}
+            ${M.fearless ? `<span class="badge" style="background:rgba(245,158,11,0.18);color:var(--wrn,#f59e0b);">피어리스 (${M.fearlessLocked.length}잠금)</span>` : ''}
+            ${!done ? `<span class="badge badge-sec mono">${step.phase}페이즈 · ${M.draft.stepIdx + 1}/20</span>` : ''}
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             ${!done ? `
@@ -2620,14 +2766,15 @@
           ${renderSide('blue', bT, bS, bComp, bMg)}
 
           <div class="card" style="padding:8px;display:flex;flex-direction:column;gap:7px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
               <div style="display:flex;gap:4px;flex-wrap:wrap;">
                 ${['ALL', ...ROLES].map(r => `
-                  <button onclick="window._app.setDraftFilter('${r}')" class="btn btn-sm ${M.draft.roleFilter === r ? 'btn-primary' : 'btn-sec'}">${r === 'ALL' ? '전체' : r}</button>
+                  <button onclick="window._app.setDraftFilter('${r}')" class="btn btn-sm ${M.draft.roleFilter === r ? 'btn-primary' : 'btn-sec'}">${r === 'ALL' ? `전체(${CHAMPIONS.length})` : r}</button>
                 `).join('')}
               </div>
-              <span class="muted" style="font-size:12px;">★ = 현재 팀 주력 챔프</span>
+              <input class="input" style="width:130px;padding:4px 8px;" placeholder="챔피언 검색..." value="${M.draft.search || ''}" oninput="window._app.setDraftSearch(this.value)" />
             </div>
+
             <div class="champ-grid">
               ${champList.map(c => {
                 const isTaken = taken.has(c.id);
@@ -2643,7 +2790,7 @@
                     <div class="muted truncate" style="font-size:12px;">${c.tag}</div>
                     <div style="display:flex;justify-content:space-between;font-size:12px;" class="mono">
                       <span class="muted">초${c.early}·한${c.tf}</span>
-                      ${isSig ? '<span class="c-warn">★</span>' : ''}
+                      ${isSig ? '<span class="c-warn">★주력</span>' : ''}
                     </div>
                   </button>
                 `;
@@ -2657,7 +2804,7 @@
     `;
   }
 
-  // ---------- 7. Landscape Live 2D Match Screen ----------
+  // ---------- 7. Live Match Screen ----------
   function renderLiveMatchView() {
     const bT = getTeam(M.blueId), rT = getTeam(M.redId);
     const bMg = getSideManager('blue'), rMg = getSideManager('red');
@@ -2677,7 +2824,6 @@
 
     return `
       <div class="live-wrap">
-        <!-- Broadcast HUD -->
         <div class="card" style="padding:8px 10px;display:flex;flex-direction:column;gap:6px;">
           <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
@@ -2708,7 +2854,7 @@
             </div>
           </div>
 
-          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid var(--card-border,#242e3d);padding-top:5px;font-size:12px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid var(--sub-brd,#222c3c);padding-top:5px;font-size:12px;">
             <span id="live-obj-b" class="muted mono">타워0 · 용0 · 유충0 · 바론0</span>
             <div style="display:flex;gap:4px;">
               ${[1, 2, 4].map(sp => `<button onclick="window._app.setLiveSpeed(${sp})" class="btn btn-sm mono ${L.speed === sp ? 'btn-primary' : 'btn-sec'}">${sp}x</button>`).join('')}
@@ -2719,11 +2865,10 @@
           </div>
         </div>
 
-        <!-- 2-Column Landscape Arena -->
         <div class="live-grid">
           <div style="display:flex;flex-direction:column;gap:8px;">
             <div class="card" style="padding:8px;display:flex;flex-direction:column;align-items:center;gap:5px;">
-              <canvas id="rift-canvas" width="284" height="284" style="width:100%;max-width:300px;aspect-ratio:1/1;border-radius:8px;border:1px solid var(--card-border,#242e3d);"></canvas>
+              <canvas id="rift-canvas" width="284" height="284" style="width:100%;max-width:300px;aspect-ratio:1/1;border-radius:8px;border:1px solid var(--sub-brd,#222c3c);"></canvas>
               <div style="width:100%;display:flex;justify-content:space-between;font-size:12px;" class="muted">
                 <span>파랑: ${bT.short}</span><span>B바론 / D드래곤</span><span>빨강: ${rT.short}</span>
               </div>
@@ -2735,16 +2880,11 @@
           </div>
 
           <div style="display:flex;flex-direction:column;gap:8px;min-width:0;">
-            <!-- Live Tactical Control(s) -->
             <div class="card" style="padding:8px 10px;display:flex;flex-direction:column;gap:6px;">
               ${bMg ? renderTacBar('blue', bT, bMg) : ''}
               ${rMg ? renderTacBar('red', rT, rMg) : ''}
             </div>
-            <!-- Compact Scoreboard -->
-            <div class="card" style="padding:8px 10px;">
-              <div id="live-scoreboard-rows"></div>
-            </div>
-            <!-- Live Commentary -->
+            <div class="card" style="padding:8px 10px;"><div id="live-scoreboard-rows"></div></div>
             <div class="card" style="padding:8px 10px;display:flex;flex-direction:column;gap:4px;">
               <div style="font-size:12px;font-weight:800;">실시간 LCK 중계</div>
               <div id="live-logs" style="max-height:155px;overflow-y:auto;padding-right:3px;"></div>
@@ -2755,7 +2895,7 @@
     `;
   }
 
-  // ---------- 8. Post-Game / Series Summary ----------
+  // ---------- 8. Post-Game Screen ----------
   function renderPostGameView() {
     const s = M.lastGameSummary;
     const bT = getTeam(s.blueId), rT = getTeam(s.redId);
@@ -2818,54 +2958,92 @@
     r.classList.remove('open'); r.innerHTML = '';
   }
 
-  // ---------- Public Controller ----------
+  function renderSaveSlotsModal() {
+    const slots = getSaveSlots();
+    const code = G ? btoa(unescape(encodeURIComponent(JSON.stringify(G)))) : '';
+    openModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <b>💾 게임 저장 · 불러오기 (3슬롯)</b>
+        <button onclick="window._app.closeModal()" class="muted">닫기</button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        ${slots.map((s, idx) => `
+          <div class="subcard" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="min-width:0;">
+              <div style="font-weight:800;font-size:13px;">슬롯 ${idx + 1} ${s ? `<span class="muted mono" style="font-weight:500;font-size:12px;">(${fmtSaveTime(s.savedAt)})</span>` : ''}</div>
+              <div class="muted truncate" style="font-size:12px;">${s ? s.summary : '비어 있음'}</div>
+            </div>
+            <div style="display:flex;gap:4px;">
+              ${G ? `<button onclick="window._app.saveSlot(${idx})" class="btn btn-primary btn-sm">${s ? '덮어쓰기' : '저장'}</button>` : ''}
+              ${s ? `<button onclick="window._app.loadSlot(${idx})" class="btn btn-ok btn-sm">불러오기</button>` : ''}
+              ${s ? `<button onclick="window._app.deleteSlot(${idx})" class="btn btn-danger btn-sm">삭제</button>` : ''}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div style="border-top:1px solid var(--brd,#283344);padding-top:9px;display:flex;flex-direction:column;gap:6px;">
+        <b style="font-size:12px;">📱 폰 ⇄ 태블릿 세이브 코드 이동</b>
+        ${G ? `
+          <div style="display:flex;gap:5px;">
+            <input id="save-export-box" class="input mono" readonly value="${code}" />
+            <button onclick="window._app.copySaveCode()" class="btn btn-sec btn-sm">복사</button>
+          </div>
+        ` : ''}
+        <div style="display:flex;gap:5px;">
+          <input id="save-import-box" class="input mono" placeholder="세이브 코드 붙여넣기..." />
+          <button onclick="window._app.importSaveCode()" class="btn btn-sec btn-sm">적용</button>
+        </div>
+      </div>
+    `);
+  }
+
+  // ---------- Controller ----------
   window._app = {
+    toggleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); render(); },
+    checkUpdate() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistration().then(reg => {
+          if (reg) {
+            reg.update().then(() => {
+              showToast(`최신 버전(${APP_VERSION}) 확인 완료! 새로고침합니다.`, 'info');
+              setTimeout(() => location.reload(), 600);
+            }).catch(() => location.reload());
+          } else location.reload();
+        }).catch(() => location.reload());
+      } else {
+        showToast(`현재 버전: ${APP_VERSION}`, 'info');
+      }
+    },
     enterFullscreenLandscape() {
       try {
         const el = document.documentElement;
         if (!document.fullscreenElement && el.requestFullscreen) {
           el.requestFullscreen().then(() => {
-            if (screen.orientation && screen.orientation.lock) {
-              screen.orientation.lock('landscape').catch(() => {});
-            }
+            if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
           }).catch(() => {});
         } else if (document.fullscreenElement && document.exitFullscreen) {
           document.exitFullscreen().catch(() => {});
-        } else {
-          showToast('기기 화면을 가로로 회전해 주세요!', 'info');
-        }
-      } catch (e) {
-        showToast('기기 화면을 가로로 회전해 주세요!', 'info');
-      }
+        } else showToast('기기 화면을 가로로 회전해 주세요!', 'info');
+      } catch (e) { showToast('기기 화면을 가로로 회전해 주세요!', 'info'); }
     },
     setSetupMode(mode) { setupState.mode = mode; setupState.step = 1; setupState.p1TeamId = null; render(); },
-    setSetupName(idx, val) { const v = val.trim(); if (idx === 1 && v) setupState.p1Name = v; if (idx === 2 && v) setupState.p2Name = v; },
+    setSetupName(idx, val) { const v = val.trim(); if (idx === 1 && v) setupState.p1Name = v; if (idx === 2 && v) setupState.p2Name = v; saveSession(); },
     resetP1Pick() { setupState.step = 1; setupState.p1TeamId = null; render(); },
     pickSetupTeam(teamId) {
-      if (setupState.mode === '1P') {
-        initNewGame([{ label: setupState.p1Name || '감독', teamId }]);
-      } else if (setupState.step === 1) {
-        setupState.p1TeamId = teamId;
-        setupState.step = 2;
-        render();
-      } else {
+      if (setupState.mode === '1P') initNewGame([{ label: setupState.p1Name || 'P1', teamId }]);
+      else if (setupState.step === 1) { setupState.p1TeamId = teamId; setupState.step = 2; render(); }
+      else {
         if (teamId === setupState.p1TeamId) return;
-        initNewGame([
-          { label: setupState.p1Name || 'P1', teamId: setupState.p1TeamId },
-          { label: setupState.p2Name || 'P2', teamId }
-        ]);
+        initNewGame([{ label: setupState.p1Name || 'P1', teamId: setupState.p1TeamId }, { label: setupState.p2Name || 'P2', teamId }]);
       }
     },
     continueSaved() {
       const s = loadSavedGame();
-      if (s) { G = s; activeManagerIdx = 0; inspectTeamId = G.managers[0].teamId; render(); showToast('저장된 시즌을 불러왔습니다!', 'success'); }
+      if (s) { G = s; activeManagerIdx = 0; inspectTeamId = G.managers[0].teamId; render(); showToast('최근 시즌을 불러왔습니다!', 'success'); }
     },
-    switchManager(idx) {
-      activeManagerIdx = idx;
-      inspectTeamId = G.managers[idx].teamId;
-      tradeTargetTeamId = null;
-      render();
-    },
+    switchManager(idx) { activeManagerIdx = idx; inspectTeamId = G.managers[idx].teamId; tradeTargetTeamId = null; render(); },
     setTab(tab) { activeTab = tab; render(); },
     inspectTeam(tid) { inspectTeamId = tid; activeTab = 'roster'; render(); },
     toggleFearless(val) { G.fearlessDefault = !!val; saveGame(); },
@@ -2876,9 +3054,7 @@
       if (prep === 'REST') {
         getTeam(mg.teamId).roster.forEach(p => { p.condition = Math.min(2, p.condition + 1); });
         showToast(`${getTeam(mg.teamId).short} 휴식 완료! 컨디션 회복`, 'success');
-      } else {
-        showToast(`${getTeam(mg.teamId).short} ${prep === 'LANE' ? '라인전 특훈' : '한타 스크림'} 적용!`, 'info');
-      }
+      } else showToast(`${getTeam(mg.teamId).short} ${prep === 'LANE' ? '라인전 특훈' : '한타 스크림'} 적용!`, 'info');
       saveGame(); render();
     },
     playMatch(matchId, isPlayoff) {
@@ -2900,8 +3076,43 @@
     enterOffseason() { enterOffseason(); },
     startNextSeason() { startNextSeason(); },
 
+    // Contracts & Re-signing
+    resignPlayer(pid, years) {
+      const team = getTeam(getActiveManager().teamId);
+      const p = team.roster.find(x => x.id === pid); if (!p) return;
+      const cost = getResignCost(p, years);
+      if (team.budget < cost) { showToast('예산이 부족합니다.', 'error'); return; }
+      team.budget -= cost;
+      p.contract = Math.max(1, p.contract) + years - (p.contract <= 0 ? 1 : 0);
+      if (p.contract <= 0) p.contract = years;
+      else p.contract = Math.min(4, years + (p.contract > 0 && G.phase !== 'OFFSEASON' ? 1 : 0));
+      // Clean deterministic contract setting:
+      if (G.phase === 'OFFSEASON') p.contract = years;
+      addNews('재계약', `${team.short}, ${p.name}(${p.role})과 ${years}년 재계약 체결! (${cost}억)`);
+      saveGame(); render();
+      showToast(`${p.name} ${years}년 재계약 완료! (-${cost}억)`, 'success');
+    },
+    letWalkExpired(pid) {
+      const team = getTeam(getActiveManager().teamId);
+      const p = team.roster.find(x => x.id === pid); if (!p) return;
+      team.roster = team.roster.filter(x => x.id !== pid);
+      p.isStarter = false; p.contract = 0;
+      G.freeAgents.push(p);
+      addNews('FA 전환', `${team.short} ${p.name}(${p.role}), 계약 만료로 FA 시장에 등록되었습니다.`);
+      saveGame(); render();
+      showToast(`${p.name} 선수가 FA 시장으로 떠났습니다.`, 'info');
+    },
+
     // Draft & Live
     setDraftFilter(r) { M.draft.roleFilter = r; render(); },
+    setDraftSearch(q) {
+      M.draft.search = q;
+      const focused = document.activeElement;
+      const pos = focused ? focused.selectionStart : null;
+      render();
+      const inp = document.querySelector('input[placeholder="챔피언 검색..."]');
+      if (inp) { inp.focus(); if (pos !== null) inp.setSelectionRange(pos, pos); }
+    },
     pickChamp(cid) { userDraftSelect(cid); },
     autoDraft() { autoCompleteDraft(); },
     startLiveMatch() { startLiveMatch(); },
@@ -2917,15 +3128,14 @@
       const team = getTeam(getActiveManager().teamId);
       const p = team.roster.find(x => x.id === pid); if (!p) return;
       team.roster.filter(x => x.role === p.role).forEach(x => { x.isStarter = false; });
-      p.isStarter = true; saveGame(); render();
-      showToast(`${p.name} 주전 기용 완료!`, 'success');
+      p.isStarter = true; saveGame(); render(); showToast(`${p.name} 주전 기용!`, 'success');
     },
     releasePlayer(pid) {
       const team = getTeam(getActiveManager().teamId);
       const p = team.roster.find(x => x.id === pid); if (!p || p.isStarter) return;
       const rf = Math.round(getPrice(p) * 0.4);
       team.budget += rf; team.roster = team.roster.filter(x => x.id !== pid);
-      p.isStarter = false; G.freeAgents.push(p); saveGame(); render();
+      p.isStarter = false; p.contract = 0; G.freeAgents.push(p); saveGame(); render();
       showToast(`${p.name} 방출 (+${rf}억 회수)`, 'info');
     },
     openEditPlayer(tid, pid) {
@@ -2935,7 +3145,10 @@
           <b>선수 에디터 (${t.short} · ${p.role})</b>
           <button onclick="window._app.closeModal()" class="muted">닫기</button>
         </div>
-        <label style="font-size:12px;">닉네임<input id="ed-name" class="input" style="margin-top:4px;" value="${p.name}" /></label>
+        <div class="grid-2">
+          <label style="font-size:12px;">닉네임<input id="ed-name" class="input" style="margin-top:4px;" value="${p.name}" /></label>
+          <label style="font-size:12px;">계약기간(년)<input id="ed-con" type="number" min="1" max="5" class="input mono" style="margin-top:4px;" value="${Math.max(1, p.contract)}" /></label>
+        </div>
         <div class="grid-3">
           ${[['ed-lan','라인전',p.lan],['ed-mec','피지컬',p.mec],['ed-mac','운영',p.mac],['ed-syn','팀워크',p.syn],['ed-clu','클러치',p.clu],['ed-age','나이',p.age]].map(([id,l,v]) => `
             <label style="font-size:12px;">${l}<input id="${id}" type="number" class="input mono" style="margin-top:4px;" value="${v}" /></label>
@@ -2951,6 +3164,7 @@
       const t = getTeam(tid), p = t.roster.find(x => x.id === pid); if (!p) return;
       const cl = (v, a, b) => Math.max(a, Math.min(b, parseInt(v, 10) || a));
       const nm = document.getElementById('ed-name').value.trim(); if (nm) p.name = nm;
+      p.contract = cl(document.getElementById('ed-con').value, 1, 5);
       p.lan = cl(document.getElementById('ed-lan').value, 50, 99);
       p.mec = cl(document.getElementById('ed-mec').value, 50, 99);
       p.mac = cl(document.getElementById('ed-mac').value, 50, 99);
@@ -2958,7 +3172,7 @@
       p.clu = cl(document.getElementById('ed-clu').value, 50, 99);
       p.age = cl(document.getElementById('ed-age').value, 17, 38);
       closeModal(); saveGame(); render();
-      showToast(`${p.name} 능력치 저장! (OVR ${getOvr(p)})`, 'success');
+      showToast(`${p.name} 저장 완료! (OVR ${getOvr(p)})`, 'success');
     },
 
     // Market & Trade
@@ -2971,18 +3185,19 @@
       const pr = getPrice(p);
       if (team.budget < pr) { showToast('예산이 부족합니다.', 'error'); return; }
       team.budget -= pr; G.freeAgents = G.freeAgents.filter(x => x.id !== pid);
-      const cur = getStarters(team)[p.role];
-      if (getOvr(p) > getOvr(cur)) { cur.isStarter = false; p.isStarter = true; } else p.isStarter = false;
+      p.contract = 2;
+      const cur = team.roster.find(x => x.role === p.role && x.isStarter);
+      if (!cur || getOvr(p) > getOvr(cur)) { if (cur) cur.isStarter = false; p.isStarter = true; } else p.isStarter = false;
       team.roster.push(p);
-      addNews('영입', `${team.short}, FA ${p.name}(${p.role}, ${getOvr(p)}) ${pr}억에 영입!`);
-      saveGame(); render(); showToast(`${p.name} 영입 완료!`, 'success');
+      addNews('영입', `${team.short}, FA ${p.name}(${p.role}, ${getOvr(p)}) 2년 계약 영입! (${pr}억)`);
+      saveGame(); render(); showToast(`${p.name} 2년 계약 영입 완료!`, 'success');
     },
     proposeTrade(tgtId, role, cash) {
       const myTeam = getTeam(getActiveManager().teamId), other = getTeam(tgtId);
       if (myTeam.budget < cash) { showToast('예산이 부족합니다.', 'error'); return; }
       const myP = getStarters(myTeam)[role], thP = getStarters(other)[role];
-      const sibling = isHumanTeam(other.id);
-      if (!sibling && getOvr(thP) >= 94 && getOvr(thP) - getOvr(myP) >= 6 && Math.random() < 0.65) {
+      const is2P = isHumanTeam(other.id);
+      if (!is2P && getOvr(thP) >= 94 && getOvr(thP) - getOvr(myP) >= 6 && Math.random() < 0.65) {
         showToast(`${other.short} 측이 ${thP.name} 트레이드를 거절했습니다!`, 'error'); return;
       }
       myTeam.budget -= cash; other.budget += cash;
@@ -2990,34 +3205,17 @@
       other.roster = other.roster.filter(x => x.id !== thP.id);
       thP.isStarter = true; myP.isStarter = true;
       myTeam.roster.push(thP); other.roster.push(myP);
-      addNews(sibling ? '2P직거래' : '트레이드', `${myTeam.short} ⇄ ${other.short} 스왑! ${thP.name} ↔ ${myP.name}${cash ? ` (+${cash}억)` : ''}`);
+      addNews(is2P ? '2P직거래' : '트레이드', `${myTeam.short} ⇄ ${other.short} 스왑! ${thP.name} ↔ ${myP.name}${cash ? ` (+${cash}억)` : ''}`);
       saveGame(); render(); showToast(`트레이드 성사! ${thP.name} 합류!`, 'success');
     },
 
-    // Phone <-> Tablet Save Code Transfer
-    openSaveTransferModal() {
-      const code = G ? btoa(unescape(encodeURIComponent(JSON.stringify(G)))) : '';
-      openModal(`
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <b>💾 폰 ⇄ 태블릿 세이브 코드 이동</b>
-          <button onclick="window._app.closeModal()" class="muted">닫기</button>
-        </div>
-        ${G ? `
-          <div style="font-size:12px;" class="muted">현재 진행 세이브 코드를 복사해 카톡 등으로 보내고, 태블릿/다른 폰에서 붙여넣기 하세요.</div>
-          <textarea id="save-export-box" class="input mono" rows="3" readonly>${code}</textarea>
-          <button onclick="window._app.copySaveCode()" class="btn btn-sec">📋 세이브 코드 복사</button>
-        ` : ''}
-        <div style="font-size:12px;font-weight:700;margin-top:4px;">세이브 코드 불러오기</div>
-        <textarea id="save-import-box" class="input mono" rows="3" placeholder="여기에 세이브 코드를 붙여넣으세요"></textarea>
-        <div style="display:flex;justify-content:flex-end;gap:6px;">
-          <button onclick="window._app.closeModal()" class="btn btn-sec">닫기</button>
-          <button onclick="window._app.importSaveCode()" class="btn btn-primary">불러오기 적용</button>
-        </div>
-      `);
-    },
+    // Save Slots Modal
+    openSaveSlotsModal() { renderSaveSlotsModal(); },
+    saveSlot(idx) { saveToSlot(idx); renderSaveSlotsModal(); },
+    loadSlot(idx) { loadFromSlot(idx); },
+    deleteSlot(idx) { deleteSlot(idx); renderSaveSlotsModal(); },
     copySaveCode() {
-      const el = document.getElementById('save-export-box');
-      if (!el) return;
+      const el = document.getElementById('save-export-box'); if (!el) return;
       el.select();
       if (navigator.clipboard) navigator.clipboard.writeText(el.value).catch(() => {});
       else document.execCommand('copy');
@@ -3027,21 +3225,19 @@
       const val = (document.getElementById('save-import-box')?.value || '').trim();
       if (!val) { showToast('코드를 입력해 주세요.', 'error'); return; }
       try {
-        const parsed = JSON.parse(decodeURIComponent(escape(atob(val))));
+        const parsed = migrateState(JSON.parse(decodeURIComponent(escape(atob(val)))));
         if (!parsed.teams || !parsed.managers) throw new Error('invalid');
         stopLiveLoop(); M = null; G = parsed;
         activeManagerIdx = 0; inspectTeamId = G.managers[0].teamId; activeTab = 'home';
         saveGame(); closeModal(); render();
         showToast(`${G.season} 시즌 세이브를 불러왔습니다!`, 'success');
-      } catch (e) {
-        showToast('올바르지 않은 세이브 코드입니다.', 'error');
-      }
+      } catch (e) { showToast('올바르지 않은 세이브 코드입니다.', 'error'); }
     },
 
     openResetModal() {
       openModal(`
         <b>새 게임 시작</b>
-        <div class="muted" style="font-size:12px;">감독 설정 화면으로 돌아갑니다. (현재 진행은 자동 저장되어 이어할 수 있습니다)</div>
+        <div class="muted" style="font-size:12px;">감독 설정 화면으로 돌아갑니다. (현재 진행은 저장 슬롯에 따로 보관해 두실 수 있습니다)</div>
         <div style="display:flex;justify-content:flex-end;gap:6px;">
           <button onclick="window._app.closeModal()" class="btn btn-sec">취소</button>
           <button onclick="window._app.goToSetup()" class="btn btn-primary">설정 화면으로</button>
@@ -3052,34 +3248,25 @@
     closeModal() { closeModal(); }
   };
 
-  window.addEventListener('themechange', () => {
-    if (M && M.phase === 'LIVE') { drawMinimapCanvas(); drawGoldChartCanvas(); }
-  });
   window.addEventListener('pagehide', saveSession);
   window.addEventListener('beforeunload', saveSession);
   window.addEventListener('orientationchange', () => {
     saveSession();
-    if (M && M.phase === 'LIVE') { setTimeout(() => { drawMinimapCanvas(); drawGoldChartCanvas(); }, 100); }
+    if (M && M.phase === 'LIVE') setTimeout(() => { drawMinimapCanvas(); drawGoldChartCanvas(); }, 100);
   });
-  window.addEventListener('resize', () => {
-    if (M && M.phase === 'LIVE') { drawMinimapCanvas(); drawGoldChartCanvas(); }
-  });
+  window.addEventListener('resize', () => { if (M && M.phase === 'LIVE') { drawMinimapCanvas(); drawGoldChartCanvas(); } });
   if (typeof document !== 'undefined' && document.addEventListener) {
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') saveSession();
-    });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveSession(); });
   }
 
-  // Auto-restore active session on boot (survives mobile rotation reloads!)
+  // Boot: Theme + Auto-restore session
+  applyTheme(loadSavedTheme());
   restoreSession();
   render();
-  if (M && M.phase === 'LIVE' && M.live && !M.live.finished) {
-    startLiveLoop();
-  }
+  if (M && M.phase === 'LIVE' && M.live && !M.live.finished) startLiveLoop();
+
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
+    window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
   }
 })();
 </script>
