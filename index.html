@@ -1,0 +1,3087 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>LCK 2027 Pro Manager — 가로모드 · 2인 감독 에디션</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--background, #0d1117);
+      color: var(--foreground, #f1f5f9);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      font-size: 13px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: transparent; padding: 0; }
+    button:disabled { cursor: not-allowed; opacity: 0.42; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border, #2e3847); border-radius: 99px; }
+
+    /* Portrait helper banner on narrow phones */
+    #portrait-hint {
+      display: none;
+      background: var(--warning, #f59e0b);
+      color: #111827;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      text-align: center;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    @media (orientation: portrait) and (max-width: 600px) {
+      #portrait-hint { display: flex; }
+    }
+
+    /* Core Layout Shell (Landscape-First) */
+    .shell {
+      display: flex;
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    .sidebar {
+      width: 162px;
+      flex-shrink: 0;
+      background: var(--sidebar, var(--card, #131820));
+      border-right: 1px solid var(--border, #263040);
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      overflow-y: auto;
+    }
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    @media (max-width: 720px) {
+      .sidebar { width: 132px; padding: 8px 6px; }
+      .main-area { padding: 8px; }
+    }
+    @media (orientation: portrait) and (max-width: 560px) {
+      .shell { flex-direction: column; }
+      .sidebar {
+        width: 100%; height: auto; position: static;
+        border-right: none; border-bottom: 1px solid var(--border, #263040);
+        flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      }
+      .side-nav { flex-direction: row !important; overflow-x: auto; width: 100%; }
+      .side-footer { flex-direction: row !important; width: 100%; }
+    }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--card, #161c26);
+      border: 1px solid var(--border, #263040);
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+    .subcard {
+      background: var(--content, #1c2330);
+      border: 1px solid var(--card-border, var(--border, #242e3d));
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: opacity 0.14s, background-color 0.14s, border-color 0.14s, transform 0.1s;
+      white-space: nowrap;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn-primary { background: var(--primary, #2563eb); color: var(--primary-foreground, #ffffff); }
+    .btn-primary:hover:not(:disabled) { opacity: 0.92; }
+    .btn-sec {
+      background: var(--secondary, #232c3b);
+      color: var(--secondary-foreground, #e2e8f0);
+      border: 1px solid var(--border, #2d384a);
+    }
+    .btn-sec:hover:not(:disabled) { opacity: 0.9; }
+    .btn-warn { background: #f59e0b; color: #111827; }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: var(--error, #ef4444); border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-sm { padding: 5px 9px; font-size: 12px; border-radius: 6px; }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted-foreground, #94a3b8);
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .nav-btn:hover { background: var(--secondary, #232c3b); color: var(--foreground, #f1f5f9); }
+    .nav-btn.active {
+      background: var(--primary, #2563eb);
+      color: var(--primary-foreground, #ffffff);
+    }
+
+    /* Typography helpers */
+    .muted { color: var(--muted-foreground, #94a3b8); }
+    .c-primary { color: var(--primary, #3b82f6); }
+    .c-success { color: var(--success, #22c55e); }
+    .c-warn { color: var(--warning, #f59e0b); }
+    .c-err { color: var(--error, #ef4444); }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 7px; border-radius: 5px;
+      font-size: 12px; font-weight: 700; white-space: nowrap;
+    }
+    .badge-sec { background: var(--secondary, #232c3b); color: var(--secondary-foreground, #e2e8f0); }
+    .badge-p1 { background: #2563eb; color: #ffffff; }
+    .badge-p2 { background: #d97706; color: #ffffff; }
+    .badge-derby { background: linear-gradient(90deg, #dc2626, #d97706); color: #ffffff; }
+
+    .team-dot { width: 10px; height: 10px; border-radius: 99px; flex-shrink: 0; display: inline-block; }
+    .team-crest {
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 900; color: #ffffff; border-radius: 8px; flex-shrink: 0;
+      letter-spacing: -0.02em;
+    }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    @media (max-width: 680px) {
+      .grid-2-md { grid-template-columns: 1fr !important; }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* Setup Screen (Landscape 2-column) */
+    .setup-wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 9px;
+    }
+
+    /* Draft Landscape 3-column (fits 1 landscape screen!) */
+    .draft-wrap {
+      padding: 8px 10px;
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 100dvh;
+    }
+    .draft-grid {
+      display: grid;
+      grid-template-columns: 235px minmax(0, 1fr) 235px;
+      gap: 8px;
+      align-items: start;
+    }
+    .champ-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 6px;
+      max-height: calc(100dvh - 155px);
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .champ-btn {
+      background: var(--content, #1c2330);
+      border: 1px solid var(--border, #2a3444);
+      border-radius: 7px;
+      padding: 6px 7px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color 0.12s, background-color 0.12s;
+    }
+    .champ-btn:hover:not(:disabled) {
+      border-color: var(--primary, #3b82f6);
+      background: var(--secondary, #232c3b);
+    }
+    @media (max-width: 780px) {
+      .draft-grid { grid-template-columns: 195px minmax(0, 1fr) 195px; gap: 6px; }
+    }
+    @media (max-width: 600px) {
+      .draft-grid { grid-template-columns: 1fr; }
+      .champ-grid { max-height: 260px; }
+    }
+
+    /* Live Match Landscape 2-column (fits 1 landscape screen!) */
+    .live-wrap {
+      padding: 8px 10px;
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 100dvh;
+    }
+    .live-grid {
+      display: grid;
+      grid-template-columns: 295px minmax(0, 1fr);
+      gap: 8px;
+      align-items: start;
+    }
+    @media (min-width: 1024px) {
+      .live-grid { grid-template-columns: 340px minmax(0, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .live-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 6px 6px; text-align: left; border-bottom: 1px solid var(--card-border, var(--border, #232d3d)); }
+    th { color: var(--muted-foreground, #94a3b8); font-weight: 700; }
+
+    /* Inputs */
+    .input {
+      background: var(--content, #1c2330);
+      border: 1px solid var(--border, #2c3748);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      width: 100%;
+    }
+    .input:focus { outline: 2px solid var(--primary, #3b82f6); outline-offset: -1px; }
+
+    /* Modal & Toast */
+    #modal-root {
+      position: fixed; inset: 0; z-index: 60;
+      display: none; align-items: center; justify-content: center;
+      padding: 12px; background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(2px);
+    }
+    #modal-root.open { display: flex; }
+    .modal-box {
+      background: var(--card, #161c26);
+      border: 1px solid var(--border, #2d384a);
+      border-radius: 12px;
+      padding: 16px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #toast-root {
+      position: fixed; bottom: 12px; right: 12px; z-index: 70;
+      display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: var(--card, #161c26);
+      border: 1px solid var(--primary, #3b82f6);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      max-width: 310px;
+    }
+
+    @keyframes pulseSoft { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+    .pulse { animation: pulseSoft 1.6s ease-in-out infinite; }
+  </style>
+</head>
+<body>
+  <div id="portrait-hint">
+    <span>📱 가로 모드로 돌리면 밴픽·협곡 화면을 훨씬 편하게 볼 수 있습니다!</span>
+    <button onclick="window._app.enterFullscreenLandscape()" class="btn btn-sm" style="background:#111827;color:#fff;">가로 전체화면</button>
+  </div>
+  <div id="app"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SAVE_KEY = 'lck_2027_fm_landscape_v2';
+  const ROLES = ['TOP', 'JGL', 'MID', 'BOT', 'SUP'];
+  const ROLE_KR = { TOP: '탑', JGL: '정글', MID: '미드', BOT: '원딜', SUP: '서폿' };
+  const ROLE_SHORT = { TOP: 'T', JGL: 'J', MID: 'M', BOT: 'A', SUP: 'S' };
+  const ROLE_COLOR = { TOP: '#ef4444', JGL: '#10b981', MID: '#3b82f6', BOT: '#f59e0b', SUP: '#06b6d4' };
+
+  // 40 Pro-Meta Champions (8 per role)
+  const CHAMPIONS = [
+    { id: 'ksante', name: '크산테', role: 'TOP', tag: '탱커·한타', early: 6, mid: 9, late: 9, tf: 9, counters: ['renekton', 'gnar'] },
+    { id: 'rumble', name: '럼블', role: 'TOP', tag: '초반·한타', early: 9, mid: 9, late: 7, tf: 10, counters: ['ksante', 'jax'] },
+    { id: 'jax', name: '잭스', role: 'TOP', tag: '사이드·후반', early: 6, mid: 8, late: 10, tf: 7, counters: ['ambessa', 'jayce'] },
+    { id: 'gnar', name: '나르', role: 'TOP', tag: '밸런스·이니시', early: 7, mid: 8, late: 8, tf: 9, counters: ['aatrox', 'renekton'] },
+    { id: 'jayce', name: '제이스', role: 'TOP', tag: '초반·포킹', early: 10, mid: 8, late: 6, tf: 6, counters: ['rumble', 'aatrox'] },
+    { id: 'aatrox', name: '아트록스', role: 'TOP', tag: '교전·한타', early: 7, mid: 9, late: 8, tf: 9, counters: ['ksante', 'jax'] },
+    { id: 'ambessa', name: '암베사', role: 'TOP', tag: '돌진·캐리', early: 7, mid: 9, late: 9, tf: 8, counters: ['jayce', 'gnar'] },
+    { id: 'renekton', name: '레넥톤', role: 'TOP', tag: '초반·다이브', early: 9, mid: 8, late: 5, tf: 7, counters: ['ambessa', 'jax'] },
+
+    { id: 'leesin', name: '리 신', role: 'JGL', tag: '초반·변수', early: 10, mid: 8, late: 6, tf: 7, counters: ['nidalee', 'viego'] },
+    { id: 'viego', name: '비에고', role: 'JGL', tag: '교전·캐리', early: 7, mid: 9, late: 9, tf: 9, counters: ['sejuani', 'maokai'] },
+    { id: 'sejuani', name: '세주아니', role: 'JGL', tag: '탱커·이니시', early: 7, mid: 8, late: 8, tf: 9, counters: ['leesin', 'xinzhao'] },
+    { id: 'vi', name: '바이', role: 'JGL', tag: '돌진·확정CC', early: 8, mid: 9, late: 7, tf: 8, counters: ['viego', 'nidalee'] },
+    { id: 'maokai', name: '마오카이', role: 'JGL', tag: '운영·시야', early: 6, mid: 9, late: 9, tf: 10, counters: ['vi', 'nocturne'] },
+    { id: 'xinzhao', name: '신 짜오', role: 'JGL', tag: '초반·소규모', early: 9, mid: 9, late: 6, tf: 8, counters: ['maokai', 'viego'] },
+    { id: 'nocturne', name: '녹턴', role: 'JGL', tag: '글로벌·돌진', early: 7, mid: 9, late: 7, tf: 8, counters: ['nidalee', 'leesin'] },
+    { id: 'nidalee', name: '니달리', role: 'JGL', tag: '초반·스노우볼', early: 10, mid: 8, late: 5, tf: 6, counters: ['sejuani', 'maokai'] },
+
+    { id: 'azir', name: '아지르', role: 'MID', tag: '후반·한타', early: 7, mid: 8, late: 10, tf: 10, counters: ['orianna', 'viktor'] },
+    { id: 'orianna', name: '오리아나', role: 'MID', tag: '밸런스·한타', early: 8, mid: 9, late: 9, tf: 10, counters: ['ahri', 'taliyah'] },
+    { id: 'ahri', name: '아리', role: 'MID', tag: '메이킹·로밍', early: 8, mid: 9, late: 7, tf: 8, counters: ['taliyah', 'viktor'] },
+    { id: 'sylas', name: '사일러스', role: 'MID', tag: '교전·변수', early: 7, mid: 10, late: 8, tf: 9, counters: ['azir', 'ahri'] },
+    { id: 'yone', name: '요네', role: 'MID', tag: '사이드·후반', early: 6, mid: 9, late: 10, tf: 9, counters: ['orianna', 'leblanc'] },
+    { id: 'taliyah', name: '탈리야', role: 'MID', tag: '운영·합류', early: 8, mid: 9, late: 8, tf: 9, counters: ['sylas', 'yone'] },
+    { id: 'leblanc', name: '르블랑', role: 'MID', tag: '초반·암살', early: 10, mid: 9, late: 6, tf: 6, counters: ['azir', 'taliyah'] },
+    { id: 'viktor', name: '빅토르', role: 'MID', tag: '후반·지속딜', early: 7, mid: 8, late: 10, tf: 9, counters: ['sylas', 'leblanc'] },
+
+    { id: 'kaisa', name: '카이사', role: 'BOT', tag: '돌진·후반', early: 7, mid: 9, late: 10, tf: 9, counters: ['ezreal', 'jhin'] },
+    { id: 'ezreal', name: '이즈리얼', role: 'BOT', tag: '포킹·안전', early: 8, mid: 9, late: 7, tf: 7, counters: ['varus', 'xayah'] },
+    { id: 'jhin', name: '진', role: 'BOT', tag: '유틸·초반', early: 9, mid: 8, late: 7, tf: 8, counters: ['varus', 'jinx'] },
+    { id: 'varus', name: '바루스', role: 'BOT', tag: '라인전·이니시', early: 10, mid: 8, late: 7, tf: 8, counters: ['kaisa', 'zeri'] },
+    { id: 'xayah', name: '자야', role: 'BOT', tag: '받아치기·후반', early: 7, mid: 8, late: 9, tf: 9, counters: ['kaisa', 'jhin'] },
+    { id: 'zeri', name: '제리', role: 'BOT', tag: '후반·한타', early: 5, mid: 8, late: 10, tf: 10, counters: ['ezreal', 'corki'] },
+    { id: 'corki', name: '코르키', role: 'BOT', tag: '중반·폭딜', early: 8, mid: 10, late: 8, tf: 8, counters: ['xayah', 'jinx'] },
+    { id: 'jinx', name: '징크스', role: 'BOT', tag: '후반·하이퍼', early: 6, mid: 8, late: 10, tf: 10, counters: ['varus', 'jhin'] },
+
+    { id: 'nautilus', name: '노틸러스', role: 'SUP', tag: '초반·이니시', early: 9, mid: 8, late: 7, tf: 8, counters: ['lulu', 'renata'] },
+    { id: 'rakan', name: '라칸', role: 'SUP', tag: '돌진·한타', early: 7, mid: 9, late: 9, tf: 10, counters: ['nautilus', 'bard'] },
+    { id: 'leona', name: '레오나', role: 'SUP', tag: '탱커·이니시', early: 9, mid: 9, late: 7, tf: 9, counters: ['rakan', 'lulu'] },
+    { id: 'alistar', name: '알리스타', role: 'SUP', tag: '받아치기·한타', early: 7, mid: 9, late: 9, tf: 9, counters: ['leona', 'nautilus'] },
+    { id: 'rell', name: '렐', role: 'SUP', tag: '광역CC·한타', early: 7, mid: 9, late: 9, tf: 10, counters: ['alistar', 'bard'] },
+    { id: 'bard', name: '바드', role: 'SUP', tag: '로밍·변수', early: 8, mid: 10, late: 8, tf: 8, counters: ['renata', 'alistar'] },
+    { id: 'renata', name: '레나타', role: 'SUP', tag: '역이니시·후반', early: 7, mid: 8, late: 10, tf: 10, counters: ['rell', 'leona'] },
+    { id: 'lulu', name: '룰루', role: 'SUP', tag: '유틸·보호', early: 8, mid: 8, late: 10, tf: 9, counters: ['rakan', 'bard'] }
+  ];
+  const CHAMP_MAP = Object.fromEntries(CHAMPIONS.map(c => [c.id, c]));
+
+  let nextPlayerUid = 1;
+  function mkP(name, role, age, lan, mec, mac, syn, clu, pot, traits, champs) {
+    return {
+      id: 'p_' + (nextPlayerUid++),
+      name, role, age, lan, mec, mac, syn, clu, pot, traits, champs,
+      condition: 0, isStarter: true,
+      stats: { games: 0, wins: 0, kills: 0, deaths: 0, assists: 0, cs: 0, pog: 0 }
+    };
+  }
+
+  function createInitialTeams() {
+    nextPlayerUid = 1;
+    return [
+      {
+        id: 'T1', name: 'T1', short: 'T1', color: '#E4002B', budget: 52,
+        desc: '제우스 복귀·페이커 중심 명가. 폭발적 클러치와 교전력.',
+        roster: [
+          mkP('Zeus', 'TOP', 23, 94, 95, 86, 87, 93, 96, ['칼챔 장인', '라인전 괴물'], ['jayce', 'rumble', 'gnar', 'ambessa']),
+          mkP('Oner', 'JGL', 24, 86, 92, 88, 90, 92, 93, ['초반 설계', '큰 경기 강함'], ['leesin', 'vi', 'xinzhao', 'viego']),
+          mkP('Faker', 'MID', 30, 88, 89, 97, 95, 99, 95, ['오더형', '강심장'], ['azir', 'orianna', 'ahri', 'sylas']),
+          mkP('Peyz', 'BOT', 21, 90, 94, 84, 88, 89, 96, ['한타 파괴자', '후반 캐리'], ['kaisa', 'zeri', 'ezreal', 'jinx']),
+          mkP('Keria', 'SUP', 24, 92, 95, 96, 94, 93, 96, ['변수 창출', '시야 장악'], ['bard', 'renata', 'rakan', 'nautilus'])
+        ]
+      },
+      {
+        id: 'HLE', name: 'Hanwha Life Esports', short: 'HLE', color: '#F37321', budget: 58,
+        desc: '기인·캐니언 영입으로 완성한 2027 초호화 슈퍼팀.',
+        roster: [
+          mkP('Kiin', 'TOP', 27, 94, 92, 92, 91, 90, 94, ['육각형 탑', '라인전 괴물'], ['ksante', 'gnar', 'rumble', 'jax']),
+          mkP('Canyon', 'JGL', 25, 88, 94, 96, 90, 93, 95, ['초반 설계', '정글 캐리'], ['nidalee', 'viego', 'leesin', 'sejuani']),
+          mkP('Zeka', 'MID', 24, 90, 94, 85, 87, 94, 94, ['칼챔 장인', '큰 경기 강함'], ['sylas', 'yone', 'azir', 'ahri']),
+          mkP('Gumayusi', 'BOT', 25, 93, 91, 87, 90, 94, 93, ['라인전 괴물', '강심장'], ['varus', 'xayah', 'jhin', 'corki']),
+          mkP('Career', 'SUP', 20, 82, 85, 85, 86, 82, 91, ['유망주', '이니시 전문'], ['rell', 'rakan', 'alistar', 'leona'])
+        ]
+      },
+      {
+        id: 'GEN', name: 'Gen.G Esports', short: 'GEN', color: '#C59B00', budget: 54,
+        desc: '쵸비·룰러 쌍두마차와 특급 유망주 시우·샤벨·클라우드.',
+        roster: [
+          mkP('Siwoo', 'TOP', 19, 88, 90, 82, 84, 83, 95, ['슈퍼 루키', '칼챔 장인'], ['ambessa', 'jax', 'aatrox', 'ksante']),
+          mkP('Sharvel', 'JGL', 20, 82, 86, 84, 85, 81, 91, ['초반 설계', '유망주'], ['viego', 'xinzhao', 'vi', 'sejuani']),
+          mkP('Chovy', 'MID', 25, 99, 97, 95, 92, 92, 98, ['라인전 괴물', '후반 캐리'], ['azir', 'yone', 'orianna', 'taliyah']),
+          mkP('Ruler', 'BOT', 28, 93, 95, 90, 93, 95, 94, ['한타 파괴자', '강심장'], ['zeri', 'xayah', 'kaisa', 'jinx']),
+          mkP('Cloud', 'SUP', 19, 80, 84, 83, 85, 80, 91, ['유망주', '시야 장악'], ['rakan', 'nautilus', 'lulu', 'rell'])
+        ]
+      },
+      {
+        id: 'DK', name: 'Dplus KIA', short: 'DK', color: '#00A896', budget: 44,
+        desc: '도란·카나비·딜라이트 합류! 쇼메이커·스매쉬 공격형 로스터.',
+        roster: [
+          mkP('Doran', 'TOP', 26, 88, 87, 86, 89, 84, 89, ['이니시 전문', '팀플레이'], ['gnar', 'ksante', 'renekton', 'aatrox']),
+          mkP('Kanavi', 'JGL', 26, 88, 93, 91, 86, 88, 92, ['정글 캐리', '초반 설계'], ['viego', 'nidalee', 'vi', 'xinzhao']),
+          mkP('ShowMaker', 'MID', 26, 87, 89, 91, 91, 90, 90, ['오더형', '변수 창출'], ['ahri', 'leblanc', 'orianna', 'taliyah']),
+          mkP('Smash', 'BOT', 20, 88, 91, 83, 86, 86, 94, ['슈퍼 루키', '한타 파괴자'], ['kaisa', 'ezreal', 'corki', 'zeri']),
+          mkP('Delight', 'SUP', 24, 86, 89, 90, 92, 90, 92, ['이니시 전문', '한타 파괴자'], ['rakan', 'rell', 'alistar', 'leona'])
+        ]
+      },
+      {
+        id: 'KRX', name: 'KIWOOM DRX', short: 'KRX', color: '#2563EB', budget: 48,
+        desc: '바이퍼·스카웃·루시드·듀로! 2027 최대 다크호스.',
+        roster: [
+          mkP('Haetae', 'TOP', 19, 80, 83, 79, 81, 80, 90, ['유망주', '칼챔 장인'], ['aatrox', 'ambessa', 'ksante', 'jax']),
+          mkP('Lucid', 'JGL', 21, 85, 90, 87, 86, 85, 94, ['초반 설계', '슈퍼 루키'], ['leesin', 'viego', 'maokai', 'vi']),
+          mkP('Scout', 'MID', 28, 88, 89, 91, 88, 91, 90, ['큰 경기 강함', '오더형'], ['azir', 'orianna', 'sylas', 'viktor']),
+          mkP('Viper', 'BOT', 26, 94, 96, 89, 90, 93, 95, ['한타 파괴자', '후반 캐리'], ['kaisa', 'ezreal', 'xayah', 'zeri']),
+          mkP('Duro', 'SUP', 24, 86, 88, 90, 91, 87, 91, ['시야 장악', '이니시 전문'], ['rell', 'rakan', 'alistar', 'nautilus'])
+        ]
+      },
+      {
+        id: 'KT', name: 'KT Rolster', short: 'KT', color: '#D61F3C', budget: 40,
+        desc: '비디디 중심의 롤러코스터 한타 팀. 랩터·태윤·켈린 합류.',
+        roster: [
+          mkP('PerfecT', 'TOP', 22, 83, 84, 83, 85, 83, 89, ['안정감', '탱커 전문'], ['ksante', 'rumble', 'renekton', 'gnar']),
+          mkP('Raptor', 'JGL', 22, 83, 86, 84, 85, 83, 90, ['초반 설계', '교전 선호'], ['vi', 'xinzhao', 'nocturne', 'viego']),
+          mkP('Bdd', 'MID', 27, 91, 91, 90, 89, 91, 92, ['라인전 괴물', '강심장'], ['azir', 'taliyah', 'orianna', 'yone']),
+          mkP('Taeyoon', 'BOT', 24, 82, 84, 80, 83, 81, 86, ['후반 캐리'], ['jinx', 'varus', 'ezreal', 'jhin']),
+          mkP('Kellin', 'SUP', 25, 84, 84, 86, 87, 82, 87, ['시야 장악', '유틸 장인'], ['lulu', 'renata', 'rakan', 'nautilus'])
+        ]
+      },
+      {
+        id: 'NS', name: 'Nongshim RedForce', short: 'NS', color: '#DC2626', budget: 38,
+        desc: '돌아온 데프트와 킹겐·표식의 감동 재회! 불굴의 투지.',
+        roster: [
+          mkP('Kingen', 'TOP', 26, 86, 86, 85, 86, 89, 88, ['큰 경기 강함', '교전 선호'], ['aatrox', 'ksante', 'renekton', 'gnar']),
+          mkP('Pyosik', 'JGL', 26, 81, 84, 85, 86, 88, 86, ['변수 창출', '오브젝트 강타'], ['leesin', 'viego', 'sejuani', 'maokai']),
+          mkP('Calix', 'MID', 20, 81, 84, 80, 82, 81, 89, ['유망주', '교전 선호'], ['sylas', 'ahri', 'orianna', 'taliyah']),
+          mkP('Deft', 'BOT', 30, 86, 85, 91, 92, 95, 87, ['오더형', '강심장'], ['jhin', 'varus', 'ezreal', 'jinx']),
+          mkP('Andil', 'SUP', 24, 80, 82, 83, 84, 80, 86, ['이니시 전문'], ['leona', 'nautilus', 'rell', 'alistar'])
+        ]
+      },
+      {
+        id: 'DNS', name: 'DN SOOPers', short: 'DNS', color: '#0284C7', budget: 36,
+        desc: '두두·커즈·유칼·덕담의 베테랑 코어. 단단한 중반 운영.',
+        roster: [
+          mkP('DuDu', 'TOP', 25, 86, 85, 83, 84, 84, 88, ['라인전 괴물', '안정감'], ['renekton', 'gnar', 'ksante', 'rumble']),
+          mkP('Cuzz', 'JGL', 27, 83, 84, 90, 88, 85, 87, ['오더형', '시야 장악'], ['sejuani', 'maokai', 'vi', 'xinzhao']),
+          mkP('Ucal', 'MID', 25, 84, 86, 83, 83, 84, 87, ['교전 선호', '칼챔 장인'], ['ahri', 'leblanc', 'sylas', 'taliyah']),
+          mkP('deokdam', 'BOT', 26, 84, 86, 82, 84, 83, 87, ['한타 파괴자'], ['kaisa', 'jinx', 'corki', 'varus']),
+          mkP('Bluffing', 'SUP', 21, 78, 80, 80, 82, 79, 86, ['유망주'], ['nautilus', 'rell', 'rakan', 'leona'])
+        ]
+      },
+      {
+        id: 'BFX', name: 'BNK FEARX', short: 'BFX', color: '#D97706', budget: 35,
+        desc: '타나토스·노아 합류! 패기 넘치는 초반 스노우볼 팀.',
+        roster: [
+          mkP('Thanatos', 'TOP', 22, 84, 86, 81, 82, 82, 90, ['칼챔 장인', '유망주'], ['jayce', 'jax', 'ambessa', 'gnar']),
+          mkP('Vincenzo', 'JGL', 20, 79, 82, 80, 81, 80, 88, ['유망주', '초반 설계'], ['leesin', 'viego', 'nocturne', 'xinzhao']),
+          mkP('VicLa', 'MID', 23, 82, 85, 81, 82, 82, 88, ['교전 선호'], ['ahri', 'yone', 'sylas', 'orianna']),
+          mkP('Noah', 'BOT', 25, 84, 86, 82, 84, 82, 87, ['후반 캐리'], ['ezreal', 'kaisa', 'xayah', 'corki']),
+          mkP('Quantum', 'SUP', 21, 78, 80, 80, 81, 79, 86, ['이니시 전문'], ['leona', 'alistar', 'nautilus', 'rell'])
+        ]
+      },
+      {
+        id: 'BRO', name: 'HANJIN BRION', short: 'BRO', color: '#059669', budget: 34,
+        desc: '테디 중심의 끈끈한 팀워크. 강팀 킬러 기질의 언더독.',
+        roster: [
+          mkP('Casting', 'TOP', 22, 79, 80, 80, 82, 81, 86, ['탱커 전문'], ['ksante', 'renekton', 'rumble', 'gnar']),
+          mkP('GIDEON', 'JGL', 23, 81, 83, 82, 83, 82, 87, ['초반 설계'], ['vi', 'sejuani', 'nocturne', 'xinzhao']),
+          mkP('Roamer', 'MID', 23, 80, 82, 81, 82, 80, 86, ['안정감'], ['orianna', 'taliyah', 'viktor', 'azir']),
+          mkP('Teddy', 'BOT', 28, 85, 87, 86, 86, 89, 87, ['후반 캐리', '강심장'], ['ezreal', 'jinx', 'kaisa', 'xayah']),
+          mkP('Namgung', 'SUP', 21, 78, 79, 80, 83, 80, 86, ['팀플레이'], ['alistar', 'nautilus', 'lulu', 'renata'])
+        ]
+      }
+    ];
+  }
+
+  function createInitialFreeAgents() {
+    const fas = [
+      mkP('Aiming', 'BOT', 26, 89, 91, 85, 86, 87, 91, ['한타 파괴자', '후반 캐리'], ['kaisa', 'zeri', 'ezreal', 'corki']),
+      mkP('Lehends', 'SUP', 28, 85, 86, 94, 93, 91, 90, ['오더형', '변수 창출'], ['bard', 'alistar', 'renata', 'nautilus']),
+      mkP('BeryL', 'SUP', 29, 80, 81, 96, 90, 95, 88, ['오더형', '큰 경기 강함'], ['bard', 'renata', 'leona', 'rell']),
+      mkP('Clozer', 'MID', 23, 87, 89, 82, 82, 84, 90, ['칼챔 장인', '라인전 괴물'], ['yone', 'sylas', 'leblanc', 'ahri']),
+      mkP('Clear', 'TOP', 24, 84, 85, 82, 83, 82, 88, ['교전 선호'], ['rumble', 'aatrox', 'ambessa', 'ksante']),
+      mkP('Sponge', 'JGL', 22, 82, 85, 82, 83, 82, 89, ['초반 설계'], ['viego', 'leesin', 'vi', 'nidalee']),
+      mkP('Jiwoo', 'BOT', 22, 84, 87, 81, 83, 83, 90, ['후반 캐리', '유망주'], ['zeri', 'kaisa', 'jinx', 'xayah']),
+      mkP('Life', 'SUP', 26, 82, 84, 86, 86, 85, 87, ['이니시 전문'], ['rakan', 'rell', 'alistar', 'nautilus']),
+      mkP('Morgan', 'TOP', 25, 82, 81, 83, 84, 85, 85, ['탱커 전문', '안정감'], ['renekton', 'ksante', 'gnar', 'aatrox']),
+      mkP('Peter', 'SUP', 23, 81, 83, 84, 85, 82, 88, ['이니시 전문'], ['leona', 'nautilus', 'rakan', 'rell']),
+      mkP('SeTab', 'MID', 22, 81, 83, 80, 81, 81, 87, ['유망주'], ['azir', 'taliyah', 'orianna', 'viktor']),
+      mkP('Sylvie', 'JGL', 23, 81, 83, 83, 84, 81, 87, ['안정감'], ['sejuani', 'maokai', 'xinzhao', 'vi'])
+    ];
+    fas.forEach(p => { p.isStarter = false; });
+    return fas;
+  }
+
+  // ---------- Formulas ----------
+  function getOvr(p) {
+    if (!p) return 75;
+    let v;
+    if (p.role === 'TOP') v = p.lan * 0.26 + p.mec * 0.24 + p.mac * 0.18 + p.syn * 0.16 + p.clu * 0.16;
+    else if (p.role === 'JGL') v = p.lan * 0.14 + p.mec * 0.24 + p.mac * 0.28 + p.syn * 0.20 + p.clu * 0.14;
+    else if (p.role === 'MID') v = p.lan * 0.25 + p.mec * 0.26 + p.mac * 0.20 + p.syn * 0.15 + p.clu * 0.14;
+    else if (p.role === 'BOT') v = p.lan * 0.24 + p.mec * 0.30 + p.mac * 0.14 + p.syn * 0.16 + p.clu * 0.16;
+    else v = p.lan * 0.14 + p.mec * 0.18 + p.mac * 0.30 + p.syn * 0.26 + p.clu * 0.12;
+    return Math.round(v);
+  }
+
+  function getPrice(p) {
+    const ovr = getOvr(p);
+    const ageF = p.age <= 22 ? 1.15 : (p.age >= 28 ? 0.85 : 1.0);
+    return Math.min(48, Math.max(4, Math.round(Math.pow(Math.max(1, ovr - 70), 1.48) * 0.34 * ageF)));
+  }
+
+  function getStarters(team) {
+    const res = {};
+    for (const r of ROLES) {
+      res[r] = team.roster.find(p => p.role === r && p.isStarter) || team.roster.find(p => p.role === r) || team.roster[0];
+    }
+    return res;
+  }
+
+  function getTeamOvr(team) {
+    const s = getStarters(team);
+    return Math.round(ROLES.reduce((a, r) => a + getOvr(s[r]), 0) / 5);
+  }
+
+  function ovrCls(ovr) {
+    if (ovr >= 92) return 'c-warn';
+    if (ovr >= 88) return 'c-primary';
+    if (ovr >= 83) return 'c-success';
+    return 'muted';
+  }
+
+  function condInfo(c) {
+    if (c >= 2) return { txt: '▲▲최상', cls: 'c-success' };
+    if (c === 1) return { txt: '▲양호', cls: 'c-success' };
+    if (c === 0) return { txt: '•보통', cls: 'muted' };
+    if (c === -1) return { txt: '▼저조', cls: 'c-warn' };
+    return { txt: '▼▼피로', cls: 'c-err' };
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function generateSchedule(teams) {
+    const ids = shuffle(teams.map(t => t.id));
+    const n = ids.length;
+    const rounds = [];
+    let mid = 1;
+    const arr = ids.slice();
+    for (let r = 1; r <= n - 1; r++) {
+      const matches = [];
+      for (let i = 0; i < n / 2; i++) {
+        const swap = (r + i) % 2 === 1;
+        matches.push({
+          id: `R${r}_M${mid++}`, round: r,
+          teamA: swap ? arr[n - 1 - i] : arr[i],
+          teamB: swap ? arr[i] : arr[n - 1 - i],
+          played: false, scoreA: 0, scoreB: 0, winnerId: null, pog: null
+        });
+      }
+      rounds.push(matches);
+      const last = arr.pop();
+      arr.splice(1, 0, last);
+    }
+    return rounds;
+  }
+
+  // ---------- Global State ----------
+  const SESSION_KEY = 'lck_2027_fm_session_v2';
+  let G = null;
+  let setupState = {
+    mode: '2P', // '1P' | '2P'
+    step: 1,    // 1: pick P1 team, 2: pick P2 team
+    p1Name: 'P1',
+    p2Name: 'P2',
+    p1TeamId: null
+  };
+  let activeTab = 'home';
+  let activeManagerIdx = 0; // 0 = P1, 1 = P2
+  let inspectTeamId = null;
+  let marketRoleFilter = 'ALL';
+  let marketSubTab = 'fa';
+  let tradeTargetTeamId = null;
+
+  let M = null;
+  let liveLoopId = null;
+  let lastFrameTime = 0;
+  let simAccumMs = 0;
+
+  function serializeMatch(matchObj) {
+    if (!matchObj) return null;
+    const snap = {
+      matchId: matchObj.match?.id || null,
+      isPlayoff: matchObj.isPlayoff,
+      bestOf: matchObj.bestOf,
+      teamAId: matchObj.teamAId,
+      teamBId: matchObj.teamBId,
+      scoreA: matchObj.scoreA,
+      scoreB: matchObj.scoreB,
+      gameNum: matchObj.gameNum,
+      fearless: matchObj.fearless,
+      fearlessLocked: matchObj.fearlessLocked,
+      seriesPogVotes: matchObj.seriesPogVotes,
+      phase: matchObj.phase,
+      blueId: matchObj.blueId,
+      redId: matchObj.redId,
+      draft: matchObj.draft,
+      lastGameSummary: matchObj.lastGameSummary,
+      live: null
+    };
+    if (matchObj.live) {
+      const L = matchObj.live;
+      snap.live = {
+        ...L,
+        fx: [],
+        units: {
+          blue: L.units.blue.map(u => ({ ...u, playerId: u.player.id, player: undefined, champ: undefined })),
+          red: L.units.red.map(u => ({ ...u, playerId: u.player.id, player: undefined, champ: undefined }))
+        }
+      };
+    }
+    return snap;
+  }
+
+  function restoreMatch(snap) {
+    if (!snap || !G) return null;
+    let foundMatch = null;
+    if (snap.isPlayoff && G.playoffs) {
+      const allPo = [G.playoffs.r1a, G.playoffs.r1b, G.playoffs.sf1, G.playoffs.sf2, G.playoffs.fin];
+      foundMatch = allPo.find(m => m && m.id === snap.matchId) || null;
+    } else if (G.schedule) {
+      for (const rd of G.schedule) {
+        const hit = rd.find(m => m.id === snap.matchId);
+        if (hit) { foundMatch = hit; break; }
+      }
+    }
+    if (!foundMatch) return null;
+    const restored = { ...snap, match: foundMatch };
+    if (snap.live) {
+      const rebind = (side, list) => {
+        const team = getTeam(side === 'blue' ? snap.blueId : snap.redId);
+        return list.map(u => ({
+          ...u,
+          player: team.roster.find(p => p.id === u.playerId) || getStarters(team)[u.role],
+          champ: CHAMP_MAP[u.champId]
+        }));
+      };
+      restored.live = {
+        ...snap.live,
+        fx: [],
+        units: {
+          blue: rebind('blue', snap.live.units.blue),
+          red: rebind('red', snap.live.units.red)
+        }
+      };
+    }
+    return restored;
+  }
+
+  function saveSession() {
+    try {
+      const payload = JSON.stringify({
+        inGame: !!G,
+        G,
+        setupState,
+        activeTab,
+        activeManagerIdx,
+        inspectTeamId,
+        marketRoleFilter,
+        marketSubTab,
+        tradeTargetTeamId,
+        M_snap: serializeMatch(M)
+      });
+      try { localStorage.setItem(SESSION_KEY, payload); } catch (e) {}
+      try { sessionStorage.setItem(SESSION_KEY, payload); } catch (e) {}
+      try { window.name = 'LCKFM:' + payload; } catch (e) {}
+    } catch (e) {}
+  }
+
+  function restoreSession() {
+    let raw = null;
+    try { raw = sessionStorage.getItem(SESSION_KEY); } catch (e) {}
+    if (!raw) {
+      try { raw = localStorage.getItem(SESSION_KEY); } catch (e) {}
+    }
+    if (!raw) {
+      try {
+        if (typeof window.name === 'string' && window.name.startsWith('LCKFM:')) {
+          raw = window.name.slice(6);
+        }
+      } catch (e) {}
+    }
+    if (!raw) return false;
+    try {
+      const data = JSON.parse(raw);
+      if (data.setupState) setupState = { ...setupState, ...data.setupState };
+      if (data.inGame && data.G && data.G.teams && data.G.managers) {
+        G = data.G;
+        activeTab = data.activeTab || 'home';
+        activeManagerIdx = data.activeManagerIdx || 0;
+        inspectTeamId = data.inspectTeamId || G.managers[0].teamId;
+        marketRoleFilter = data.marketRoleFilter || 'ALL';
+        marketSubTab = data.marketSubTab || 'fa';
+        tradeTargetTeamId = data.tradeTargetTeamId || null;
+        M = restoreMatch(data.M_snap);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function loadSavedGame() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function saveGame() {
+    if (G) {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(G)); } catch (e) {}
+    }
+    saveSession();
+  }
+
+  function showToast(msg, type = 'info') {
+    const root = document.getElementById('toast-root');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    if (type === 'success') el.style.borderColor = 'var(--success, #22c55e)';
+    if (type === 'error') el.style.borderColor = 'var(--error, #ef4444)';
+    el.textContent = msg;
+    root.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0'; el.style.transition = 'opacity 0.25s';
+      setTimeout(() => el.remove(), 260);
+    }, 2400);
+  }
+
+  function getTeam(id) { return G.teams.find(t => t.id === id); }
+  function getManagerByTeam(teamId) { return G.managers.find(m => m.teamId === teamId) || null; }
+  function getActiveManager() { return G.managers[activeManagerIdx] || G.managers[0]; }
+  function isHumanTeam(teamId) { return G.managers.some(m => m.teamId === teamId); }
+  function isDerbyMatch(m) { return G.managers.length === 2 && isHumanTeam(m.teamA) && isHumanTeam(m.teamB); }
+
+  function getSortedStandings() {
+    return G.teams.slice().sort((a, b) => {
+      if (b.wins !== a.wins) return b.wins - a.wins;
+      const dA = a.setWins - a.setLosses, dB = b.setWins - b.setLosses;
+      if (dB !== dA) return dB - dA;
+      return getTeamOvr(b) - getTeamOvr(a);
+    });
+  }
+
+  function addNews(tag, text) {
+    G.news.unshift({ season: G.season, tag, text });
+    if (G.news.length > 28) G.news.length = 28;
+  }
+
+  function initNewGame(managers) {
+    const teams = createInitialTeams();
+    teams.forEach(t => { t.wins = 0; t.losses = 0; t.setWins = 0; t.setLosses = 0; t.form = []; });
+    const fa = createInitialFreeAgents();
+    G = {
+      season: 2027,
+      mode: managers.length === 2 ? '2P' : '1P',
+      managers: managers.map((m, idx) => ({
+        id: idx === 0 ? 'P1' : 'P2',
+        label: m.label,
+        teamId: m.teamId,
+        prep: 'NONE'
+      })),
+      h2h: { p1Wins: 0, p2Wins: 0, p1Sets: 0, p2Sets: 0 },
+      phase: 'REGULAR',
+      round: 1,
+      fearlessDefault: true,
+      teams,
+      freeAgents: fa,
+      schedule: generateSchedule(teams),
+      playoffs: null,
+      news: [],
+      history: []
+    };
+    if (G.mode === '2P') {
+      const t1 = getTeam(G.managers[0].teamId), t2 = getTeam(G.managers[1].teamId);
+      addNews('2P 개막', `${G.managers[0].label}(${t1.short}) vs ${G.managers[1].label}(${t2.short})! 2027 LCK 2인 감독 라이벌전 개막!`);
+    } else {
+      addNews('부임', `${getTeam(G.managers[0].teamId).name} 감독으로 부임했습니다!`);
+    }
+    activeManagerIdx = 0;
+    inspectTeamId = G.managers[0].teamId;
+    activeTab = 'home';
+    saveGame();
+    render();
+    showToast(G.mode === '2P' ? '2인 감독 모드 시작! 두 감독의 자존심 대결이 펼쳐집니다.' : '2027 LCK 시즌이 시작되었습니다!', 'success');
+  }
+
+  // ---------- Quick Sim & Series Resolution ----------
+  function quickSimulateGame(teamBlue, teamRed) {
+    const sB = getStarters(teamBlue), sR = getStarters(teamRed);
+    let powerB = 0, powerR = 0;
+    for (const r of ROLES) {
+      powerB += getOvr(sB[r]) + sB[r].condition * 1.4;
+      powerR += getOvr(sR[r]) + sR[r].condition * 1.4;
+    }
+    const diff = (powerB - powerR) / 5 + 0.4;
+    const blueWins = Math.random() < (1 / (1 + Math.exp(-diff * 0.22)));
+    const winner = blueWins ? teamBlue : teamRed;
+    const loser = blueWins ? teamRed : teamBlue;
+    const dur = 24 + Math.floor(Math.random() * 14);
+    const wS = getStarters(winner), lS = getStarters(loser);
+    const wKT = 11 + Math.floor(Math.random() * 11), lKT = 4 + Math.floor(Math.random() * 10);
+    const rW = { TOP: 0.17, JGL: 0.20, MID: 0.27, BOT: 0.30, SUP: 0.06 };
+    let bestSc = -1, pogName = '';
+
+    for (const r of ROLES) {
+      const pw = wS[r], pl = lS[r];
+      const wk = Math.max(0, Math.round(wKT * rW[r] + (Math.random() * 2.4 - 1.1)));
+      const wd = Math.max(0, Math.round(lKT * 0.2 + (Math.random() * 2 - 1)));
+      const wa = Math.max(1, Math.round(wKT * (r === 'SUP' || r === 'JGL' ? 0.68 : 0.44)));
+      const wcs = r === 'SUP' ? 32 + Math.floor(Math.random() * 15) : Math.round(dur * (r === 'JGL' ? 6.2 : 8.7));
+      pw.stats.games++; pw.stats.wins++; pw.stats.kills += wk; pw.stats.deaths += wd; pw.stats.assists += wa; pw.stats.cs += wcs;
+      const sc = wk * 3 + wa * 1.1 - wd * 1.8 + (getOvr(pw) - 80) * 0.15;
+      if (sc > bestSc) { bestSc = sc; pogName = pw.name; }
+
+      const lk = Math.max(0, Math.round(lKT * rW[r] + (Math.random() * 2 - 1)));
+      const ld = Math.max(1, Math.round(wKT * 0.22 + (Math.random() * 2 - 1)));
+      const la = Math.max(0, Math.round(lKT * (r === 'SUP' || r === 'JGL' ? 0.6 : 0.4)));
+      const lcs = r === 'SUP' ? 28 + Math.floor(Math.random() * 12) : Math.round(dur * (r === 'JGL' ? 5.6 : 8.0));
+      pl.stats.games++; pl.stats.kills += lk; pl.stats.deaths += ld; pl.stats.assists += la; pl.stats.cs += lcs;
+    }
+    const pogP = Object.values(wS).find(p => p.name === pogName);
+    if (pogP) pogP.stats.pog++;
+    return { winnerId: winner.id, pog: pogName };
+  }
+
+  function quickSimulateSeries(match, bestOf = 3) {
+    const need = Math.ceil(bestOf / 2);
+    const tA = getTeam(match.teamA), tB = getTeam(match.teamB);
+    let sA = 0, sB = 0;
+    const pogs = {};
+    while (sA < need && sB < need) {
+      const r = quickSimulateGame(tA, tB);
+      if (r.winnerId === tA.id) sA++; else sB++;
+      pogs[r.pog] = (pogs[r.pog] || 0) + 1;
+    }
+    const winId = sA > sB ? tA.id : tB.id;
+    const wList = Object.values(getStarters(getTeam(winId)));
+    let topPog = wList[0].name, maxC = -1;
+    for (const p of wList) {
+      if ((pogs[p.name] || 0) > maxC) { maxC = pogs[p.name] || 0; topPog = p.name; }
+    }
+    applySeriesResult(match, sA, sB, winId, topPog, bestOf === 5);
+  }
+
+  function applySeriesResult(match, scoreA, scoreB, winnerId, pog, isPlayoff = false) {
+    match.played = true; match.scoreA = scoreA; match.scoreB = scoreB; match.winnerId = winnerId; match.pog = pog;
+    const tA = getTeam(match.teamA), tB = getTeam(match.teamB);
+    const winner = getTeam(winnerId), loser = winnerId === tA.id ? tB : tA;
+
+    if (!isPlayoff) {
+      tA.setWins += scoreA; tA.setLosses += scoreB;
+      tB.setWins += scoreB; tB.setLosses += scoreA;
+      if (winnerId === tA.id) { tA.wins++; tB.losses++; tA.form.push('W'); tB.form.push('L'); }
+      else { tB.wins++; tA.losses++; tB.form.push('W'); tA.form.push('L'); }
+      if (tA.form.length > 5) tA.form.shift();
+      if (tB.form.length > 5) tB.form.shift();
+    }
+
+    // Update 2P H2H record
+    if (isDerbyMatch(match)) {
+      const p1Id = G.managers[0].teamId;
+      const p1IsA = match.teamA === p1Id;
+      const p1S = p1IsA ? scoreA : scoreB;
+      const p2S = p1IsA ? scoreB : scoreA;
+      G.h2h.p1Sets += p1S; G.h2h.p2Sets += p2S;
+      if (winnerId === p1Id) G.h2h.p1Wins++; else G.h2h.p2Wins++;
+    }
+
+    winner.roster.forEach(p => { if (Math.random() < 0.45) p.condition = Math.min(2, p.condition + 1); });
+    loser.roster.forEach(p => { if (Math.random() < 0.45) p.condition = Math.max(-2, p.condition - 1); });
+
+    const derby = isDerbyMatch(match);
+    const upset = getTeamOvr(winner) + 3 <= getTeamOvr(loser);
+    if (derby || isPlayoff || isHumanTeam(tA.id) || isHumanTeam(tB.id) || upset) {
+      const tag = derby ? '🔥더비' : isPlayoff ? 'PO' : upset ? '이변' : '결과';
+      const ws = winnerId === tA.id ? scoreA : scoreB;
+      const ls = winnerId === tA.id ? scoreB : scoreA;
+      addNews(tag, `${winner.short}, ${loser.short} 상대로 ${ws}:${ls} 승리! (POG: ${pog})`);
+    }
+  }
+
+  function checkAndAdvanceRegularRound() {
+    const matches = G.schedule[G.round - 1];
+    // Wait until ALL human matches in this round are played
+    const pendingHuman = matches.some(m => !m.played && (isHumanTeam(m.teamA) || isHumanTeam(m.teamB)));
+    if (pendingHuman) {
+      saveGame();
+      return;
+    }
+    for (const m of matches) {
+      if (!m.played) quickSimulateSeries(m, 3);
+    }
+    G.managers.forEach(mg => { mg.prep = 'NONE'; });
+    if (G.round < 9) G.round++;
+    else startPlayoffs();
+    saveGame();
+  }
+
+  // ---------- Playoffs (Top 6, Bo5) ----------
+  function startPlayoffs() {
+    const standings = getSortedStandings();
+    const seeds = standings.slice(0, 6).map(t => t.id);
+    G.phase = 'PLAYOFFS';
+    G.playoffs = {
+      stage: 'R1', seeds,
+      r1a: { id: 'PO_R1A', label: '1R (3위 vs 6위)', teamA: seeds[2], teamB: seeds[5], played: false, scoreA: 0, scoreB: 0, winnerId: null, pog: null },
+      r1b: { id: 'PO_R1B', label: '1R (4위 vs 5위)', teamA: seeds[3], teamB: seeds[4], played: false, scoreA: 0, scoreB: 0, winnerId: null, pog: null },
+      sf1: { id: 'PO_SF1', label: '준결승 1경기 (1위 시드)', teamA: seeds[0], teamB: null, played: false, scoreA: 0, scoreB: 0, winnerId: null, pog: null },
+      sf2: { id: 'PO_SF2', label: '준결승 2경기 (2위 시드)', teamA: seeds[1], teamB: null, played: false, scoreA: 0, scoreB: 0, winnerId: null, pog: null },
+      fin: { id: 'PO_FIN', label: `${G.season} LCK 결승전`, teamA: null, teamB: null, played: false, scoreA: 0, scoreB: 0, winnerId: null, pog: null },
+      championId: null
+    };
+    addNews('플레이오프', `정규시즌 종료! 1위 ${getTeam(seeds[0]).short} · 2위 ${getTeam(seeds[1]).short} 준결승 직행!`);
+    saveGame();
+  }
+
+  function getActivePoMatches() {
+    const po = G.playoffs;
+    if (!po || po.stage === 'DONE') return [];
+    return po.stage === 'R1' ? [po.r1a, po.r1b] : po.stage === 'SF' ? [po.sf1, po.sf2] : [po.fin];
+  }
+
+  function advancePlayoffBracketIfReady() {
+    const po = G.playoffs;
+    if (!po || po.stage === 'DONE') return;
+    const list = getActivePoMatches();
+    const pendingHuman = list.some(m => !m.played && (isHumanTeam(m.teamA) || isHumanTeam(m.teamB)));
+    if (pendingHuman) { saveGame(); return; }
+    for (const m of list) { if (!m.played) quickSimulateSeries(m, 5); }
+
+    if (po.stage === 'R1') {
+      const wA = po.r1a.winnerId, wB = po.r1b.winnerId;
+      const sA = po.seeds.indexOf(wA), sB = po.seeds.indexOf(wB);
+      po.sf1.teamB = sA > sB ? wA : wB;
+      po.sf2.teamB = sA > sB ? wB : wA;
+      po.stage = 'SF';
+    } else if (po.stage === 'SF') {
+      po.fin.teamA = po.sf1.winnerId;
+      po.fin.teamB = po.sf2.winnerId;
+      po.stage = 'FIN';
+    } else if (po.stage === 'FIN') {
+      po.stage = 'DONE';
+      po.championId = po.fin.winnerId;
+      const champ = getTeam(po.championId);
+      const runUp = getTeam(po.fin.teamA === po.championId ? po.fin.teamB : po.fin.teamA);
+      const mg = getManagerByTeam(champ.id);
+      G.history.unshift({
+        season: G.season, championId: champ.id, championName: champ.name,
+        managerLabel: mg ? mg.label : 'AI', runnerUpName: runUp.name, mvpName: po.fin.pog || '-'
+      });
+      addNews('우승!!', `${champ.name}${mg ? ` (${mg.label})` : ''}, ${G.season} LCK 최종 우승! (결승 MVP: ${po.fin.pog})`);
+    }
+    saveGame();
+  }
+
+  // ---------- Offseason / Stove League ----------
+  const ROOKIE_NAMES = [
+    'Kaelen', 'Hyeon', 'Luka', 'Vortex', 'Sora', 'Daeun', 'Pino', 'Kuroi', 'Mino', 'Yul',
+    'Jinwoo', 'Zeno', 'Rion', 'Sejun', 'Haru', 'Kain', 'Nabi', 'Taro', 'Joon', 'Eunho',
+    'Sion', 'Rami', 'Bori', 'Haneul', 'Kiro', 'Dami', 'Nox', 'Vela', 'Seho', 'Doyun'
+  ];
+  const TRAIT_POOL = ['슈퍼 루키', '칼챔 장인', '초반 설계', '후반 캐리', '한타 파괴자', '시야 장악', '이니시 전문', '라인전 괴물', '변수 창출', '안정감'];
+
+  function generateRookie(role) {
+    const used = new Set([...G.teams.flatMap(t => t.roster.map(p => p.name)), ...G.freeAgents.map(p => p.name)]);
+    let name = ROOKIE_NAMES[Math.floor(Math.random() * ROOKIE_NAMES.length)];
+    if (used.has(name)) name = name + (Math.floor(Math.random() * 89) + 10);
+    const age = 18 + Math.floor(Math.random() * 3);
+    const base = 74 + Math.floor(Math.random() * 11);
+    const pot = Math.min(96, base + 6 + Math.floor(Math.random() * 10));
+    const cl = v => Math.max(66, Math.min(94, v));
+    const rc = shuffle(CHAMPIONS.filter(c => c.role === role)).slice(0, 3).map(c => c.id);
+    const tr = [...new Set(['유망주', TRAIT_POOL[Math.floor(Math.random() * TRAIT_POOL.length)]])];
+    const p = mkP(name, role, age, cl(base + Math.floor(Math.random() * 9 - 4)), cl(base + Math.floor(Math.random() * 9 - 4)),
+      cl(base + Math.floor(Math.random() * 9 - 4)), cl(base + Math.floor(Math.random() * 9 - 4)), cl(base + Math.floor(Math.random() * 9 - 4)), pot, tr, rc);
+    p.isStarter = false;
+    return p;
+  }
+
+  function enterOffseason() {
+    G.phase = 'OFFSEASON';
+    const po = G.playoffs;
+    G.teams.forEach(t => {
+      let prize = 8;
+      if (po && po.championId === t.id) prize = 28;
+      else if (po && (po.fin.teamA === t.id || po.fin.teamB === t.id)) prize = 18;
+      else if (po && po.seeds.includes(t.id)) prize = 13;
+      t.budget += prize;
+    });
+
+    const cl = v => Math.max(60, Math.min(99, v));
+    const evolve = p => {
+      p.age++; p.condition = 0;
+      const o = getOvr(p);
+      if (p.age <= 23 && o < p.pot) {
+        const g = 1 + Math.floor(Math.random() * 3);
+        p.lan = cl(p.lan + g); p.mec = cl(p.mec + g); p.mac = cl(p.mac + Math.max(1, g - 1));
+        p.syn = cl(p.syn + 1); p.clu = cl(p.clu + 1);
+      } else if (p.age >= 28) {
+        const d = Math.random() < 0.65 ? 1 : 2;
+        p.mec = cl(p.mec - d);
+        p.lan = cl(p.lan - (Math.random() < 0.5 ? 1 : 0));
+        p.mac = cl(p.mac + (Math.random() < 0.45 ? 1 : 0));
+        p.clu = cl(p.clu + (Math.random() < 0.4 ? 1 : 0));
+      }
+      p.stats = { games: 0, wins: 0, kills: 0, deaths: 0, assists: 0, cs: 0, pog: 0 };
+    };
+    G.teams.forEach(t => t.roster.forEach(evolve));
+    G.freeAgents.forEach(evolve);
+    G.freeAgents = G.freeAgents.filter(p => !(p.age >= 33 && getOvr(p) < 82));
+
+    for (const r of ROLES) { G.freeAgents.push(generateRookie(r), generateRookie(r)); }
+
+    const aiTeams = shuffle(G.teams.filter(t => !isHumanTeam(t.id)));
+    let moves = 0;
+    for (const t of aiTeams) {
+      if (moves >= 4) break;
+      const st = getStarters(t);
+      let wR = ROLES[0], wO = 100;
+      for (const r of ROLES) { if (getOvr(st[r]) < wO) { wO = getOvr(st[r]); wR = r; } }
+      const cands = G.freeAgents.filter(p => p.role === wR && getOvr(p) >= wO + 2 && getPrice(p) <= t.budget)
+        .sort((a, b) => getOvr(b) - getOvr(a));
+      if (cands.length) {
+        const pick = cands[0], oldP = st[wR];
+        t.budget -= getPrice(pick);
+        G.freeAgents = G.freeAgents.filter(p => p.id !== pick.id);
+        t.roster = t.roster.filter(p => p.id !== oldP.id);
+        oldP.isStarter = false; G.freeAgents.push(oldP);
+        pick.isStarter = true; t.roster.push(pick);
+        addNews('스토브리그', `${t.short}, FA ${pick.name}(${pick.role}, ${getOvr(pick)}) 영입!`);
+        moves++;
+      }
+    }
+    activeTab = 'market';
+    saveGame(); render();
+    showToast('스토브리그 오픈! 상금 지급 및 CL 유망주가 등록되었습니다.', 'success');
+  }
+
+  function startNextSeason() {
+    G.season++; G.phase = 'REGULAR'; G.round = 1; G.playoffs = null;
+    G.managers.forEach(m => { m.prep = 'NONE'; });
+    G.teams.forEach(t => { t.wins = 0; t.losses = 0; t.setWins = 0; t.setLosses = 0; t.form = []; });
+    G.schedule = generateSchedule(G.teams);
+    addNews('개막', `${G.season} LCK 정규시즌 개막!`);
+    activeTab = 'home';
+    saveGame(); render();
+    showToast(`${G.season} LCK 시즌이 개막했습니다!`, 'success');
+  }
+
+  // ---------- Draft & Live Match Engine (Supports 1P vs AI AND 2P vs 2P!) ----------
+  const DRAFT_STEPS = [
+    { type: 'BAN', side: 'blue' }, { type: 'BAN', side: 'red' },
+    { type: 'BAN', side: 'blue' }, { type: 'BAN', side: 'red' },
+    { type: 'BAN', side: 'blue' }, { type: 'BAN', side: 'red' },
+    { type: 'PICK', side: 'blue' },
+    { type: 'PICK', side: 'red' }, { type: 'PICK', side: 'red' },
+    { type: 'PICK', side: 'blue' }, { type: 'PICK', side: 'blue' },
+    { type: 'PICK', side: 'red' }, { type: 'PICK', side: 'red' },
+    { type: 'PICK', side: 'blue' }, { type: 'PICK', side: 'blue' },
+    { type: 'PICK', side: 'red' }
+  ];
+
+  function startSeries(match, isPlayoff = false) {
+    stopLiveLoop();
+    M = {
+      match, isPlayoff,
+      bestOf: isPlayoff ? 5 : 3,
+      teamAId: match.teamA, teamBId: match.teamB,
+      scoreA: 0, scoreB: 0, gameNum: 1,
+      fearless: G.fearlessDefault,
+      fearlessLocked: [],
+      seriesPogVotes: {},
+      phase: 'DRAFT',
+      blueId: match.teamA, redId: match.teamB,
+      draft: null, live: null, lastGameSummary: null
+    };
+    initDraftForCurrentGame();
+    render();
+  }
+
+  function initDraftForCurrentGame() {
+    const swap = M.gameNum % 2 === 0;
+    M.blueId = swap ? M.teamBId : M.teamAId;
+    M.redId = swap ? M.teamAId : M.teamBId;
+    M.phase = 'DRAFT';
+    M.draft = {
+      stepIdx: 0, roleFilter: 'ALL',
+      bans: { blue: [], red: [] },
+      picks: { blue: {}, red: {} }
+    };
+    advanceAiDraftIfNeeded();
+  }
+
+  function getSideManager(side) {
+    if (!M) return null;
+    const tid = side === 'blue' ? M.blueId : M.redId;
+    return getManagerByTeam(tid);
+  }
+
+  function getTakenChampsInDraft() {
+    const set = new Set([
+      ...M.draft.bans.blue, ...M.draft.bans.red,
+      ...Object.values(M.draft.picks.blue), ...Object.values(M.draft.picks.red)
+    ]);
+    if (M.fearless) M.fearlessLocked.forEach(c => set.add(c));
+    return set;
+  }
+
+  function aiChooseBan(side) {
+    const oppSide = side === 'blue' ? 'red' : 'blue';
+    const oppTeam = getTeam(oppSide === 'blue' ? M.blueId : M.redId);
+    const taken = getTakenChampsInDraft();
+    const sorted = Object.values(getStarters(oppTeam)).sort((a, b) => getOvr(b) - getOvr(a));
+    for (const p of sorted) {
+      const av = p.champs.filter(cid => !taken.has(cid));
+      if (av.length && Math.random() < 0.78) return av[Math.floor(Math.random() * av.length)];
+    }
+    const pool = CHAMPIONS.filter(c => !taken.has(c.id));
+    return pool[Math.floor(Math.random() * pool.length)].id;
+  }
+
+  function aiChoosePick(side) {
+    const myTeam = getTeam(side === 'blue' ? M.blueId : M.redId);
+    const oppSide = side === 'blue' ? 'red' : 'blue';
+    const st = getStarters(myTeam);
+    const taken = getTakenChampsInDraft();
+    const myP = M.draft.picks[side], oppP = M.draft.picks[oppSide];
+    const open = shuffle(ROLES.filter(r => !myP[r])).sort((a, b) => (getOvr(st[b]) + (oppP[b] ? 3 : 0)) - (getOvr(st[a]) + (oppP[a] ? 3 : 0)));
+    const role = open[0];
+    const player = st[role];
+    const pool = CHAMPIONS.filter(c => c.role === role && !taken.has(c.id));
+    if (!pool.length) return { role, champId: CHAMPIONS.find(c => !taken.has(c.id)).id };
+    let best = pool[0], bestV = -999;
+    for (const c of pool) {
+      let v = (c.early + c.mid + c.late + c.tf) * 0.4 + Math.random() * 3.5;
+      if (player.champs.includes(c.id)) v += 6.5;
+      if (oppP[role] && c.counters.includes(oppP[role])) v += 4.5;
+      if (v > bestV) { bestV = v; best = c; }
+    }
+    return { role, champId: best.id };
+  }
+
+  function advanceAiDraftIfNeeded() {
+    if (!M || M.phase !== 'DRAFT') return;
+    while (M.draft.stepIdx < DRAFT_STEPS.length) {
+      const step = DRAFT_STEPS[M.draft.stepIdx];
+      // Stop whenever it is a human manager's turn (P1 or P2)!
+      if (getSideManager(step.side)) break;
+      if (step.type === 'BAN') M.draft.bans[step.side].push(aiChooseBan(step.side));
+      else {
+        const pk = aiChoosePick(step.side);
+        M.draft.picks[step.side][pk.role] = pk.champId;
+      }
+      M.draft.stepIdx++;
+    }
+  }
+
+  function userDraftSelect(champId) {
+    if (!M || M.phase !== 'DRAFT' || M.draft.stepIdx >= DRAFT_STEPS.length) return;
+    const step = DRAFT_STEPS[M.draft.stepIdx];
+    if (!getSideManager(step.side)) return;
+    if (getTakenChampsInDraft().has(champId)) return;
+
+    if (step.type === 'BAN') {
+      M.draft.bans[step.side].push(champId);
+    } else {
+      const champ = CHAMP_MAP[champId];
+      if (M.draft.picks[step.side][champ.role]) {
+        showToast(`${ROLE_KR[champ.role]} 포지션은 이미 픽했습니다.`, 'error');
+        return;
+      }
+      M.draft.picks[step.side][champ.role] = champId;
+    }
+    M.draft.stepIdx++;
+    advanceAiDraftIfNeeded();
+    render();
+  }
+
+  function autoCompleteDraft() {
+    if (!M || M.phase !== 'DRAFT') return;
+    while (M.draft.stepIdx < DRAFT_STEPS.length) {
+      const step = DRAFT_STEPS[M.draft.stepIdx];
+      if (step.type === 'BAN') M.draft.bans[step.side].push(aiChooseBan(step.side));
+      else {
+        const pk = aiChoosePick(step.side);
+        M.draft.picks[step.side][pk.role] = pk.champId;
+      }
+      M.draft.stepIdx++;
+    }
+    render();
+  }
+
+  function evaluateComp(teamId, picks) {
+    const st = getStarters(getTeam(teamId));
+    let early = 0, mid = 0, late = 0, tf = 0, cnt = 0;
+    for (const r of ROLES) {
+      const cid = picks[r]; if (!cid) continue;
+      const c = CHAMP_MAP[cid];
+      early += c.early; mid += c.mid; late += c.late; tf += c.tf; cnt++;
+    }
+    if (!cnt) return { early: 0, tf: 0, late: 0, label: '구성 중' };
+    const eA = early / cnt, lA = late / cnt, tfA = tf / cnt;
+    let label = '밸런스';
+    if (eA >= 8.4) label = '초반 스노우볼';
+    else if (tfA >= 9.0) label = '한타 파괴';
+    else if (lA >= 8.8) label = '후반 캐리';
+    else if (eA >= 7.8 && tfA >= 8.4) label = '교전 주도';
+    return { early: Math.round(eA * 10), tf: Math.round(tfA * 10), late: Math.round(lA * 10), label };
+  }
+
+  // ---------- 2D Summoner's Rift Simulation ----------
+  const LANE_HOME = {
+    blue: { TOP: { x: 0.16, y: 0.22 }, JGL: { x: 0.34, y: 0.62 }, MID: { x: 0.46, y: 0.54 }, BOT: { x: 0.78, y: 0.84 }, SUP: { x: 0.74, y: 0.87 } },
+    red:  { TOP: { x: 0.23, y: 0.16 }, JGL: { x: 0.66, y: 0.38 }, MID: { x: 0.54, y: 0.46 }, BOT: { x: 0.84, y: 0.77 }, SUP: { x: 0.87, y: 0.73 } }
+  };
+  const BARON_POS = { x: 0.32, y: 0.30 };
+  const DRAGON_POS = { x: 0.68, y: 0.70 };
+  const TURRET_POS = {
+    blue: [
+      { lane: 'TOP', x: 0.12, y: 0.36, alive: true }, { lane: 'TOP', x: 0.12, y: 0.58, alive: true },
+      { lane: 'MID', x: 0.38, y: 0.62, alive: true }, { lane: 'MID', x: 0.28, y: 0.72, alive: true },
+      { lane: 'BOT', x: 0.64, y: 0.88, alive: true }, { lane: 'BOT', x: 0.42, y: 0.88, alive: true },
+      { lane: 'BASE', x: 0.20, y: 0.80, alive: true }
+    ],
+    red: [
+      { lane: 'TOP', x: 0.36, y: 0.12, alive: true }, { lane: 'TOP', x: 0.58, y: 0.12, alive: true },
+      { lane: 'MID', x: 0.62, y: 0.38, alive: true }, { lane: 'MID', x: 0.72, y: 0.28, alive: true },
+      { lane: 'BOT', x: 0.88, y: 0.64, alive: true }, { lane: 'BOT', x: 0.88, y: 0.42, alive: true },
+      { lane: 'BASE', x: 0.80, y: 0.20, alive: true }
+    ]
+  };
+
+  function startLiveMatch() {
+    if (!M || M.draft.stepIdx < DRAFT_STEPS.length) return;
+    const blueTeam = getTeam(M.blueId), redTeam = getTeam(M.redId);
+    const bS = getStarters(blueTeam), rS = getStarters(redTeam);
+    const mkU = (side, r, p) => {
+      const cid = M.draft.picks[side][r];
+      const base = side === 'blue' ? { x: 0.10, y: 0.90 } : { x: 0.90, y: 0.10 };
+      const h = LANE_HOME[side][r];
+      return {
+        side, role: r, player: p, champId: cid, champ: CHAMP_MAP[cid],
+        mastery: p.champs.includes(cid),
+        kills: 0, deaths: 0, assists: 0, cs: 0, gold: 500, dmg: 0,
+        x: base.x, y: base.y, tx: h.x, ty: h.y, deadUntil: 0
+      };
+    };
+
+    M.phase = 'LIVE';
+    M.live = {
+      sec: 0, speed: 2, paused: false,
+      tactic: { blue: 'BALANCED', red: 'BALANCED' },
+      units: { blue: ROLES.map(r => mkU('blue', r, bS[r])), red: ROLES.map(r => mkU('red', r, rS[r])) },
+      turrets: { blue: TURRET_POS.blue.map(t => ({ ...t })), red: TURRET_POS.red.map(t => ({ ...t })) },
+      kills: { blue: 0, red: 0 }, dragons: { blue: 0, red: 0 }, grubs: { blue: 0, red: 0 },
+      barons: { blue: 0, red: 0 }, baronBuff: { blue: 0, red: 0 },
+      nextDragonSec: 360, nextGrubSec: 390, nextBaronSec: 1320,
+      firstBlood: false, goldHistory: [{ min: 0, diff: 0 }],
+      logs: [{ time: '00:00', type: 'info', text: `${blueTeam.short} vs ${redTeam.short} ${M.gameNum}세트 시작! 소환사의 협곡에 오신 것을 환영합니다.` }],
+      fx: [], nexusHp: { blue: 100, red: 100 }, finished: false, winnerSide: null
+    };
+    render();
+    startLiveLoop();
+  }
+
+  function stopLiveLoop() {
+    if (liveLoopId) { cancelAnimationFrame(liveLoopId); liveLoopId = null; }
+  }
+
+  function startLiveLoop() {
+    stopLiveLoop();
+    lastFrameTime = performance.now();
+    simAccumMs = 0;
+    const loop = (now) => {
+      if (!M || M.phase !== 'LIVE' || !M.live) { stopLiveLoop(); return; }
+      const dt = Math.min(80, now - lastFrameTime);
+      lastFrameTime = now;
+      if (!M.live.paused && !M.live.finished) {
+        const tickMs = 250 / M.live.speed;
+        simAccumMs += dt;
+        while (simAccumMs >= tickMs && !M.live.finished) {
+          simAccumMs -= tickMs;
+          stepLiveSimulation();
+        }
+        const lerp = Math.min(1, (dt / 1000) * 3.3 * Math.sqrt(M.live.speed));
+        for (const s of ['blue', 'red']) {
+          for (const u of M.live.units[s]) {
+            u.x += (u.tx - u.x) * lerp;
+            u.y += (u.ty - u.y) * lerp;
+          }
+        }
+        M.live.fx.forEach(f => {
+          f.radius += (f.maxRadius - f.radius) * Math.min(1, dt * 0.008);
+          f.alpha -= dt * 0.0014;
+        });
+        M.live.fx = M.live.fx.filter(f => f.alpha > 0.03);
+      }
+      drawMinimapCanvas();
+      drawGoldChartCanvas();
+      if (M.live.finished) { stopLiveLoop(); finalizeLiveGame(); return; }
+      liveLoopId = requestAnimationFrame(loop);
+    };
+    liveLoopId = requestAnimationFrame(loop);
+  }
+
+  function fmtClock(sec) {
+    return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  }
+  function getSideGold(side) { return M.live.units[side].reduce((a, u) => a + u.gold, 0); }
+
+  function getSideCombatPower(side, context = 'skirmish') {
+    const L = M.live;
+    const min = L.sec / 60;
+    const mg = getSideManager(side);
+    const tac = L.tactic[side] || 'BALANCED';
+    const prep = mg ? mg.prep : 'NONE';
+
+    let score = 0;
+    for (const u of L.units[side]) {
+      const p = u.player, c = u.champ;
+      const stC = min < 14 ? c.early : (min < 25 ? c.mid : c.late);
+      let pwr = p.mec * 0.34 + p.lan * (min < 14 ? 0.34 : 0.12) + p.mac * (min >= 14 ? 0.24 : 0.14) + p.syn * 0.18 + p.clu * (min >= 24 ? 0.22 : 0.10);
+      pwr += p.condition * 1.6 + stC * 1.1;
+      if (context === 'teamfight') pwr += c.tf * 1.3;
+      if (u.mastery) pwr += 2.6;
+      if (min < 15 && (p.traits.includes('라인전 괴물') || p.traits.includes('초반 설계'))) pwr += 2.5;
+      if (min >= 23 && (p.traits.includes('후반 캐리') || p.traits.includes('강심장'))) pwr += 2.8;
+      if (context === 'teamfight' && (p.traits.includes('한타 파괴자') || p.traits.includes('이니시 전문'))) pwr += 2.6;
+      if (M.isPlayoff && p.traits.includes('큰 경기 강함')) pwr += 2.5;
+      if (prep === 'LANE' && min < 15) pwr += 1.6;
+      if (prep === 'TEAMFIGHT' && context === 'teamfight') pwr += 1.8;
+      pwr += (u.gold / 1000) * 1.15;
+      score += pwr;
+    }
+    score += L.dragons[side] * 3.8 + (L.dragons[side] >= 4 ? 16 : 0) + L.grubs[side] * 1.8 + (L.baronBuff[side] > 0 ? 18 : 0);
+    if (tac === 'AGGRESSIVE') score += (context === 'skirmish' ? 7 : 3);
+    if (tac === 'OBJECTIVE') score += (context === 'teamfight' ? 9 : -2);
+    if (tac === 'SCALE') score += (min >= 24 ? 9 : -4);
+    return score;
+  }
+
+  function pushLiveLog(type, text) {
+    M.live.logs.unshift({ time: fmtClock(M.live.sec), type, text });
+    if (M.live.logs.length > 55) M.live.logs.length = 55;
+  }
+  function addFx(x, y, color, maxRadius = 22) {
+    M.live.fx.push({ x, y, color, radius: 4, maxRadius, alpha: 0.95 });
+  }
+
+  function stepLiveSimulation() {
+    const L = M.live;
+    L.sec += 15;
+    const min = L.sec / 60;
+    const bT = getTeam(M.blueId), rT = getTeam(M.redId);
+    if (L.baronBuff.blue > 0) L.baronBuff.blue = Math.max(0, L.baronBuff.blue - 15);
+    if (L.baronBuff.red > 0) L.baronBuff.red = Math.max(0, L.baronBuff.red - 15);
+
+    for (const side of ['blue', 'red']) {
+      const tac = L.tactic[side];
+      const csM = tac === 'SCALE' ? 1.07 : (tac === 'OBJECTIVE' ? 0.96 : 1.0);
+      for (const u of L.units[side]) {
+        if (L.sec < u.deadUntil) continue;
+        const lb = (u.player.lan - 80) * 0.012;
+        if (u.role === 'SUP') { u.gold += Math.round(52 + Math.random() * 14); if (Math.random() < 0.35) u.cs++; }
+        else if (u.role === 'JGL') { const a = Math.max(1, Math.round((1.55 + lb) * csM + Math.random() * 0.7)); u.cs += a; u.gold += Math.round(58 + a * 21); }
+        else { const a = Math.max(1, Math.round((2.15 + lb) * csM + Math.random() * 0.8)); u.cs += a; u.gold += Math.round(52 + a * 21); }
+        u.dmg += Math.round(140 + u.player.mec * 2.5);
+      }
+    }
+
+    const goldDiff = getSideGold('blue') - getSideGold('red');
+    const pushBias = Math.max(-0.14, Math.min(0.14, goldDiff / 55000));
+    for (const side of ['blue', 'red']) {
+      for (const u of L.units[side]) {
+        if (L.sec < u.deadUntil) { u.tx = side === 'blue' ? 0.08 : 0.92; u.ty = side === 'blue' ? 0.92 : 0.08; continue; }
+        const h = LANE_HOME[side][u.role];
+        const jx = (Math.random() - 0.5) * 0.06, jy = (Math.random() - 0.5) * 0.06;
+        if (min < 14) {
+          if (u.role === 'JGL') {
+            const sp = [{ x: 0.30, y: 0.42 }, { x: 0.45, y: 0.48 }, { x: 0.62, y: 0.65 }, h][Math.floor(Math.random() * 4)];
+            u.tx = sp.x + jx; u.ty = sp.y + jy;
+          } else {
+            u.tx = Math.max(0.10, Math.min(0.90, h.x + pushBias * 0.5 + jx));
+            u.ty = Math.max(0.10, Math.min(0.90, h.y - pushBias * 0.5 + jy));
+          }
+        } else {
+          const cx = 0.50 + pushBias * 1.4, cy = 0.50 - pushBias * 1.4;
+          if (u.role === 'TOP' && Math.random() < 0.55) {
+            u.tx = Math.max(0.12, Math.min(0.88, 0.24 + pushBias + jx));
+            u.ty = Math.max(0.12, Math.min(0.88, 0.24 - pushBias + jy));
+          } else {
+            u.tx = Math.max(0.12, Math.min(0.88, cx + (Math.random() - 0.5) * 0.16));
+            u.ty = Math.max(0.12, Math.min(0.88, cy + (Math.random() - 0.5) * 0.16));
+          }
+        }
+      }
+    }
+
+    if (L.sec % 60 === 0) L.goldHistory.push({ min: Math.floor(min), diff: Math.round(goldDiff) });
+
+    const awardKill = (k, v, allies, pos, txt) => {
+      k.kills++; v.deaths++; v.deadUntil = L.sec + Math.min(55, 18 + Math.floor(min * 1.1));
+      L.kills[k.side]++;
+      const fb = !L.firstBlood; if (fb) L.firstBlood = true;
+      k.gold += fb ? 400 : 300; k.dmg += 950;
+      allies.forEach(a => { if (a !== k) { a.assists++; a.gold += 120; a.dmg += 420; } });
+      addFx(pos.x, pos.y, k.side === 'blue' ? '#3b82f6' : '#ef4444', 20);
+      pushLiveLog('kill', `${fb ? '[퍼스트 블러드!] ' : ''}${txt}`);
+    };
+
+    const destroyTurret = (atkSide) => {
+      const defSide = atkSide === 'blue' ? 'red' : 'blue';
+      const alive = L.turrets[defSide].filter(t => t.alive);
+      if (!alive.length) return false;
+      const nonBase = alive.filter(t => t.lane !== 'BASE');
+      const tgt = nonBase.length ? nonBase[Math.floor(Math.random() * nonBase.length)] : alive[0];
+      tgt.alive = false;
+      L.units[atkSide].forEach(u => u.gold += 240);
+      addFx(tgt.x, tgt.y, '#f59e0b', 26);
+      pushLiveLog('turret', `[포탑 파괴] ${atkSide === 'blue' ? bT.short : rT.short}, 상대 ${tgt.lane === 'BASE' ? '억제기 포탑' : tgt.lane + ' 포탑'} 철거!`);
+      return true;
+    };
+
+    // Void Grubs
+    if (L.sec >= L.nextGrubSec && L.nextGrubSec <= 700) {
+      L.nextGrubSec = L.nextGrubSec < 500 ? 630 : 99999;
+      const ws = getSideCombatPower('blue', 'skirmish') + Math.random() * 26 >= getSideCombatPower('red', 'skirmish') + Math.random() * 26 ? 'blue' : 'red';
+      L.grubs[ws] += 3; L.units[ws].forEach(u => u.gold += 140);
+      ['blue', 'red'].forEach(s => L.units[s].filter(u => u.role === 'TOP' || u.role === 'JGL').forEach(u => { u.tx = BARON_POS.x + (Math.random() - 0.5) * 0.08; u.ty = BARON_POS.y + (Math.random() - 0.5) * 0.08; }));
+      addFx(BARON_POS.x, BARON_POS.y, '#a855f7', 24);
+      pushLiveLog('obj', `[공허 유충] ${ws === 'blue' ? bT.short : rT.short}, 공허 유충 3마리 확보!`);
+      updateLiveHudDom(); return;
+    }
+
+    // Dragon
+    if (L.sec >= L.nextDragonSec) {
+      L.nextDragonSec = L.sec + 315;
+      for (const s of ['blue', 'red']) L.units[s].forEach(u => { u.tx = DRAGON_POS.x + (s === 'blue' ? -0.05 : 0.05) + (Math.random() - 0.5) * 0.06; u.ty = DRAGON_POS.y + (s === 'blue' ? 0.04 : -0.04) + (Math.random() - 0.5) * 0.06; });
+      const ws = getSideCombatPower('blue', 'teamfight') + Math.random() * 34 >= getSideCombatPower('red', 'teamfight') + Math.random() * 34 ? 'blue' : 'red';
+      const ls = ws === 'blue' ? 'red' : 'blue';
+      L.dragons[ws]++;
+      const wn = ws === 'blue' ? bT.short : rT.short;
+      const soul = L.dragons[ws] === 4 ? ' 드래곤 영혼 완성!!' : ` (${L.dragons[ws]}스택)`;
+      addFx(DRAGON_POS.x, DRAGON_POS.y, '#f59e0b', 30);
+      if (Math.random() < 0.72) {
+        const wK = 2 + Math.floor(Math.random() * 3), lK = Math.floor(Math.random() * 2);
+        const wP = shuffle(L.units[ws]), lP = shuffle(L.units[ls]);
+        for (let i = 0; i < wK; i++) { const k = wP[i % 5], v = lP[i % 5]; k.kills++; v.deaths++; L.kills[ws]++; v.deadUntil = L.sec + 26 + Math.floor(min); k.gold += 300; k.dmg += 1400; wP.slice(0, 3).forEach(a => { if (a !== k) { a.assists++; a.gold += 110; } }); }
+        for (let i = 0; i < lK; i++) { const k = lP[i % 5], v = wP[4 - (i % 5)]; k.kills++; v.deaths++; L.kills[ls]++; v.deadUntil = L.sec + 24 + Math.floor(min); k.gold += 300; }
+        const mvp = L.units[ws].slice().sort((a, b) => (b.player.mec + b.champ.tf * 3) - (a.player.mec + a.champ.tf * 3))[0];
+        pushLiveLog('fight', `[드래곤 한타!] ${mvp.player.name}(${mvp.champ.name}) 대활약! ${wn} ${wK}:${lK} 승리 + 용 획득!${soul}`);
+        if (wK >= 3 && Math.random() < 0.65) destroyTurret(ws);
+      } else {
+        pushLiveLog('obj', `[드래곤] ${wn}, 깔끔하게 드래곤 확보.${soul}`);
+      }
+      updateLiveHudDom(); return;
+    }
+
+    // Baron
+    if (L.sec >= L.nextBaronSec) {
+      L.nextBaronSec = L.sec + 360;
+      for (const s of ['blue', 'red']) L.units[s].forEach(u => { u.tx = BARON_POS.x + (s === 'blue' ? -0.05 : 0.05) + (Math.random() - 0.5) * 0.06; u.ty = BARON_POS.y + (s === 'blue' ? 0.05 : -0.05) + (Math.random() - 0.5) * 0.06; });
+      const ws = getSideCombatPower('blue', 'teamfight') + Math.random() * 38 >= getSideCombatPower('red', 'teamfight') + Math.random() * 38 ? 'blue' : 'red';
+      const ls = ws === 'blue' ? 'red' : 'blue';
+      const lJgl = L.units[ls].find(u => u.role === 'JGL');
+      const stealP = 0.07 + (lJgl.player.traits.includes('오브젝트 강타') || lJgl.player.traits.includes('변수 창출') ? 0.06 : 0);
+      if (Math.random() < stealP) {
+        L.barons[ls]++; L.baronBuff[ls] = 180; L.units[ls].forEach(u => u.gold += 350);
+        addFx(BARON_POS.x, BARON_POS.y, '#c084fc', 34);
+        pushLiveLog('baron', `[바론 스틸!!] ${lJgl.player.name}(${lJgl.champ.name}) 강타 승리! ${ls === 'blue' ? bT.short : rT.short} 대역전 찬스!`);
+      } else {
+        L.barons[ws]++; L.baronBuff[ws] = 180; L.units[ws].forEach(u => u.gold += 350);
+        const wK = 2 + Math.floor(Math.random() * 4), lK = Math.floor(Math.random() * 2);
+        const wP = shuffle(L.units[ws]), lP = shuffle(L.units[ls]);
+        for (let i = 0; i < wK; i++) { const k = wP[i % 5], v = lP[i % 5]; k.kills++; v.deaths++; L.kills[ws]++; v.deadUntil = L.sec + 35 + Math.floor(min); k.gold += 300; k.dmg += 1600; wP.slice(0, 3).forEach(a => { if (a !== k) { a.assists++; a.gold += 110; } }); }
+        for (let i = 0; i < lK; i++) { const k = lP[i % 5], v = wP[4]; k.kills++; v.deaths++; L.kills[ls]++; v.deadUntil = L.sec + 32; k.gold += 300; }
+        addFx(BARON_POS.x, BARON_POS.y, '#c084fc', 34);
+        pushLiveLog('baron', `[바론 한타!] ${ws === 'blue' ? bT.short : rT.short}, 바론 + 한타 대승!${wK >= 5 ? ' ACE!!' : ` (${wK}:${lK})`}`);
+        destroyTurret(ws); if (wK >= 4) destroyTurret(ws);
+      }
+      updateLiveHudDom(); return;
+    }
+
+    // Skirmishes
+    const aggAny = L.tactic.blue === 'AGGRESSIVE' || L.tactic.red === 'AGGRESSIVE';
+    const scaleBoth = L.tactic.blue === 'SCALE' && L.tactic.red === 'SCALE';
+    const fightRate = aggAny ? 0.165 : (scaleBoth ? 0.085 : 0.125);
+    if (min >= 2.5 && Math.random() < fightRate) {
+      const roll = Math.random();
+      if (min < 15 && roll < 0.48) {
+        const lr = Math.random() < 0.5 ? 'TOP' : 'MID';
+        const uB = L.units.blue.find(u => u.role === lr), uR = L.units.red.find(u => u.role === lr);
+        const sB = uB.player.lan * 0.6 + uB.player.mec * 0.4 + uB.champ.early * 1.4 + (uB.mastery ? 3 : 0) + Math.random() * 20;
+        const sR = uR.player.lan * 0.6 + uR.player.mec * 0.4 + uR.champ.early * 1.4 + (uR.mastery ? 3 : 0) + Math.random() * 20;
+        const k = sB >= sR ? uB : uR, v = sB >= sR ? uR : uB;
+        awardKill(k, v, [], { x: k.x, y: k.y }, `[솔로킬!] ${k.player.name}(${k.champ.name}), ${ROLE_KR[lr]} 1v1에서 ${v.player.name} 제압!`);
+      } else if (min < 18) {
+        const tr = ['TOP', 'MID', 'BOT'][Math.floor(Math.random() * 3)];
+        const ws = getSideCombatPower('blue', 'skirmish') + Math.random() * 34 >= getSideCombatPower('red', 'skirmish') + Math.random() * 34 ? 'blue' : 'red';
+        const ls = ws === 'blue' ? 'red' : 'blue';
+        const jgl = L.units[ws].find(u => u.role === 'JGL'), lan = L.units[ws].find(u => u.role === tr), vic = L.units[ls].find(u => u.role === tr);
+        const pos = LANE_HOME[ls][tr]; jgl.tx = pos.x; jgl.ty = pos.y;
+        const k = Math.random() < 0.55 ? lan : jgl;
+        const al = tr === 'BOT' ? [lan, jgl, L.units[ws].find(u => u.role === 'SUP')] : [lan, jgl];
+        awardKill(k, vic, al, pos, `${jgl.player.name}(${jgl.champ.name})의 ${ROLE_KR[tr]} 갱킹! ${k.player.name}가 ${vic.player.name} 처치!`);
+      } else {
+        const ws = getSideCombatPower('blue', 'teamfight') + Math.random() * 36 >= getSideCombatPower('red', 'teamfight') + Math.random() * 36 ? 'blue' : 'red';
+        const ls = ws === 'blue' ? 'red' : 'blue';
+        const wP = shuffle(L.units[ws]), lP = shuffle(L.units[ls]);
+        const ks = Math.random() < 0.55 ? 1 : (Math.random() < 0.7 ? 2 : 3);
+        const pos = { x: 0.5 + (Math.random() - 0.5) * 0.25, y: 0.5 + (Math.random() - 0.5) * 0.25 };
+        for (let i = 0; i < ks; i++) { const k = wP[i % 5], v = lP[i % 5]; k.kills++; v.deaths++; L.kills[ws]++; v.deadUntil = L.sec + 28 + Math.floor(min); k.gold += 300; k.dmg += 1200; wP.slice(0, 3).forEach(a => { if (a !== k) { a.assists++; a.gold += 110; } }); }
+        addFx(pos.x, pos.y, ws === 'blue' ? '#3b82f6' : '#ef4444', 26);
+        const wn = ws === 'blue' ? bT.short : rT.short;
+        pushLiveLog(ks === 1 ? 'kill' : 'fight', ks === 1 ? `[잘라먹기] ${wP[0].player.name}(${wP[0].champ.name}), ${lP[0].player.name} 끊어냄!` : `[교전 승리] ${wn}, 강가 교전에서 ${ks}킬 확보!`);
+        if (ks >= 2 && Math.random() < 0.55) destroyTurret(ws);
+      }
+    }
+
+    if (min >= 13 && Math.random() < 0.085) {
+      const lead = goldDiff >= 0 ? 'blue' : 'red';
+      if (Math.random() < (Math.abs(goldDiff) > 3500 || L.baronBuff[lead] > 0 ? 0.78 : 0.55)) destroyTurret(lead);
+    }
+
+    // Siege & Nexus check
+    if (min >= 23) {
+      for (const atk of ['blue', 'red']) {
+        const def = atk === 'blue' ? 'red' : 'blue';
+        const defT = L.turrets[def].filter(t => t.alive).length;
+        const gL = atk === 'blue' ? goldDiff : -goldDiff;
+        if (defT <= 2 || (min >= 30 && gL > 3500) || (min >= 35 && gL > 1500) || min >= 40) {
+          const pA = getSideCombatPower(atk, 'teamfight') + Math.random() * 28;
+          const pD = getSideCombatPower(def, 'teamfight') + Math.random() * 28;
+          if (pA > pD + 4 || min >= 42) {
+            const bp = def === 'red' ? { x: 0.88, y: 0.12 } : { x: 0.12, y: 0.88 };
+            L.units[atk].forEach(u => { u.tx = bp.x + (Math.random() - 0.5) * 0.06; u.ty = bp.y + (Math.random() - 0.5) * 0.06; });
+            L.nexusHp[def] = Math.max(0, L.nexusHp[def] - (38 + Math.floor(Math.random() * 35) + (L.baronBuff[atk] > 0 ? 25 : 0)));
+            addFx(bp.x, bp.y, '#ef4444', 34);
+            if (L.nexusHp[def] <= 0) {
+              L.finished = true; L.winnerSide = atk;
+              pushLiveLog('end', `[넥서스 파괴!!] ${atk === 'blue' ? bT.short : rT.short}, ${M.gameNum}세트 승리! GG!`);
+              break;
+            } else {
+              pushLiveLog('turret', `[본진 공성] ${atk === 'blue' ? bT.short : rT.short}, 넥서스 진격 중!`);
+            }
+          }
+        }
+      }
+    }
+    if (L.sec % 60 === 0) saveSession();
+    updateLiveHudDom();
+  }
+
+  function instantFinishLiveGame() {
+    if (!M || M.phase !== 'LIVE' || !M.live) return;
+    stopLiveLoop();
+    let guard = 0;
+    while (!M.live.finished && guard < 400) { stepLiveSimulation(); guard++; }
+    if (!M.live.finished) { M.live.finished = true; M.live.winnerSide = getSideGold('blue') >= getSideGold('red') ? 'blue' : 'red'; }
+    finalizeLiveGame();
+  }
+
+  function finalizeLiveGame() {
+    const L = M.live;
+    const ws = L.winnerSide;
+    const winId = ws === 'blue' ? M.blueId : M.redId;
+
+    if (M.fearless) {
+      Object.values(M.draft.picks.blue).forEach(c => { if (!M.fearlessLocked.includes(c)) M.fearlessLocked.push(c); });
+      Object.values(M.draft.picks.red).forEach(c => { if (!M.fearlessLocked.includes(c)) M.fearlessLocked.push(c); });
+    }
+
+    let bestSc = -999, pogU = L.units[ws][0];
+    for (const s of ['blue', 'red']) {
+      for (const u of L.units[s]) {
+        const p = u.player;
+        p.stats.games++; if (s === ws) p.stats.wins++;
+        p.stats.kills += u.kills; p.stats.deaths += u.deaths; p.stats.assists += u.assists; p.stats.cs += u.cs;
+        if (s === ws) {
+          const sc = u.kills * 3.2 + u.assists * 1.2 - u.deaths * 1.8 + u.dmg / 6000;
+          if (sc > bestSc) { bestSc = sc; pogU = u; }
+        }
+      }
+    }
+    pogU.player.stats.pog++;
+    M.seriesPogVotes[pogU.player.name] = (M.seriesPogVotes[pogU.player.name] || 0) + 1;
+    if (winId === M.teamAId) M.scoreA++; else M.scoreB++;
+
+    const need = Math.ceil(M.bestOf / 2);
+    const over = M.scoreA >= need || M.scoreB >= need;
+    M.lastGameSummary = {
+      gameNum: M.gameNum, duration: fmtClock(L.sec), winSide: ws, winTeamId: winId,
+      blueId: M.blueId, redId: M.redId, kills: { ...L.kills },
+      gold: { blue: getSideGold('blue'), red: getSideGold('red') },
+      pog: { name: pogU.player.name, champ: pogU.champ.name, kda: `${pogU.kills}/${pogU.deaths}/${pogU.assists}` },
+      units: {
+        blue: L.units.blue.map(u => ({ name: u.player.name, role: u.role, champ: u.champ.name, kills: u.kills, deaths: u.deaths, assists: u.assists, cs: u.cs, gold: u.gold })),
+        red: L.units.red.map(u => ({ name: u.player.name, role: u.role, champ: u.champ.name, kills: u.kills, deaths: u.deaths, assists: u.assists, cs: u.cs, gold: u.gold }))
+      }
+    };
+
+    if (over) {
+      M.phase = 'SERIES_END';
+      const sWinId = M.scoreA > M.scoreB ? M.teamAId : M.teamBId;
+      const wList = Object.values(getStarters(getTeam(sWinId)));
+      let sPog = pogU.player.name, mv = -1;
+      for (const p of wList) { if ((M.seriesPogVotes[p.name] || 0) > mv) { mv = M.seriesPogVotes[p.name] || 0; sPog = p.name; } }
+      applySeriesResult(M.match, M.scoreA, M.scoreB, sWinId, sPog, M.isPlayoff);
+      if (M.isPlayoff) advancePlayoffBracketIfReady();
+      else checkAndAdvanceRegularRound();
+    } else {
+      M.phase = 'POST_GAME';
+    }
+    render();
+  }
+
+  // ---------- Canvas Renderers ----------
+  function isLightTheme() { return document.documentElement.classList.contains('light'); }
+  function getCssVar(name, fb) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb; }
+
+  function drawMinimapCanvas() {
+    const cv = document.getElementById('rift-canvas');
+    if (!cv || !M || !M.live) return;
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    const light = isLightTheme();
+    const L = M.live;
+
+    ctx.fillStyle = light ? '#dfe8df' : '#121c1a';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = light ? '#cde0cf' : '#182823';
+    ctx.beginPath(); ctx.roundRect(W * 0.16, H * 0.22, W * 0.26, H * 0.24, 10); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(W * 0.58, H * 0.54, W * 0.26, H * 0.24, 10); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(W * 0.22, H * 0.58, W * 0.24, H * 0.22, 10); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(W * 0.54, H * 0.18, W * 0.24, H * 0.22, 10); ctx.fill();
+
+    // River
+    ctx.strokeStyle = light ? '#93c5fd' : '#1e3a5f';
+    ctx.lineWidth = W * 0.085; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(W * 0.22, H * 0.22); ctx.lineTo(W * 0.78, H * 0.78); ctx.stroke();
+
+    // Lanes
+    ctx.strokeStyle = light ? '#cbd5e1' : '#2c363f';
+    ctx.lineWidth = W * 0.055; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(W * 0.10, H * 0.90); ctx.lineTo(W * 0.10, H * 0.10); ctx.lineTo(W * 0.90, H * 0.10);
+    ctx.moveTo(W * 0.10, H * 0.90); ctx.lineTo(W * 0.90, H * 0.90); ctx.lineTo(W * 0.90, H * 0.10);
+    ctx.moveTo(W * 0.10, H * 0.90); ctx.lineTo(W * 0.90, H * 0.10);
+    ctx.stroke();
+
+    // Pits
+    const drawPit = (pos, color, lbl) => {
+      ctx.fillStyle = light ? 'rgba(255,255,255,0.8)' : 'rgba(15,23,42,0.8)';
+      ctx.beginPath(); ctx.arc(pos.x * W, pos.y * H, W * 0.048, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = color; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(lbl, pos.x * W, pos.y * H);
+    };
+    drawPit(BARON_POS, '#a855f7', L.sec >= 1200 ? 'B' : '유');
+    drawPit(DRAGON_POS, '#f59e0b', 'D');
+
+    // Nexus
+    const drawNex = (x, y, col, hp) => {
+      ctx.fillStyle = col; ctx.globalAlpha = 0.22;
+      ctx.beginPath(); ctx.arc(x * W, y * H, W * 0.085, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1; ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(x * W, y * H, W * 0.036, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      if (hp < 100) { ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(`${hp}%`, x * W, y * H - W * 0.055); }
+    };
+    drawNex(0.09, 0.91, '#3b82f6', L.nexusHp.blue);
+    drawNex(0.91, 0.09, '#ef4444', L.nexusHp.red);
+
+    // Turrets
+    for (const s of ['blue', 'red']) {
+      for (const t of L.turrets[s]) {
+        ctx.beginPath(); ctx.arc(t.x * W, t.y * H, 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = t.alive ? (s === 'blue' ? '#60a5fa' : '#f87171') : 'rgba(148,163,184,0.25)';
+        ctx.fill();
+      }
+    }
+
+    // FX
+    for (const f of L.fx) {
+      ctx.save(); ctx.globalAlpha = Math.max(0, f.alpha); ctx.strokeStyle = f.color; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(f.x * W, f.y * H, f.radius, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
+
+    // Champions
+    for (const s of ['blue', 'red']) {
+      const fill = s === 'blue' ? '#2563eb' : '#dc2626';
+      for (const u of L.units[s]) {
+        ctx.save(); ctx.globalAlpha = L.sec < u.deadUntil ? 0.35 : 1;
+        ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(u.x * W, u.y * H, 9.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(ROLE_SHORT[u.role], u.x * W, u.y * H + 0.5);
+        ctx.restore();
+      }
+    }
+  }
+
+  function drawGoldChartCanvas() {
+    const cv = document.getElementById('gold-chart-canvas');
+    if (!cv || !M || !M.live) return;
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    const fg = getCssVar('--muted-foreground', '#94a3b8');
+    const brd = getCssVar('--border', '#2d384a');
+    const hist = M.live.goldHistory;
+    ctx.clearRect(0, 0, W, H);
+    const midY = H / 2;
+    ctx.strokeStyle = brd; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(32, midY); ctx.lineTo(W - 8, midY); ctx.stroke(); ctx.setLineDash([]);
+    const maxA = Math.max(4000, ...hist.map(h => Math.abs(h.diff)));
+    const maxM = Math.max(15, hist[hist.length - 1].min);
+    ctx.fillStyle = fg; ctx.font = '12px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(`+${(maxA / 1000).toFixed(0)}k`, 2, 13);
+    ctx.fillText(`-${(maxA / 1000).toFixed(0)}k`, 2, H - 3);
+    if (hist.length < 2) return;
+    const toX = m => 32 + (m / maxM) * (W - 42);
+    const toY = d => midY - (d / maxA) * (H * 0.42);
+    const lastD = hist[hist.length - 1].diff;
+    ctx.beginPath(); ctx.moveTo(toX(hist[0].min), midY);
+    hist.forEach(h => ctx.lineTo(toX(h.min), toY(h.diff)));
+    ctx.lineTo(toX(hist[hist.length - 1].min), midY); ctx.closePath();
+    ctx.fillStyle = lastD >= 0 ? 'rgba(59,130,246,0.22)' : 'rgba(239,68,68,0.22)'; ctx.fill();
+    ctx.beginPath();
+    hist.forEach((h, i) => i === 0 ? ctx.moveTo(toX(h.min), toY(h.diff)) : ctx.lineTo(toX(h.min), toY(h.diff)));
+    ctx.strokeStyle = lastD >= 0 ? '#3b82f6' : '#ef4444'; ctx.lineWidth = 2; ctx.stroke();
+  }
+
+  function updateLiveHudDom() {
+    if (!M || !M.live) return;
+    const L = M.live, bG = getSideGold('blue'), rG = getSideGold('red'), d = bG - rG;
+    const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    setT('live-clock', fmtClock(L.sec));
+    setT('live-kills-b', L.kills.blue); setT('live-kills-r', L.kills.red);
+    setT('live-gold-b', `${(bG / 1000).toFixed(1)}k`); setT('live-gold-r', `${(rG / 1000).toFixed(1)}k`);
+    setT('live-gold-diff', `${d >= 0 ? 'BLUE +' : 'RED +'}${(Math.abs(d) / 1000).toFixed(1)}k`);
+    setT('live-obj-b', `타워${7 - L.turrets.red.filter(t => t.alive).length} · 용${L.dragons.blue} · 유충${L.grubs.blue} · 바론${L.barons.blue}`);
+    setT('live-obj-r', `타워${7 - L.turrets.blue.filter(t => t.alive).length} · 용${L.dragons.red} · 유충${L.grubs.red} · 바론${L.barons.red}`);
+
+    const lb = document.getElementById('live-logs');
+    if (lb) {
+      lb.innerHTML = L.logs.slice(0, 16).map(l => {
+        const cls = l.type === 'baron' ? 'color:#c084fc;font-weight:700'
+          : (l.type === 'fight' || l.type === 'end') ? 'color:var(--primary,#3b82f6);font-weight:700'
+          : l.type === 'kill' ? 'color:var(--error,#ef4444)'
+          : (l.type === 'obj' || l.type === 'turret') ? 'color:var(--warning,#f59e0b)'
+          : 'color:var(--muted-foreground,#94a3b8)';
+        return `<div style="display:flex;gap:6px;padding:3px 0;border-bottom:1px solid var(--card-border,#222b3a);font-size:12px;">
+          <span class="mono muted" style="flex-shrink:0;">${l.time}</span>
+          <span style="${cls}">${l.text}</span>
+        </div>`;
+      }).join('');
+    }
+    const sb = document.getElementById('live-scoreboard-rows');
+    if (sb) {
+      sb.innerHTML = ROLES.map((r, i) => {
+        const ub = L.units.blue[i], ur = L.units.red[i];
+        return `<div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--card-border,#222b3a);font-size:12px;">
+          <div style="display:flex;justify-content:space-between;gap:4px;min-width:0;">
+            <span class="truncate"><b>${ub.player.name}</b> <span class="muted">${ub.champ.name}</span></span>
+            <span class="mono" style="flex-shrink:0;"><b>${ub.kills}/${ub.deaths}/${ub.assists}</b> <span class="muted">${ub.cs}</span></span>
+          </div>
+          <span class="badge badge-sec mono" style="padding:1px 5px;">${r}</span>
+          <div style="display:flex;justify-content:space-between;gap:4px;min-width:0;">
+            <span class="mono" style="flex-shrink:0;"><span class="muted">${ur.cs}</span> <b>${ur.kills}/${ur.deaths}/${ur.assists}</b></span>
+            <span class="truncate" style="text-align:right;"><span class="muted">${ur.champ.name}</span> <b>${ur.player.name}</b></span>
+          </div>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  // ---------- Main Render Dispatcher ----------
+  function render() {
+    saveSession();
+    const app = document.getElementById('app');
+    if (!G) { app.innerHTML = renderSetupScreen(); return; }
+    if (M) {
+      if (M.phase === 'DRAFT') app.innerHTML = renderDraftView();
+      else if (M.phase === 'LIVE') {
+        app.innerHTML = renderLiveMatchView();
+        updateLiveHudDom(); drawMinimapCanvas(); drawGoldChartCanvas();
+      } else app.innerHTML = renderPostGameView();
+      return;
+    }
+
+    const mg = getActiveManager();
+    const myTeam = getTeam(mg.teamId);
+    const standings = getSortedStandings();
+    const rank = standings.findIndex(t => t.id === myTeam.id) + 1;
+    const phaseTxt = G.phase === 'REGULAR' ? `${G.season} R${G.round}/9` : G.phase === 'PLAYOFFS' ? `${G.season} 플레이오프` : `${G.season} 스토브리그`;
+
+    app.innerHTML = `
+      <div class="shell">
+        <!-- Landscape Left Sidebar -->
+        <aside class="sidebar">
+          <div style="display:flex;align-items:center;gap:8px;padding:2px 4px;">
+            <div class="team-crest" style="width:34px;height:34px;font-size:12px;background:${myTeam.color};">${myTeam.short}</div>
+            <div style="min-width:0;">
+              <div style="font-weight:800;font-size:13px;" class="truncate">${myTeam.short} · ${rank}위</div>
+              <div class="muted mono" style="font-size:12px;">${phaseTxt}</div>
+            </div>
+          </div>
+
+          ${G.mode === '2P' ? `
+            <div class="subcard" style="padding:6px;display:flex;flex-direction:column;gap:5px;">
+              <div class="muted" style="font-size:12px;font-weight:700;">조작 감독 전환</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+                ${G.managers.map((m, idx) => {
+                  const t = getTeam(m.teamId);
+                  const active = idx === activeManagerIdx;
+                  return `<button onclick="window._app.switchManager(${idx})" class="btn btn-sm"
+                    style="padding:5px 4px;${active ? `background:${idx === 0 ? '#2563eb' : '#d97706'};color:#fff;` : 'background:var(--card,#161c26);color:var(--muted-foreground,#94a3b8);border:1px solid var(--border,#263040);'}">
+                    ${m.id} ${t.short}
+                  </button>`;
+                }).join('')}
+              </div>
+              <div style="font-size:12px;text-align:center;" class="mono">
+                예산 <b class="c-warn">${myTeam.budget}억</b> · OVR <b>${getTeamOvr(myTeam)}</b>
+              </div>
+            </div>
+          ` : `
+            <div class="subcard mono" style="padding:6px 8px;font-size:12px;display:flex;justify-content:space-between;">
+              <span>OVR <b>${getTeamOvr(myTeam)}</b></span>
+              <span class="c-warn"><b>${myTeam.budget}억</b></span>
+            </div>
+          `}
+
+          <div class="side-nav" style="display:flex;flex-direction:column;gap:4px;flex:1;">
+            ${[
+              ['home', '🏠 라커룸·일정'],
+              ['standings', G.phase === 'PLAYOFFS' ? '🏆 순위·PO ★' : '🏆 순위·대진'],
+              ['roster', '👥 로스터·편집'],
+              ['market', G.phase === 'OFFSEASON' ? '💼 스토브리그 ★' : '💼 이적·트레이드']
+            ].map(([id, lbl]) => `
+              <button onclick="window._app.setTab('${id}')" class="nav-btn ${activeTab === id ? 'active' : ''}">${lbl}</button>
+            `).join('')}
+          </div>
+
+          <div class="side-footer" style="display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--border,#263040);padding-top:8px;">
+            <button onclick="window._app.enterFullscreenLandscape()" class="btn btn-sec btn-sm" style="width:100%;">⛶ 가로 전체화면</button>
+            <button onclick="window._app.openSaveTransferModal()" class="btn btn-sec btn-sm" style="width:100%;">💾 기기이동 세이브</button>
+            <button onclick="window._app.openResetModal()" class="btn btn-sec btn-sm" style="width:100%;">🔄 새 게임</button>
+          </div>
+        </aside>
+
+        <!-- Landscape Main Workspace -->
+        <main class="main-area">
+          ${activeTab === 'home' ? renderHomeTab() : ''}
+          ${activeTab === 'standings' ? renderStandingsTab() : ''}
+          ${activeTab === 'roster' ? renderRosterTab() : ''}
+          ${activeTab === 'market' ? renderMarketTab() : ''}
+        </main>
+      </div>
+    `;
+  }
+
+  // ---------- 1. Setup Screen (1P / 2P Team Select) ----------
+  function renderSetupScreen() {
+    const saved = loadSavedGame();
+    const teams = createInitialTeams();
+    const is2P = setupState.mode === '2P';
+    const pickingP2 = is2P && setupState.step === 2;
+
+    return `
+      <div class="setup-wrap">
+        <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="badge badge-p1">LCK 2027 FM</span>
+              <span class="badge badge-p2">가로모드 · 폰/태블릿 최적화</span>
+              <span class="badge badge-sec">완전 오프라인</span>
+            </div>
+            <h1 style="margin:2px 0 0;font-size:18px;font-weight:900;">롤 프로게이머 FM — 감독 부임</h1>
+            <div class="muted" style="font-size:12px;">실제 2027 LCK 10개 구단 · 피어리스 밴픽 · 2D 협곡 실시간 전술 대결</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <button onclick="window._app.enterFullscreenLandscape()" class="btn btn-sec">⛶ 가로 전체화면</button>
+            <button onclick="window._app.openSaveTransferModal()" class="btn btn-sec">📥 세이브 코드 불러오기</button>
+            ${saved ? `
+              <button onclick="window._app.continueSaved()" class="btn btn-primary">
+                ▶ 이어하기 (${saved.season} ${saved.mode === '2P' ? `${saved.managers[0].teamId} vs ${saved.managers[1].teamId}` : saved.managers[0].teamId})
+              </button>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- Mode Switcher & Names -->
+        <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <button onclick="window._app.setSetupMode('2P')" class="btn ${is2P ? 'btn-primary' : 'btn-sec'}">👥 2인 감독 모드 (라이벌 대전)</button>
+            <button onclick="window._app.setSetupMode('1P')" class="btn ${!is2P ? 'btn-primary' : 'btn-sec'}">👤 1인 감독 모드</button>
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <label style="display:flex;align-items:center;gap:5px;font-size:12px;">
+              <span class="badge badge-p1">P1</span>
+              <input class="input" style="width:105px;" value="${setupState.p1Name}" onchange="window._app.setSetupName(1, this.value)" />
+            </label>
+            ${is2P ? `
+              <label style="display:flex;align-items:center;gap:5px;font-size:12px;">
+                <span class="badge badge-p2">P2</span>
+                <input class="input" style="width:105px;" value="${setupState.p2Name}" onchange="window._app.setSetupName(2, this.value)" />
+              </label>
+            ` : ''}
+          </div>
+
+          <div style="font-size:12px;font-weight:800;" class="${pickingP2 ? 'c-warn' : 'c-primary'}">
+            ${!is2P
+              ? '👉 지휘할 LCK 구단을 선택하세요'
+              : pickingP2
+              ? `👉 [2/2] ${setupState.p2Name} 감독님의 구단을 선택하세요! (P1: ${setupState.p1TeamId} 선택됨)`
+              : `👉 [1/2] ${setupState.p1Name} 감독님의 구단을 먼저 선택하세요!`}
+            ${pickingP2 ? `<button onclick="window._app.resetP1Pick()" class="btn btn-sec btn-sm" style="margin-left:6px;">P1 다시 고르기</button>` : ''}
+          </div>
+        </div>
+
+        <!-- 10 LCK Teams Grid -->
+        <div class="team-grid">
+          ${teams.map(t => {
+            const ovr = getTeamOvr(t);
+            const pickedByP1 = is2P && setupState.p1TeamId === t.id;
+            return `
+              <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:8px;${pickedByP1 ? 'border-color:#2563eb;opacity:0.75;' : ''}">
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                    <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                      <span class="team-crest" style="width:32px;height:32px;font-size:12px;background:${t.color};">${t.short}</span>
+                      <div style="min-width:0;">
+                        <div style="font-weight:800;font-size:13px;" class="truncate">${t.name}</div>
+                        <div class="muted" style="font-size:12px;">예산 ${t.budget}억</div>
+                      </div>
+                    </div>
+                    <div style="text-align:right;">
+                      <div class="mono ${ovrCls(ovr)}" style="font-size:18px;font-weight:900;line-height:1;">${ovr}</div>
+                      <div class="muted" style="font-size:12px;">OVR</div>
+                    </div>
+                  </div>
+                  <div class="muted" style="font-size:12px;">${t.desc}</div>
+                  <div class="grid-5">
+                    ${t.roster.map(p => `
+                      <div class="subcard" style="padding:4px 2px;text-align:center;">
+                        <div style="font-size:12px;font-weight:800;color:${ROLE_COLOR[p.role]};">${ROLE_SHORT[p.role]}</div>
+                        <div class="truncate" style="font-size:12px;font-weight:700;">${p.name}</div>
+                        <div class="mono muted" style="font-size:12px;">${getOvr(p)}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+                <button onclick="window._app.pickSetupTeam('${t.id}')" ${pickedByP1 ? 'disabled' : ''}
+                  class="btn ${pickedByP1 ? 'btn-sec' : (pickingP2 ? 'btn-warn' : 'btn-primary')}" style="width:100%;">
+                  ${pickedByP1 ? `${setupState.p1Name} 선택 완료` : (pickingP2 ? `${setupState.p2Name} 팀으로 확정 & 시작!` : `${t.short} 감독으로 선택`)}
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- 2. Home / Locker Room Tab ----------
+  function renderHomeTab() {
+    const mg = getActiveManager();
+    const myTeam = getTeam(mg.teamId);
+    const standings = getSortedStandings();
+
+    // Build Match Center cards (handles both 1P and 2P cleanly!)
+    let matchCenterHtml = '';
+    if (G.phase === 'OFFSEASON') {
+      matchCenterHtml = `
+        <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <span class="badge badge-p2">스토브리그 진행 중</span>
+            <h2 style="margin:6px 0 2px;font-size:16px;font-weight:900;">${G.season} 시즌 종료 — 다음 시즌 로스터를 구성하세요!</h2>
+            <div class="muted" style="font-size:12px;">${G.mode === '2P' ? '좌측 사이드바에서 P1/P2를 번갈아 전환하며 FA 영입·2P 트레이드를 진행한 뒤 개막하세요.' : 'FA 영입과 트레이드를 마친 뒤 다음 시즌을 개막하세요.'}</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button onclick="window._app.setTab('market')" class="btn btn-sec">💼 이적시장 가기</button>
+            <button onclick="window._app.startNextSeason()" class="btn btn-primary">${G.season + 1} 시즌 개막 →</button>
+          </div>
+        </div>
+      `;
+    } else if (G.phase === 'PLAYOFFS') {
+      const po = G.playoffs;
+      if (po.stage === 'DONE') {
+        const champ = getTeam(po.championId);
+        const champMg = getManagerByTeam(champ.id);
+        matchCenterHtml = `
+          <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+            <div>
+              <span class="badge badge-derby">🏆 ${G.season} LCK FINAL CHAMPION</span>
+              <h2 style="margin:6px 0 2px;font-size:18px;font-weight:900;">${champ.name} ${champMg ? `(${champMg.label})` : ''} 우승!!</h2>
+              <div class="muted" style="font-size:12px;">결승: ${getTeam(po.fin.teamA).short} ${po.fin.scoreA}:${po.fin.scoreB} ${getTeam(po.fin.teamB).short} · 결승 MVP: ${po.fin.pog}</div>
+            </div>
+            <button onclick="window._app.enterOffseason()" class="btn btn-primary">스토브리그 진입 →</button>
+          </div>
+        `;
+      } else {
+        const list = getActivePoMatches();
+        const humanMatches = list.filter(m => !m.played && (isHumanTeam(m.teamA) || isHumanTeam(m.teamB)));
+        if (humanMatches.length > 0) {
+          matchCenterHtml = `
+            <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                <span style="font-weight:900;font-size:14px;">🏆 플레이오프 Bo5 매치 센터 (${po.stage})</span>
+                <label style="display:flex;align-items:center;gap:5px;font-size:12px;" class="muted">
+                  <input type="checkbox" ${G.fearlessDefault ? 'checked' : ''} onchange="window._app.toggleFearless(this.checked)" /> 피어리스 드래프트
+                </label>
+              </div>
+              <div class="${humanMatches.length > 1 ? 'grid-2 grid-2-md' : ''}" style="display:grid;gap:8px;">
+                ${humanMatches.map(m => renderMatchCard(m, true)).join('')}
+              </div>
+            </div>
+          `;
+        } else {
+          matchCenterHtml = `
+            <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+              <div>
+                <div style="font-weight:800;font-size:14px;">플레이오프 ${po.stage} 다른 팀 경기 대기 중</div>
+                <div class="muted" style="font-size:12px;">AI 팀 경기를 진행하고 다음 라운드로 넘어갑니다.</div>
+              </div>
+              <button onclick="window._app.advancePoStep()" class="btn btn-primary">플레이오프 다음 단계 진행 →</button>
+            </div>
+          `;
+        }
+      }
+    } else {
+      // REGULAR SEASON: collect human matches in current round
+      const roundMatches = G.schedule[G.round - 1];
+      const humanMatches = roundMatches.filter(m => isHumanTeam(m.teamA) || isHumanTeam(m.teamB));
+      matchCenterHtml = `
+        <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-weight:900;font-size:14px;">⚔️ ${G.season} LCK ${G.round}라운드 매치 센터 (Bo3)</span>
+              ${G.mode === '2P' ? `<span class="badge badge-sec mono">라이벌 더비 통산 ${G.managers[0].label} ${G.h2h.p1Wins} : ${G.h2h.p2Wins} ${G.managers[1].label}</span>` : ''}
+            </div>
+            <label style="display:flex;align-items:center;gap:5px;font-size:12px;" class="muted">
+              <input type="checkbox" ${G.fearlessDefault ? 'checked' : ''} onchange="window._app.toggleFearless(this.checked)" /> 피어리스 드래프트
+            </label>
+          </div>
+          <div class="${humanMatches.length > 1 ? 'grid-2 grid-2-md' : ''}" style="display:grid;gap:8px;">
+            ${humanMatches.map(m => renderMatchCard(m, false)).join('')}
+          </div>
+          <!-- Active Manager Weekly Prep -->
+          <div class="subcard" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="font-size:12px;font-weight:700;">
+              ${G.mode === '2P' ? `<span class="badge ${mg.id === 'P1' ? 'badge-p1' : 'badge-p2'}" style="margin-right:4px;">${mg.label}</span>` : ''}
+              ${myTeam.short} 경기 전 준비:
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;">
+              ${[['REST', '휴식 (컨디션+1)'], ['LANE', '라인전 특훈'], ['TEAMFIGHT', '한타 스크림']].map(([id, lbl]) => `
+                <button onclick="window._app.setWeeklyPrep('${id}')" class="btn btn-sm ${mg.prep === id ? 'btn-primary' : 'btn-sec'}">${lbl}</button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      ${matchCenterHtml}
+      <div class="grid-2 grid-2-md">
+        <!-- Compact Standings -->
+        <div class="card" style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:800;font-size:13px;">LCK 실시간 순위 (상위 6팀 PO)</span>
+            <button onclick="window._app.setTab('standings')" class="c-primary" style="font-size:12px;font-weight:700;">전체 보기</button>
+          </div>
+          <div>
+            ${standings.map((t, i) => {
+              const mOwner = getManagerByTeam(t.id);
+              const diff = t.setWins - t.setLosses;
+              return `
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 6px;border-radius:6px;font-size:12px;${mOwner ? 'background:var(--secondary,#232c3b);font-weight:700;' : ''}${i === 5 ? 'border-bottom:2px solid var(--primary,#3b82f6);' : ''}">
+                  <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+                    <span class="mono ${i < 6 ? 'c-primary' : 'muted'}" style="width:16px;font-weight:800;">${i + 1}</span>
+                    <span class="team-dot" style="background:${t.color};"></span>
+                    <span class="truncate">${t.short}</span>
+                    ${mOwner ? `<span class="badge ${mOwner.id === 'P1' ? 'badge-p1' : 'badge-p2'}" style="padding:0 5px;">${mOwner.id}</span>` : ''}
+                  </div>
+                  <div class="mono" style="display:flex;gap:10px;flex-shrink:0;">
+                    <span>${t.wins}승 ${t.losses}패</span>
+                    <span class="${diff > 0 ? 'c-success' : diff < 0 ? 'c-err' : 'muted'}" style="width:28px;text-align:right;">${diff >= 0 ? '+' : ''}${diff}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- League News -->
+        <div class="card" style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:800;font-size:13px;">LCK 속보 · 경기 결과</span>
+            <span class="muted" style="font-size:12px;">${G.season} 시즌</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px;max-height:285px;overflow-y:auto;padding-right:2px;">
+            ${G.news.map(n => `
+              <div class="subcard" style="padding:6px 8px;display:flex;gap:6px;align-items:flex-start;font-size:12px;">
+                <span class="badge badge-sec" style="flex-shrink:0;">${n.tag}</span>
+                <span>${n.text}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderMatchCard(m, isPlayoff) {
+    const tA = getTeam(m.teamA), tB = getTeam(m.teamB);
+    const mA = getManagerByTeam(tA.id), mB = getManagerByTeam(tB.id);
+    const derby = !!(mA && mB);
+    const oA = getTeamOvr(tA), oB = getTeamOvr(tB);
+    const pctA = Math.round((1 / (1 + Math.exp(-(oA - oB) * 0.25))) * 100);
+    const sA = getStarters(tA), sB = getStarters(tB);
+
+    return `
+      <div class="subcard" style="display:flex;flex-direction:column;gap:8px;${derby ? 'border:1.5px solid #f59e0b;' : ''}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          ${derby
+            ? `<span class="badge badge-derby">🔥 P1 vs P2 라이벌 더비!!</span>`
+            : `<span class="badge ${mA?.id === 'P1' || mB?.id === 'P1' ? 'badge-p1' : 'badge-p2'}">${(mA || mB).label} 경기</span>`}
+          <span class="muted mono" style="font-size:12px;">${m.played ? `종료 ${m.scoreA}:${m.scoreB}` : (isPlayoff ? 'Bo5' : 'Bo3')}</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;">
+          <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+            <span class="team-crest" style="width:32px;height:32px;font-size:12px;background:${tA.color};">${tA.short}</span>
+            <div style="min-width:0;">
+              <div style="font-weight:800;font-size:13px;" class="truncate">${tA.short} ${mA ? `(${mA.id})` : ''}</div>
+              <div class="muted mono" style="font-size:12px;">OVR ${oA}</div>
+            </div>
+          </div>
+          <div style="text-align:center;">
+            <div class="mono" style="font-size:12px;font-weight:800;">${pctA}% : ${100 - pctA}%</div>
+            <div style="width:76px;height:5px;border-radius:99px;background:var(--border,#2d384a);overflow:hidden;margin:3px auto 0;">
+              <div style="height:100%;background:var(--primary,#3b82f6);width:${pctA}%;"></div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:flex-end;gap:7px;min-width:0;">
+            <div style="text-align:right;min-width:0;">
+              <div style="font-weight:800;font-size:13px;" class="truncate">${mB ? `(${mB.id}) ` : ''}${tB.short}</div>
+              <div class="muted mono" style="font-size:12px;">OVR ${oB}</div>
+            </div>
+            <span class="team-crest" style="width:32px;height:32px;font-size:12px;background:${tB.color};">${tB.short}</span>
+          </div>
+        </div>
+
+        <div class="grid-5">
+          ${ROLES.map(r => `
+            <div style="background:var(--card,#161c26);border-radius:6px;padding:4px 2px;text-align:center;font-size:12px;">
+              <div style="font-weight:800;color:${ROLE_COLOR[r]};">${ROLE_SHORT[r]}</div>
+              <div class="truncate" style="font-weight:700;">${sA[r].name}</div>
+              <div class="truncate muted">${sB[r].name}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        ${m.played ? `
+          <div style="text-align:center;font-size:12px;font-weight:700;" class="c-success">
+            경기 완료 — ${getTeam(m.winnerId).short} 승리 (${m.scoreA}:${m.scoreB}, POG: ${m.pog})
+          </div>
+        ` : `
+          <div style="display:flex;gap:6px;justify-content:flex-end;">
+            <button onclick="window._app.quickSimMatch('${m.id}', ${isPlayoff})" class="btn btn-sec btn-sm">빠른 시뮬</button>
+            <button onclick="window._app.playMatch('${m.id}', ${isPlayoff})" class="btn ${derby ? 'btn-warn' : 'btn-primary'} btn-sm" style="flex:1;">
+              ${derby ? '🔥 라이벌 더비 직접 지휘 (2인 밴픽) →' : '직접 지휘 (밴픽 시작) →'}
+            </button>
+          </div>
+        `}
+      </div>
+    `;
+  }
+
+  // ---------- 3. Standings & Playoffs Tab ----------
+  function renderStandingsTab() {
+    const standings = getSortedStandings();
+    const po = G.playoffs;
+    const renderPoBox = (m) => {
+      if (!m) return '';
+      const tA = m.teamA ? getTeam(m.teamA) : null, tB = m.teamB ? getTeam(m.teamB) : null;
+      return `
+        <div class="subcard" style="display:flex;flex-direction:column;gap:5px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;" class="muted">
+            <span>${m.label}</span><span>${m.played ? '종료' : 'Bo5'}</span>
+          </div>
+          ${[ [tA, m.scoreA, m.teamA], [tB, m.scoreB, m.teamB] ].map(([t, sc, tid]) => `
+            <div style="display:flex;justify-content:space-between;padding:4px 6px;border-radius:5px;font-size:12px;${m.winnerId && m.winnerId === tid ? 'background:var(--secondary,#232c3b);font-weight:800;' : ''}">
+              <span style="display:flex;align-items:center;gap:6px;">
+                ${t ? `<span class="team-dot" style="background:${t.color};"></span>${t.short}${getManagerByTeam(t.id) ? ` (${getManagerByTeam(t.id).id})` : ''}` : '<span class="muted">미정</span>'}
+              </span>
+              <span class="mono" style="font-weight:800;">${m.played ? sc : '-'}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    };
+
+    return `
+      ${po ? `
+        <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:800;font-size:14px;">🏆 ${G.season} LCK 플레이오프 대진표 (Bo5)</span>
+            ${po.championId ? `<span class="badge badge-derby">우승: ${getTeam(po.championId).name}</span>` : ''}
+          </div>
+          <div class="grid-3">
+            <div style="display:flex;flex-direction:column;gap:8px;">${renderPoBox(po.r1a)}${renderPoBox(po.r1b)}</div>
+            <div style="display:flex;flex-direction:column;gap:8px;">${renderPoBox(po.sf1)}${renderPoBox(po.sf2)}</div>
+            <div style="display:flex;flex-direction:column;justify-content:center;">${renderPoBox(po.fin)}</div>
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="grid-2 grid-2-md">
+        <div class="card" style="overflow-x:auto;">
+          <div style="font-weight:800;font-size:13px;margin-bottom:6px;">${G.season} 정규시즌 순위표</div>
+          <table>
+            <thead><tr><th>#</th><th>팀</th><th>OVR</th><th>승-패</th><th>득실</th><th>최근</th></tr></thead>
+            <tbody>
+              ${standings.map((t, i) => {
+                const mg = getManagerByTeam(t.id);
+                const diff = t.setWins - t.setLosses;
+                return `
+                  <tr style="${mg ? 'background:var(--secondary,#232c3b);font-weight:700;' : ''}${i === 5 ? 'border-bottom:2px solid var(--primary,#3b82f6);' : ''}">
+                    <td class="mono ${i < 6 ? 'c-primary' : 'muted'}" style="font-weight:800;">${i + 1}</td>
+                    <td>
+                      <button onclick="window._app.inspectTeam('${t.id}')" style="display:inline-flex;align-items:center;gap:5px;font-weight:700;">
+                        <span class="team-dot" style="background:${t.color};"></span>${t.short}
+                        ${mg ? `<span class="badge ${mg.id === 'P1' ? 'badge-p1' : 'badge-p2'}" style="padding:0 5px;">${mg.id}</span>` : ''}
+                      </button>
+                    </td>
+                    <td class="mono ${ovrCls(getTeamOvr(t))}" style="font-weight:800;">${getTeamOvr(t)}</td>
+                    <td class="mono">${t.wins}-${t.losses}</td>
+                    <td class="mono ${diff > 0 ? 'c-success' : diff < 0 ? 'c-err' : 'muted'}">${diff >= 0 ? '+' : ''}${diff}</td>
+                    <td>${t.form.slice(-4).map(f => `<span style="display:inline-block;width:16px;text-align:center;font-weight:800;" class="${f === 'W' ? 'c-success' : 'c-err'}">${f}</span>`).join('') || '-'}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${G.mode === '2P' ? `
+            <div class="card" style="display:flex;flex-direction:column;gap:6px;">
+              <div style="font-weight:800;font-size:13px;">🔥 라이벌 더비 통산 상대전적</div>
+              <div style="display:flex;align-items:center;justify-content:space-around;padding:6px 0;">
+                <div style="text-align:center;">
+                  <span class="badge badge-p1">${G.managers[0].label} (${G.managers[0].teamId})</span>
+                  <div class="mono" style="font-size:24px;font-weight:900;margin-top:4px;">${G.h2h.p1Wins}승</div>
+                  <div class="muted mono" style="font-size:12px;">세트 ${G.h2h.p1Sets}승</div>
+                </div>
+                <div class="muted" style="font-weight:900;font-size:16px;">VS</div>
+                <div style="text-align:center;">
+                  <span class="badge badge-p2">${G.managers[1].label} (${G.managers[1].teamId})</span>
+                  <div class="mono" style="font-size:24px;font-weight:900;margin-top:4px;">${G.h2h.p2Wins}승</div>
+                  <div class="muted mono" style="font-size:12px;">세트 ${G.h2h.p2Sets}승</div>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="card" style="display:flex;flex-direction:column;gap:6px;">
+            <div style="font-weight:800;font-size:13px;">POG 순위 & 역대 우승</div>
+            ${G.history.map(h => `
+              <div class="subcard" style="padding:5px 8px;display:flex;justify-content:space-between;font-size:12px;">
+                <span class="c-warn" style="font-weight:800;">🏆 ${h.season} ${h.championName} (${h.managerLabel})</span>
+                <span class="muted">MVP ${h.mvpName}</span>
+              </div>
+            `).join('')}
+            ${G.teams.flatMap(t => t.roster.map(p => ({ p, t })))
+              .sort((a, b) => b.p.stats.pog - a.p.stats.pog || getOvr(b.p) - getOvr(a.p))
+              .slice(0, 6).map((x, idx) => `
+                <div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;">
+                  <span><span class="mono muted">${idx + 1}.</span> <b>${x.p.name}</b> <span class="muted">(${x.t.short}·${x.p.role})</span></span>
+                  <span class="mono c-primary" style="font-weight:800;">POG ${x.p.stats.pog}</span>
+                </div>
+              `).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- 4. Roster & Live Editor Tab ----------
+  function renderRosterTab() {
+    const activeMg = getActiveManager();
+    const team = getTeam(inspectTeamId || activeMg.teamId);
+    const isMine = team.id === activeMg.teamId;
+    const list = team.roster.slice().sort((a, b) => (a.isStarter !== b.isStarter ? (a.isStarter ? -1 : 1) : ROLES.indexOf(a.role) - ROLES.indexOf(b.role)));
+
+    return `
+      <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="team-crest" style="width:30px;height:30px;font-size:12px;background:${team.color};">${team.short}</span>
+            <div>
+              <div style="font-weight:800;font-size:14px;">${team.name} 로스터 (OVR ${getTeamOvr(team)})</div>
+              <div class="muted" style="font-size:12px;">선수 능력치·닉네임 직접 편집 및 주전 교체 가능</div>
+            </div>
+          </div>
+          <select onchange="window._app.inspectTeam(this.value)" class="input" style="width:auto;min-width:170px;">
+            ${G.teams.map(t => {
+              const ow = getManagerByTeam(t.id);
+              return `<option value="${t.id}" ${t.id === team.id ? 'selected' : ''}>${t.name}${ow ? ` (${ow.label})` : ''}</option>`;
+            }).join('')}
+          </select>
+        </div>
+
+        <div class="grid-2 grid-2-md">
+          ${list.map(p => {
+            const ovr = getOvr(p), ci = condInfo(p.condition);
+            const kda = p.stats.games ? ((p.stats.kills + p.stats.assists) / Math.max(1, p.stats.deaths)).toFixed(2) : '-';
+            return `
+              <div class="subcard" style="display:flex;flex-direction:column;gap:7px;${!p.isStarter ? 'border-style:dashed;opacity:0.9;' : ''}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+                    <span class="badge" style="background:${ROLE_COLOR[p.role]};color:#fff;">${p.role}</span>
+                    <div style="min-width:0;">
+                      <div style="display:flex;align-items:center;gap:5px;">
+                        <b style="font-size:14px;">${p.name}</b>
+                        <span class="muted" style="font-size:12px;">${p.age}세</span>
+                        <span class="badge badge-sec" style="padding:0 5px;">${p.isStarter ? '주전' : '후보'}</span>
+                      </div>
+                      <div style="font-size:12px;display:flex;gap:8px;">
+                        <span class="${ci.cls}" style="font-weight:700;">${ci.txt}</span>
+                        <span class="muted">가치 ${getPrice(p)}억 · 잠재 ${p.pot}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mono ${ovrCls(ovr)}" style="font-size:20px;font-weight:900;">${ovr}</div>
+                </div>
+
+                <div class="grid-5">
+                  ${[['라인', p.lan], ['피지', p.mec], ['운영', p.mac], ['팀웤', p.syn], ['클러', p.clu]].map(([l, v]) => `
+                    <div style="background:var(--card,#161c26);border-radius:5px;padding:4px 2px;text-align:center;">
+                      <div class="muted" style="font-size:12px;">${l}</div>
+                      <div class="mono" style="font-weight:800;font-size:12px;">${v}</div>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:5px;font-size:12px;">
+                  <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                    ${p.traits.map(tr => `<span class="badge badge-sec">${tr}</span>`).join('')}
+                  </div>
+                  <span class="muted">주력: <b style="color:var(--foreground,#f1f5f9);">${p.champs.slice(0, 3).map(id => CHAMP_MAP[id]?.name || id).join(', ')}</b></span>
+                </div>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--card-border,#242e3d);padding-top:6px;font-size:12px;">
+                  <span class="mono muted">${p.stats.games}G · KDA ${kda} · POG ${p.stats.pog}</span>
+                  <div style="display:flex;gap:5px;">
+                    ${isMine && !p.isStarter ? `
+                      <button onclick="window._app.promoteStarter('${p.id}')" class="btn btn-primary btn-sm">주전 기용</button>
+                      <button onclick="window._app.releasePlayer('${p.id}')" class="btn btn-danger btn-sm">방출</button>
+                    ` : ''}
+                    <button onclick="window._app.openEditPlayer('${team.id}', '${p.id}')" class="btn btn-sec btn-sm">편집</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- 5. Transfer Market & Sibling Trade Tab ----------
+  function renderMarketTab() {
+    const mg = getActiveManager();
+    const myTeam = getTeam(mg.teamId);
+    const others = G.teams.filter(t => t.id !== myTeam.id);
+    if (!tradeTargetTeamId || tradeTargetTeamId === myTeam.id) {
+      // In 2P mode, default trade target to the OTHER human manager for easy sibling deals!
+      const otherHuman = G.managers.find(m => m.teamId !== myTeam.id);
+      tradeTargetTeamId = otherHuman ? otherHuman.teamId : others[0].id;
+    }
+    const tgtTeam = getTeam(tradeTargetTeamId);
+    const isSiblingTrade = isHumanTeam(tgtTeam.id);
+    const faList = G.freeAgents.filter(p => marketRoleFilter === 'ALL' || p.role === marketRoleFilter).sort((a, b) => getOvr(b) - getOvr(a));
+
+    return `
+      <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <span class="badge ${mg.id === 'P1' ? 'badge-p1' : 'badge-p2'}">${mg.label} (${myTeam.short})</span>
+            <button onclick="window._app.setMarketSubTab('fa')" class="btn btn-sm ${marketSubTab === 'fa' ? 'btn-primary' : 'btn-sec'}">FA 시장 (${G.freeAgents.length})</button>
+            <button onclick="window._app.setMarketSubTab('trade')" class="btn btn-sm ${marketSubTab === 'trade' ? 'btn-primary' : 'btn-sec'}">트레이드${G.mode === '2P' ? ' (2P 직거래 포함)' : ''}</button>
+          </div>
+          <span class="mono c-warn" style="font-weight:800;font-size:13px;">보유 예산: ${myTeam.budget}억</span>
+        </div>
+
+        ${marketSubTab === 'fa' ? `
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            ${['ALL', ...ROLES].map(r => `
+              <button onclick="window._app.setMarketRole('${r}')" class="btn btn-sm ${marketRoleFilter === r ? 'btn-primary' : 'btn-sec'}">${r === 'ALL' ? '전체' : r}</button>
+            `).join('')}
+          </div>
+          <div class="grid-3">
+            ${faList.map(p => {
+              const o = getOvr(p), pr = getPrice(p), ok = myTeam.budget >= pr;
+              return `
+                <div class="subcard" style="display:flex;flex-direction:column;justify-content:space-between;gap:6px;">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                      <div style="display:flex;align-items:center;gap:5px;">
+                        <span class="badge" style="background:${ROLE_COLOR[p.role]};color:#fff;padding:1px 5px;">${p.role}</span>
+                        <b>${p.name}</b><span class="muted">${p.age}세</span>
+                      </div>
+                      <span class="mono ${ovrCls(o)}" style="font-weight:900;font-size:15px;">${o}</span>
+                    </div>
+                    <div class="mono muted" style="font-size:12px;margin-top:4px;">라${p.lan} 피${p.mec} 운${p.mac} 팀${p.syn} 클${p.clu}</div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--card-border,#242e3d);padding-top:6px;">
+                    <span class="mono c-warn" style="font-weight:800;">${pr}억</span>
+                    <button onclick="window._app.signFa('${p.id}')" ${!ok ? 'disabled' : ''} class="btn btn-primary btn-sm">영입</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : `
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <span class="muted">협상 구단:</span>
+            <select onchange="window._app.setTradeTeam(this.value)" class="input" style="width:auto;min-width:190px;">
+              ${others.map(t => {
+                const ow = getManagerByTeam(t.id);
+                return `<option value="${t.id}" ${t.id === tgtTeam.id ? 'selected' : ''}>${t.name}${ow ? ` (${ow.label} 직거래!)` : ` (OVR ${getTeamOvr(t)})`}</option>`;
+              }).join('')}
+            </select>
+            ${isSiblingTrade ? `<span class="badge badge-derby">2P 합의 직거래 — 거절 없이 즉시 성사!</span>` : ''}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            ${ROLES.map(r => {
+              const myP = getStarters(myTeam)[r], thP = getStarters(tgtTeam)[r];
+              const cash = isSiblingTrade ? Math.max(0, getPrice(thP) - getPrice(myP)) : Math.max(0, getPrice(thP) - getPrice(myP) + 4);
+              const ok = myTeam.budget >= cash;
+              return `
+                <div class="subcard" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
+                  <div style="display:flex;align-items:center;gap:7px;">
+                    <span class="badge" style="background:${ROLE_COLOR[r]};color:#fff;">${r}</span>
+                    <span>${myTeam.short} <b>${myP.name}</b>(${getOvr(myP)})</span>
+                    <span class="muted">⇄</span>
+                    <span>${tgtTeam.short} <b>${thP.name}</b>(${getOvr(thP)})</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="mono c-warn" style="font-weight:700;">추가금 ${cash}억</span>
+                    <button onclick="window._app.proposeTrade('${tgtTeam.id}', '${r}', ${cash})" ${!ok ? 'disabled' : ''} class="btn btn-primary btn-sm">
+                      ${isSiblingTrade ? '합의 트레이드' : '트레이드 제안'}
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+      </div>
+    `;
+  }
+
+  // ---------- 6. Landscape Ban/Pick Draft Screen ----------
+  function renderDraftView() {
+    const bT = getTeam(M.blueId), rT = getTeam(M.redId);
+    const bS = getStarters(bT), rS = getStarters(rT);
+    const bMg = getSideManager('blue'), rMg = getSideManager('red');
+    const done = M.draft.stepIdx >= DRAFT_STEPS.length;
+    const step = done ? null : DRAFT_STEPS[M.draft.stepIdx];
+    const curMg = step ? getSideManager(step.side) : null;
+    const taken = getTakenChampsInDraft();
+    const bComp = evaluateComp(M.blueId, M.draft.picks.blue);
+    const rComp = evaluateComp(M.redId, M.draft.picks.red);
+
+    const curOpenRoles = step ? ROLES.filter(r => !M.draft.picks[step.side][r]) : [];
+    const curTeamStarters = step ? getStarters(getTeam(step.side === 'blue' ? M.blueId : M.redId)) : null;
+    const champList = CHAMPIONS.filter(c => M.draft.roleFilter === 'ALL' || c.role === M.draft.roleFilter);
+
+    const renderSide = (side, team, starters, comp, mg) => {
+      const isBlue = side === 'blue';
+      const isMyTurn = !done && step.side === side;
+      return `
+        <div class="card" style="padding:8px;display:flex;flex-direction:column;gap:6px;${isMyTurn ? `border:2px solid ${isBlue ? '#3b82f6' : '#ef4444'};` : ''}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+            <div style="display:flex;align-items:center;gap:5px;">
+              <span class="badge" style="background:${isBlue ? '#2563eb' : '#dc2626'};color:#fff;">${isBlue ? 'BLUE' : 'RED'}</span>
+              <b style="font-size:13px;">${team.short}</b>
+              ${mg ? `<span class="badge ${mg.id === 'P1' ? 'badge-p1' : 'badge-p2'}" style="padding:0 5px;">${mg.id}</span>` : ''}
+            </div>
+            <span class="muted" style="font-size:12px;">${comp.label}</span>
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;font-size:12px;">
+            ${[0, 1, 2].map(i => {
+              const cid = M.draft.bans[side][i];
+              return `<span class="subcard" style="padding:2px 5px;font-size:12px;${cid ? 'text-decoration:line-through;color:var(--error,#ef4444);' : 'color:var(--muted-foreground,#94a3b8);'}">${cid ? CHAMP_MAP[cid].name : 'BAN'}</span>`;
+            }).join('')}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            ${ROLES.map(r => {
+              const cid = M.draft.picks[side][r], c = cid ? CHAMP_MAP[cid] : null, p = starters[r];
+              const mast = cid && p.champs.includes(cid);
+              return `
+                <div class="subcard" style="padding:5px 7px;display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12px;">
+                  <div style="display:flex;align-items:center;gap:5px;min-width:0;">
+                    <span style="width:18px;text-align:center;font-weight:900;color:${ROLE_COLOR[r]};flex-shrink:0;">${ROLE_SHORT[r]}</span>
+                    <div style="min-width:0;">
+                      <div class="truncate" style="font-weight:700;">${p.name}</div>
+                      <div class="truncate muted" style="font-size:12px;">${c ? c.name : p.champs.slice(0, 2).map(id => CHAMP_MAP[id].name).join('/')}</div>
+                    </div>
+                  </div>
+                  ${c ? `<span class="${mast ? 'c-warn' : ''}" style="font-weight:800;flex-shrink:0;">${mast ? '★' : '✓'}</span>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="mono" style="display:flex;justify-content:space-around;font-size:12px;border-top:1px solid var(--card-border,#242e3d);padding-top:4px;">
+            <span>초<b>${comp.early}</b></span><span>한<b>${comp.tf}</b></span><span>후<b>${comp.late}</b></span>
+          </div>
+        </div>
+      `;
+    };
+
+    return `
+      <div class="draft-wrap">
+        <div class="card" style="padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="badge badge-sec mono">${M.isPlayoff ? 'PO Bo5' : 'Bo3'} · ${M.gameNum}세트 (${getTeam(M.teamAId).short} ${M.scoreA}:${M.scoreB} ${getTeam(M.teamBId).short})</span>
+            ${M.fearless ? `<span class="badge" style="background:rgba(245,158,11,0.18);color:var(--warning,#f59e0b);">피어리스 (${M.fearlessLocked.length}잠금)</span>` : ''}
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            ${!done ? `
+              <span class="badge pulse ${step.side === 'blue' ? 'badge-p1' : 'badge-derby'}" style="padding:4px 10px;">
+                ${curMg ? `${curMg.label} (${step.side === 'blue' ? bT.short : rT.short})` : ''} 차례: ${step.type === 'BAN' ? '챔피언 BAN' : '챔피언 PICK'}
+              </span>
+              <button onclick="window._app.autoDraft()" class="btn btn-sec btn-sm">코치 자동 밴픽</button>
+            ` : `
+              <button onclick="window._app.startLiveMatch()" class="btn btn-primary">⚔️ 협곡 입장 · 경기 시작! →</button>
+            `}
+          </div>
+        </div>
+
+        <div class="draft-grid">
+          ${renderSide('blue', bT, bS, bComp, bMg)}
+
+          <div class="card" style="padding:8px;display:flex;flex-direction:column;gap:7px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;">
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                ${['ALL', ...ROLES].map(r => `
+                  <button onclick="window._app.setDraftFilter('${r}')" class="btn btn-sm ${M.draft.roleFilter === r ? 'btn-primary' : 'btn-sec'}">${r === 'ALL' ? '전체' : r}</button>
+                `).join('')}
+              </div>
+              <span class="muted" style="font-size:12px;">★ = 현재 팀 주력 챔프</span>
+            </div>
+            <div class="champ-grid">
+              ${champList.map(c => {
+                const isTaken = taken.has(c.id);
+                const roleFilled = !done && step.type === 'PICK' && !curOpenRoles.includes(c.role);
+                const disabled = done || isTaken || roleFilled;
+                const isSig = curTeamStarters && curTeamStarters[c.role]?.champs.includes(c.id);
+                return `
+                  <button onclick="window._app.pickChamp('${c.id}')" ${disabled ? 'disabled' : ''} class="champ-btn">
+                    <div style="display:flex;justify-content:space-between;align-items:center;width:100%;">
+                      <b class="truncate" style="font-size:12px;">${c.name}</b>
+                      <span style="font-weight:900;color:${ROLE_COLOR[c.role]};font-size:12px;">${ROLE_SHORT[c.role]}</span>
+                    </div>
+                    <div class="muted truncate" style="font-size:12px;">${c.tag}</div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;" class="mono">
+                      <span class="muted">초${c.early}·한${c.tf}</span>
+                      ${isSig ? '<span class="c-warn">★</span>' : ''}
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          ${renderSide('red', rT, rS, rComp, rMg)}
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- 7. Landscape Live 2D Match Screen ----------
+  function renderLiveMatchView() {
+    const bT = getTeam(M.blueId), rT = getTeam(M.redId);
+    const bMg = getSideManager('blue'), rMg = getSideManager('red');
+    const L = M.live;
+    const tacs = [['BALANCED', '밸런스'], ['AGGRESSIVE', '적극교전'], ['OBJECTIVE', '오브젝트'], ['SCALE', '후반눕기']];
+
+    const renderTacBar = (side, team, mg) => `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+        <span class="badge ${side === 'blue' ? 'badge-p1' : 'badge-derby'}">${mg.label} (${team.short}) 전술</span>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          ${tacs.map(([id, lbl]) => `
+            <button onclick="window._app.setLiveTactic('${side}','${id}')" class="btn btn-sm ${L.tactic[side] === id ? 'btn-primary' : 'btn-sec'}">${lbl}</button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+
+    return `
+      <div class="live-wrap">
+        <!-- Broadcast HUD -->
+        <div class="card" style="padding:8px 10px;display:flex;flex-direction:column;gap:6px;">
+          <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="badge" style="background:#2563eb;color:#fff;">BLUE</span>
+                <b style="font-size:14px;">${bT.short}</b>
+                ${bMg ? `<span class="badge badge-p1" style="padding:0 5px;">${bMg.id}</span>` : ''}
+              </div>
+              <div>
+                <span id="live-kills-b" class="mono" style="font-size:18px;font-weight:900;color:#3b82f6;">0</span>
+                <span id="live-gold-b" class="mono muted" style="margin-left:6px;font-size:12px;">2.5k</span>
+              </div>
+            </div>
+            <div class="subcard" style="padding:3px 10px;text-align:center;">
+              <div id="live-clock" class="mono" style="font-size:15px;font-weight:900;">00:00</div>
+              <div id="live-gold-diff" class="mono muted" style="font-size:12px;">EVEN</div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <div>
+                <span id="live-gold-r" class="mono muted" style="margin-right:6px;font-size:12px;">2.5k</span>
+                <span id="live-kills-r" class="mono" style="font-size:18px;font-weight:900;color:#ef4444;">0</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;">
+                ${rMg ? `<span class="badge badge-p2" style="padding:0 5px;">${rMg.id}</span>` : ''}
+                <b style="font-size:14px;">${rT.short}</b>
+                <span class="badge" style="background:#dc2626;color:#fff;">RED</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid var(--card-border,#242e3d);padding-top:5px;font-size:12px;">
+            <span id="live-obj-b" class="muted mono">타워0 · 용0 · 유충0 · 바론0</span>
+            <div style="display:flex;gap:4px;">
+              ${[1, 2, 4].map(sp => `<button onclick="window._app.setLiveSpeed(${sp})" class="btn btn-sm mono ${L.speed === sp ? 'btn-primary' : 'btn-sec'}">${sp}x</button>`).join('')}
+              <button onclick="window._app.toggleLivePause()" class="btn btn-sm btn-sec">${L.paused ? '▶' : '⏸'}</button>
+              <button onclick="window._app.instantFinish()" class="btn btn-sm btn-warn">즉시 결과</button>
+            </div>
+            <span id="live-obj-r" class="muted mono">타워0 · 용0 · 유충0 · 바론0</span>
+          </div>
+        </div>
+
+        <!-- 2-Column Landscape Arena -->
+        <div class="live-grid">
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="card" style="padding:8px;display:flex;flex-direction:column;align-items:center;gap:5px;">
+              <canvas id="rift-canvas" width="284" height="284" style="width:100%;max-width:300px;aspect-ratio:1/1;border-radius:8px;border:1px solid var(--card-border,#242e3d);"></canvas>
+              <div style="width:100%;display:flex;justify-content:space-between;font-size:12px;" class="muted">
+                <span>파랑: ${bT.short}</span><span>B바론 / D드래곤</span><span>빨강: ${rT.short}</span>
+              </div>
+            </div>
+            <div class="card" style="padding:8px;">
+              <div style="font-size:12px;font-weight:800;margin-bottom:4px;">골드 차이 그래프</div>
+              <canvas id="gold-chart-canvas" width="284" height="78" style="width:100%;height:78px;"></canvas>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;min-width:0;">
+            <!-- Live Tactical Control(s) -->
+            <div class="card" style="padding:8px 10px;display:flex;flex-direction:column;gap:6px;">
+              ${bMg ? renderTacBar('blue', bT, bMg) : ''}
+              ${rMg ? renderTacBar('red', rT, rMg) : ''}
+            </div>
+            <!-- Compact Scoreboard -->
+            <div class="card" style="padding:8px 10px;">
+              <div id="live-scoreboard-rows"></div>
+            </div>
+            <!-- Live Commentary -->
+            <div class="card" style="padding:8px 10px;display:flex;flex-direction:column;gap:4px;">
+              <div style="font-size:12px;font-weight:800;">실시간 LCK 중계</div>
+              <div id="live-logs" style="max-height:155px;overflow-y:auto;padding-right:3px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- 8. Post-Game / Series Summary ----------
+  function renderPostGameView() {
+    const s = M.lastGameSummary;
+    const bT = getTeam(s.blueId), rT = getTeam(s.redId);
+    const over = M.phase === 'SERIES_END';
+    const wTeam = getTeam(over ? (M.scoreA > M.scoreB ? M.teamAId : M.teamBId) : s.winTeamId);
+
+    const tbl = (team, side, col, list) => `
+      <div class="card" style="overflow-x:auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;">
+          <span style="display:flex;align-items:center;gap:6px;"><span class="badge" style="background:${col};color:#fff;">${side}</span><b>${team.name}</b></span>
+          <span class="mono">${s.kills[side.toLowerCase()]}킬 · ${(s.gold[side.toLowerCase()] / 1000).toFixed(1)}kG</span>
+        </div>
+        <table>
+          <thead><tr><th>포지션</th><th>선수</th><th>챔프</th><th style="text-align:right;">K/D/A</th><th style="text-align:right;">CS</th></tr></thead>
+          <tbody>
+            ${list.map(u => `
+              <tr>
+                <td style="font-weight:800;color:${ROLE_COLOR[u.role]};">${u.role}</td>
+                <td><b>${u.name}</b></td>
+                <td class="muted">${u.champ}</td>
+                <td class="mono" style="text-align:right;font-weight:700;">${u.kills}/${u.deaths}/${u.assists}</td>
+                <td class="mono" style="text-align:right;">${u.cs}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+
+    return `
+      <div class="live-wrap">
+        <div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <div class="c-primary" style="font-size:12px;font-weight:800;">${over ? '시리즈 종료!' : `${s.gameNum}세트 종료 (${s.duration})`}</div>
+            <h2 style="margin:3px 0;font-size:18px;font-weight:900;">
+              ${over ? `${wTeam.name}, ${M.scoreA}:${M.scoreB} 매치 승리!` : `${wTeam.short} ${s.gameNum}세트 승리! (시리즈 ${getTeam(M.teamAId).short} ${M.scoreA}:${M.scoreB} ${getTeam(M.teamBId).short})`}
+            </h2>
+            <div class="muted" style="font-size:12px;">세트 POG: <b class="c-warn">${s.pog.name}</b> (${s.pog.champ}, ${s.pog.kda})</div>
+          </div>
+          ${over
+            ? `<button onclick="window._app.exitSeries()" class="btn btn-primary">라커룸으로 돌아가기 →</button>`
+            : `<button onclick="window._app.nextSet()" class="btn btn-primary">${M.gameNum + 1}세트 밴픽 시작 →</button>`}
+        </div>
+        <div class="grid-2 grid-2-md">
+          ${tbl(bT, 'BLUE', '#2563eb', s.units.blue)}
+          ${tbl(rT, 'RED', '#dc2626', s.units.red)}
+        </div>
+      </div>
+    `;
+  }
+
+  // ---------- Modals ----------
+  function openModal(html) {
+    const r = document.getElementById('modal-root');
+    r.innerHTML = `<div class="modal-box">${html}</div>`;
+    r.classList.add('open');
+  }
+  function closeModal() {
+    const r = document.getElementById('modal-root');
+    r.classList.remove('open'); r.innerHTML = '';
+  }
+
+  // ---------- Public Controller ----------
+  window._app = {
+    enterFullscreenLandscape() {
+      try {
+        const el = document.documentElement;
+        if (!document.fullscreenElement && el.requestFullscreen) {
+          el.requestFullscreen().then(() => {
+            if (screen.orientation && screen.orientation.lock) {
+              screen.orientation.lock('landscape').catch(() => {});
+            }
+          }).catch(() => {});
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else {
+          showToast('기기 화면을 가로로 회전해 주세요!', 'info');
+        }
+      } catch (e) {
+        showToast('기기 화면을 가로로 회전해 주세요!', 'info');
+      }
+    },
+    setSetupMode(mode) { setupState.mode = mode; setupState.step = 1; setupState.p1TeamId = null; render(); },
+    setSetupName(idx, val) { const v = val.trim(); if (idx === 1 && v) setupState.p1Name = v; if (idx === 2 && v) setupState.p2Name = v; },
+    resetP1Pick() { setupState.step = 1; setupState.p1TeamId = null; render(); },
+    pickSetupTeam(teamId) {
+      if (setupState.mode === '1P') {
+        initNewGame([{ label: setupState.p1Name || '감독', teamId }]);
+      } else if (setupState.step === 1) {
+        setupState.p1TeamId = teamId;
+        setupState.step = 2;
+        render();
+      } else {
+        if (teamId === setupState.p1TeamId) return;
+        initNewGame([
+          { label: setupState.p1Name || 'P1', teamId: setupState.p1TeamId },
+          { label: setupState.p2Name || 'P2', teamId }
+        ]);
+      }
+    },
+    continueSaved() {
+      const s = loadSavedGame();
+      if (s) { G = s; activeManagerIdx = 0; inspectTeamId = G.managers[0].teamId; render(); showToast('저장된 시즌을 불러왔습니다!', 'success'); }
+    },
+    switchManager(idx) {
+      activeManagerIdx = idx;
+      inspectTeamId = G.managers[idx].teamId;
+      tradeTargetTeamId = null;
+      render();
+    },
+    setTab(tab) { activeTab = tab; render(); },
+    inspectTeam(tid) { inspectTeamId = tid; activeTab = 'roster'; render(); },
+    toggleFearless(val) { G.fearlessDefault = !!val; saveGame(); },
+    setWeeklyPrep(prep) {
+      const mg = getActiveManager();
+      if (mg.prep === prep) return;
+      mg.prep = prep;
+      if (prep === 'REST') {
+        getTeam(mg.teamId).roster.forEach(p => { p.condition = Math.min(2, p.condition + 1); });
+        showToast(`${getTeam(mg.teamId).short} 휴식 완료! 컨디션 회복`, 'success');
+      } else {
+        showToast(`${getTeam(mg.teamId).short} ${prep === 'LANE' ? '라인전 특훈' : '한타 스크림'} 적용!`, 'info');
+      }
+      saveGame(); render();
+    },
+    playMatch(matchId, isPlayoff) {
+      const list = isPlayoff ? getActivePoMatches() : G.schedule[G.round - 1];
+      const m = list.find(x => x.id === matchId);
+      if (m && !m.played) startSeries(m, isPlayoff);
+    },
+    quickSimMatch(matchId, isPlayoff) {
+      const list = isPlayoff ? getActivePoMatches() : G.schedule[G.round - 1];
+      const m = list.find(x => x.id === matchId);
+      if (!m || m.played) return;
+      quickSimulateSeries(m, isPlayoff ? 5 : 3);
+      if (isPlayoff) advancePlayoffBracketIfReady();
+      else checkAndAdvanceRegularRound();
+      showToast(`${getTeam(m.winnerId).short} 승리! (${m.scoreA}:${m.scoreB})`, 'success');
+      render();
+    },
+    advancePoStep() { advancePlayoffBracketIfReady(); render(); },
+    enterOffseason() { enterOffseason(); },
+    startNextSeason() { startNextSeason(); },
+
+    // Draft & Live
+    setDraftFilter(r) { M.draft.roleFilter = r; render(); },
+    pickChamp(cid) { userDraftSelect(cid); },
+    autoDraft() { autoCompleteDraft(); },
+    startLiveMatch() { startLiveMatch(); },
+    setLiveSpeed(sp) { M.live.speed = sp; render(); },
+    toggleLivePause() { M.live.paused = !M.live.paused; render(); },
+    setLiveTactic(side, tac) { M.live.tactic[side] = tac; render(); },
+    instantFinish() { instantFinishLiveGame(); },
+    nextSet() { M.gameNum++; initDraftForCurrentGame(); render(); },
+    exitSeries() { M = null; render(); },
+
+    // Roster & Editor
+    promoteStarter(pid) {
+      const team = getTeam(getActiveManager().teamId);
+      const p = team.roster.find(x => x.id === pid); if (!p) return;
+      team.roster.filter(x => x.role === p.role).forEach(x => { x.isStarter = false; });
+      p.isStarter = true; saveGame(); render();
+      showToast(`${p.name} 주전 기용 완료!`, 'success');
+    },
+    releasePlayer(pid) {
+      const team = getTeam(getActiveManager().teamId);
+      const p = team.roster.find(x => x.id === pid); if (!p || p.isStarter) return;
+      const rf = Math.round(getPrice(p) * 0.4);
+      team.budget += rf; team.roster = team.roster.filter(x => x.id !== pid);
+      p.isStarter = false; G.freeAgents.push(p); saveGame(); render();
+      showToast(`${p.name} 방출 (+${rf}억 회수)`, 'info');
+    },
+    openEditPlayer(tid, pid) {
+      const t = getTeam(tid), p = t.roster.find(x => x.id === pid); if (!p) return;
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b>선수 에디터 (${t.short} · ${p.role})</b>
+          <button onclick="window._app.closeModal()" class="muted">닫기</button>
+        </div>
+        <label style="font-size:12px;">닉네임<input id="ed-name" class="input" style="margin-top:4px;" value="${p.name}" /></label>
+        <div class="grid-3">
+          ${[['ed-lan','라인전',p.lan],['ed-mec','피지컬',p.mec],['ed-mac','운영',p.mac],['ed-syn','팀워크',p.syn],['ed-clu','클러치',p.clu],['ed-age','나이',p.age]].map(([id,l,v]) => `
+            <label style="font-size:12px;">${l}<input id="${id}" type="number" class="input mono" style="margin-top:4px;" value="${v}" /></label>
+          `).join('')}
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:6px;">
+          <button onclick="window._app.closeModal()" class="btn btn-sec">취소</button>
+          <button onclick="window._app.saveEditPlayer('${tid}','${pid}')" class="btn btn-primary">저장</button>
+        </div>
+      `);
+    },
+    saveEditPlayer(tid, pid) {
+      const t = getTeam(tid), p = t.roster.find(x => x.id === pid); if (!p) return;
+      const cl = (v, a, b) => Math.max(a, Math.min(b, parseInt(v, 10) || a));
+      const nm = document.getElementById('ed-name').value.trim(); if (nm) p.name = nm;
+      p.lan = cl(document.getElementById('ed-lan').value, 50, 99);
+      p.mec = cl(document.getElementById('ed-mec').value, 50, 99);
+      p.mac = cl(document.getElementById('ed-mac').value, 50, 99);
+      p.syn = cl(document.getElementById('ed-syn').value, 50, 99);
+      p.clu = cl(document.getElementById('ed-clu').value, 50, 99);
+      p.age = cl(document.getElementById('ed-age').value, 17, 38);
+      closeModal(); saveGame(); render();
+      showToast(`${p.name} 능력치 저장! (OVR ${getOvr(p)})`, 'success');
+    },
+
+    // Market & Trade
+    setMarketSubTab(sub) { marketSubTab = sub; render(); },
+    setMarketRole(r) { marketRoleFilter = r; render(); },
+    setTradeTeam(tid) { tradeTargetTeamId = tid; render(); },
+    signFa(pid) {
+      const team = getTeam(getActiveManager().teamId);
+      const p = G.freeAgents.find(x => x.id === pid); if (!p) return;
+      const pr = getPrice(p);
+      if (team.budget < pr) { showToast('예산이 부족합니다.', 'error'); return; }
+      team.budget -= pr; G.freeAgents = G.freeAgents.filter(x => x.id !== pid);
+      const cur = getStarters(team)[p.role];
+      if (getOvr(p) > getOvr(cur)) { cur.isStarter = false; p.isStarter = true; } else p.isStarter = false;
+      team.roster.push(p);
+      addNews('영입', `${team.short}, FA ${p.name}(${p.role}, ${getOvr(p)}) ${pr}억에 영입!`);
+      saveGame(); render(); showToast(`${p.name} 영입 완료!`, 'success');
+    },
+    proposeTrade(tgtId, role, cash) {
+      const myTeam = getTeam(getActiveManager().teamId), other = getTeam(tgtId);
+      if (myTeam.budget < cash) { showToast('예산이 부족합니다.', 'error'); return; }
+      const myP = getStarters(myTeam)[role], thP = getStarters(other)[role];
+      const sibling = isHumanTeam(other.id);
+      if (!sibling && getOvr(thP) >= 94 && getOvr(thP) - getOvr(myP) >= 6 && Math.random() < 0.65) {
+        showToast(`${other.short} 측이 ${thP.name} 트레이드를 거절했습니다!`, 'error'); return;
+      }
+      myTeam.budget -= cash; other.budget += cash;
+      myTeam.roster = myTeam.roster.filter(x => x.id !== myP.id);
+      other.roster = other.roster.filter(x => x.id !== thP.id);
+      thP.isStarter = true; myP.isStarter = true;
+      myTeam.roster.push(thP); other.roster.push(myP);
+      addNews(sibling ? '2P직거래' : '트레이드', `${myTeam.short} ⇄ ${other.short} 스왑! ${thP.name} ↔ ${myP.name}${cash ? ` (+${cash}억)` : ''}`);
+      saveGame(); render(); showToast(`트레이드 성사! ${thP.name} 합류!`, 'success');
+    },
+
+    // Phone <-> Tablet Save Code Transfer
+    openSaveTransferModal() {
+      const code = G ? btoa(unescape(encodeURIComponent(JSON.stringify(G)))) : '';
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b>💾 폰 ⇄ 태블릿 세이브 코드 이동</b>
+          <button onclick="window._app.closeModal()" class="muted">닫기</button>
+        </div>
+        ${G ? `
+          <div style="font-size:12px;" class="muted">현재 진행 세이브 코드를 복사해 카톡 등으로 보내고, 태블릿/다른 폰에서 붙여넣기 하세요.</div>
+          <textarea id="save-export-box" class="input mono" rows="3" readonly>${code}</textarea>
+          <button onclick="window._app.copySaveCode()" class="btn btn-sec">📋 세이브 코드 복사</button>
+        ` : ''}
+        <div style="font-size:12px;font-weight:700;margin-top:4px;">세이브 코드 불러오기</div>
+        <textarea id="save-import-box" class="input mono" rows="3" placeholder="여기에 세이브 코드를 붙여넣으세요"></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:6px;">
+          <button onclick="window._app.closeModal()" class="btn btn-sec">닫기</button>
+          <button onclick="window._app.importSaveCode()" class="btn btn-primary">불러오기 적용</button>
+        </div>
+      `);
+    },
+    copySaveCode() {
+      const el = document.getElementById('save-export-box');
+      if (!el) return;
+      el.select();
+      if (navigator.clipboard) navigator.clipboard.writeText(el.value).catch(() => {});
+      else document.execCommand('copy');
+      showToast('세이브 코드가 복사되었습니다!', 'success');
+    },
+    importSaveCode() {
+      const val = (document.getElementById('save-import-box')?.value || '').trim();
+      if (!val) { showToast('코드를 입력해 주세요.', 'error'); return; }
+      try {
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(val))));
+        if (!parsed.teams || !parsed.managers) throw new Error('invalid');
+        stopLiveLoop(); M = null; G = parsed;
+        activeManagerIdx = 0; inspectTeamId = G.managers[0].teamId; activeTab = 'home';
+        saveGame(); closeModal(); render();
+        showToast(`${G.season} 시즌 세이브를 불러왔습니다!`, 'success');
+      } catch (e) {
+        showToast('올바르지 않은 세이브 코드입니다.', 'error');
+      }
+    },
+
+    openResetModal() {
+      openModal(`
+        <b>새 게임 시작</b>
+        <div class="muted" style="font-size:12px;">감독 설정 화면으로 돌아갑니다. (현재 진행은 자동 저장되어 이어할 수 있습니다)</div>
+        <div style="display:flex;justify-content:flex-end;gap:6px;">
+          <button onclick="window._app.closeModal()" class="btn btn-sec">취소</button>
+          <button onclick="window._app.goToSetup()" class="btn btn-primary">설정 화면으로</button>
+        </div>
+      `);
+    },
+    goToSetup() { stopLiveLoop(); M = null; G = null; setupState.step = 1; setupState.p1TeamId = null; closeModal(); render(); },
+    closeModal() { closeModal(); }
+  };
+
+  window.addEventListener('themechange', () => {
+    if (M && M.phase === 'LIVE') { drawMinimapCanvas(); drawGoldChartCanvas(); }
+  });
+  window.addEventListener('pagehide', saveSession);
+  window.addEventListener('beforeunload', saveSession);
+  window.addEventListener('orientationchange', () => {
+    saveSession();
+    if (M && M.phase === 'LIVE') { setTimeout(() => { drawMinimapCanvas(); drawGoldChartCanvas(); }, 100); }
+  });
+  window.addEventListener('resize', () => {
+    if (M && M.phase === 'LIVE') { drawMinimapCanvas(); drawGoldChartCanvas(); }
+  });
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') saveSession();
+    });
+  }
+
+  // Auto-restore active session on boot (survives mobile rotation reloads!)
+  restoreSession();
+  render();
+  if (M && M.phase === 'LIVE' && M.live && !M.live.finished) {
+    startLiveLoop();
+  }
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
