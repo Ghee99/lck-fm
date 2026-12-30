@@ -209,17 +209,26 @@
       transition: border-color 0.12s, background-color 0.12s;
     }
     .champ-btn:hover:not(:disabled) { border-color: var(--pri, #3b82f6); background: var(--sec, #232d3d); }
-    .ban-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+    .top-ban-bar {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center; gap: 8px; padding: 6px 8px;
+    }
+    .top-ban-side { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
     .ban-pill {
       background: var(--sub-bg, #1c2432); border: 1px solid var(--sub-brd, #222c3c);
-      border-radius: 5px; padding: 2px 3px; text-align: center; font-size: 12px;
+      border-radius: 6px; padding: 4px 5px; text-align: center; font-size: 12px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .slot-waiting { background: var(--sub-bg, #1c2432); border: 1px dashed var(--brd, #283344); border-radius: 7px; padding: 5px 7px; }
-    .slot-picked-blue { background: rgba(37, 99, 235, 0.14); border: 1.5px solid #3b82f6; border-radius: 7px; padding: 5px 7px; }
-    .slot-picked-red { background: rgba(220, 38, 38, 0.14); border: 1.5px solid #ef4444; border-radius: 7px; padding: 5px 7px; }
+    .ban-pill-blue { border-color: rgba(59, 130, 246, 0.45); }
+    .ban-pill-red { border-color: rgba(239, 68, 68, 0.45); }
+    .slot-waiting { background: var(--sub-bg, #1c2432); border: 1px dashed var(--brd, #283344); border-radius: 7px; padding: 5px 7px; cursor: pointer; transition: border-color 0.12s; }
+    .slot-picked-blue { background: rgba(37, 99, 235, 0.14); border: 1.5px solid #3b82f6; border-radius: 7px; padding: 5px 7px; cursor: pointer; }
+    .slot-picked-red { background: rgba(220, 38, 38, 0.14); border: 1.5px solid #ef4444; border-radius: 7px; padding: 5px 7px; cursor: pointer; }
+    .slot-waiting:hover, .slot-picked-blue:hover, .slot-picked-red:hover { filter: brightness(1.08); }
+    .badge-loyalty { background: rgba(245, 158, 11, 0.22); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.45); }
 
-    @media (max-width: 840px) { .draft-grid { grid-template-columns: 214px minmax(0, 1fr) 214px; gap: 6px; } }
-    @media (max-width: 600px) { .draft-grid { grid-template-columns: 1fr; } .champ-grid { max-height: 260px; } }
+    @media (max-width: 840px) { .draft-grid { grid-template-columns: 214px minmax(0, 1fr) 214px; gap: 6px; } .ban-pill { font-size: 11px; padding: 3px 3px; } }
+    @media (max-width: 600px) { .draft-grid { grid-template-columns: 1fr; } .top-ban-bar { grid-template-columns: 1fr; } .champ-grid { max-height: 260px; } }
 
     .live-wrap {
       padding: 8px 10px; max-width: 1400px; margin: 0 auto;
@@ -280,7 +289,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v3.0';
+  const APP_VERSION = 'v3.1';
   const SAVE_KEY = 'lck_2027_fm_landscape_v2';
   const SLOTS_KEY = 'lck_2027_fm_slots_v2';
   const SESSION_KEY = 'lck_2027_fm_session_v2';
@@ -289,9 +298,21 @@
 
   const PATCH_NOTES = [
     {
+      ver: 'v3.1',
+      date: '밴픽 전략·협상·충성도 업데이트',
+      badge: 'NEW',
+      items: [
+        '✨ 조합 시너지 60종 대폭 확충: 루시안·밀리오, 아리·바이, 탈리야·바이, 아펠·쓰레쉬, 럼블·세주아니 등 LCK 핵심 바텀/미드-정글/한타 시너지 전면 추가',
+        '🤝 시즌 중 & 스토브리그 계약 협상 도입: 기간(1~3년)·계약금 밀당 + 인내심 게이지 + 희망 조건 즉시 수락 + S급 FA AI 타 구단 경쟁 입찰',
+        '🏠 프랜차이즈 충성도: 페이커(T1)·쇼메이커(DK) 시작 충성도 부여 + 한 팀 장기 근속 & 상위권/우승 유지 시 충성도 자연 획득 (원소속팀 -20% 할인·인내심 +1 / 타 팀 이적 프리미엄)',
+        '🛡️ 밴픽 양방향 카운터 & 원탭 필터: BAN 턴 [🛡️카운터밴] 추천, PICK 턴 [⚡유리]/[🔻불리] 경고, [✨시너지·⚡카운터·🔥메타] 원탭 필터 및 상성 미리보기',
+        '🔍 밴픽 중 선수 터치 스카우팅 팝업 + 상단 가로 풀폭 통합 밴 바(이름 잘림 해결) + 경기 종료 승패 요인 리포트 추가'
+      ]
+    },
+    {
       ver: 'v3.0',
       date: '2027 시즌 대형 업데이트',
-      badge: 'NEW',
+      badge: '',
       items: [
         '🏢 구단 경영 & 수익 시스템: 팬덤(0~100), 시즌 스폰서 3종(안정형/승리보너스/마케팅), 3대 시설 투자(연습실·숙소·마케팅팀 Lv1~3) 추가 (연봉 지출 없음)',
         '🎓 아카데미(2군) 육성: 3~5명 유망주 슬롯, 일반/집중 스카우트(3인 중 1명 선발), 매 라운드 자동 성장 & 각성 이벤트, 1군 콜업(3년 신인계약) 및 매각',
@@ -482,31 +503,81 @@
   ];
   const META_MAP = Object.fromEntries(SEASON_METAS.map(m => [m.id, m]));
 
-  // ---------- 22 Pro Duo & Teamfight Synergies ----------
+  // ---------- 60 Pro Duo, Mid-Jungle & Teamfight Synergies ----------
   const SYNERGIES = [
+    // Bottom Duos (26)
     { id: 'xayah_rakan', name: '자야·라칸', req: ['xayah', 'rakan'], bonus: 4.5, stage: 'all' },
     { id: 'lucian_nami', name: '루시안·나미', req: ['lucian', 'nami'], bonus: 4.5, stage: 'early' },
+    { id: 'lucian_milio', name: '루시안·밀리오', req: ['lucian', 'milio'], bonus: 4.4, stage: 'all' },
+    { id: 'lucian_braum', name: '루시안·브라움', req: ['lucian', 'braum'], bonus: 4.0, stage: 'early' },
     { id: 'cait_lux', name: '케이틀린·럭스', req: ['caitlyn', 'lux'], bonus: 4.2, stage: 'early' },
+    { id: 'cait_morg', name: '케이틀린·모르가나', req: ['caitlyn', 'morgana'], bonus: 3.8, stage: 'early' },
+    { id: 'cait_karma', name: '케이틀린·카르마', req: ['caitlyn', 'karma'], bonus: 3.8, stage: 'early' },
     { id: 'zeri_yuumi', name: '제리·유미', req: ['zeri', 'yuumi'], bonus: 4.5, stage: 'late' },
+    { id: 'zeri_lulu', name: '제리·룰루', req: ['zeri', 'lulu'], bonus: 4.2, stage: 'late' },
+    { id: 'zeri_rakan', name: '제리·라칸', req: ['zeri', 'rakan'], bonus: 3.9, stage: 'tf' },
     { id: 'kog_lulu', name: '코그모·룰루', req: ['kogmaw', 'lulu'], bonus: 4.5, stage: 'late' },
-    { id: 'jinx_milio', name: '징크스·밀리오', req: ['jinx', 'milio'], bonus: 4.0, stage: 'late' },
-    { id: 'jinx_tk', name: '징크스·탐켄치', req: ['jinx', 'tahmkench'], bonus: 3.8, stage: 'late' },
-    { id: 'kalista_renata', name: '칼리·레나타', req: ['kalista', 'renata'], bonus: 4.0, stage: 'early' },
-    { id: 'kalista_naut', name: '칼리·노틸', req: ['kalista', 'nautilus'], bonus: 3.8, stage: 'early' },
-    { id: 'ashe_braum', name: '애쉬·브라움', req: ['ashe', 'braum'], bonus: 3.5, stage: 'early' },
-    { id: 'varus_karma', name: '바루스·카르마', req: ['varus', 'karma'], bonus: 3.8, stage: 'early' },
+    { id: 'jinx_milio', name: '징크스·밀리오', req: ['jinx', 'milio'], bonus: 4.2, stage: 'late' },
+    { id: 'jinx_tk', name: '징크스·탐켄치', req: ['jinx', 'tahmkench'], bonus: 3.9, stage: 'late' },
+    { id: 'jinx_lulu', name: '징크스·룰루', req: ['jinx', 'lulu'], bonus: 4.0, stage: 'late' },
+    { id: 'aphel_thresh', name: '아펠·쓰레쉬', req: ['aphelios', 'thresh'], bonus: 4.3, stage: 'all' },
+    { id: 'aphel_lulu', name: '아펠·룰루', req: ['aphelios', 'lulu'], bonus: 4.1, stage: 'late' },
+    { id: 'kalista_renata', name: '칼리·레나타', req: ['kalista', 'renata'], bonus: 4.2, stage: 'early' },
+    { id: 'kalista_naut', name: '칼리·노틸', req: ['kalista', 'nautilus'], bonus: 3.9, stage: 'early' },
+    { id: 'ashe_braum', name: '애쉬·브라움', req: ['ashe', 'braum'], bonus: 3.6, stage: 'early' },
+    { id: 'varus_karma', name: '바루스·카르마', req: ['varus', 'karma'], bonus: 3.9, stage: 'early' },
+    { id: 'varus_tk', name: '바루스·탐켄치', req: ['varus', 'tahmkench'], bonus: 3.7, stage: 'all' },
+    { id: 'ez_karma', name: '이즈·카르마', req: ['ezreal', 'karma'], bonus: 3.9, stage: 'early' },
+    { id: 'jhin_leona', name: '진·레오나', req: ['jhin', 'leona'], bonus: 3.8, stage: 'early' },
+    { id: 'draven_naut', name: '드레이븐·노틸', req: ['draven', 'nautilus'], bonus: 4.2, stage: 'early' },
+    { id: 'smolder_milio', name: '스몰더·밀리오', req: ['smolder', 'milio'], bonus: 4.1, stage: 'late' },
+    { id: 'senna_tk', name: '세나·탐켄치', req: ['senna', 'tahmkench'], bonus: 4.3, stage: 'late' },
+    // Mid-Jungle & Dive Combos (16)
+    { id: 'ahri_vi', name: '돌진(아리·바이)', req: ['ahri', 'vi'], bonus: 4.4, stage: 'early' },
+    { id: 'ahri_wukong', name: '돌진(아리·오공)', req: ['ahri', 'wukong'], bonus: 4.1, stage: 'tf' },
+    { id: 'ahri_lee', name: '교전(아리·리신)', req: ['ahri', 'leesin'], bonus: 4.0, stage: 'early' },
+    { id: 'taliyah_vi', name: '연계(탈리야·바이)', req: ['taliyah', 'vi'], bonus: 4.3, stage: 'early' },
+    { id: 'taliyah_xin', name: '연계(탈리야·신짜오)', req: ['taliyah', 'xinzhao'], bonus: 4.0, stage: 'early' },
+    { id: 'taliyah_panth', name: '연계(탈리야·판테온)', req: ['taliyah', 'pantheon'], bonus: 4.2, stage: 'early' },
+    { id: 'azir_viego', name: '리셋(아지르·비에고)', req: ['azir', 'viego'], bonus: 4.1, stage: 'tf' },
+    { id: 'azir_sej', name: '근접연계(아지르·세주)', req: ['azir', 'sejuani'], bonus: 3.7, stage: 'tf' },
+    { id: 'lb_lee', name: '초반교전(르블랑·리신)', req: ['leblanc', 'leesin'], bonus: 4.2, stage: 'early' },
+    { id: 'sylas_viego', name: '난전(사일·비에고)', req: ['sylas', 'viego'], bonus: 4.0, stage: 'tf' },
+    { id: 'galio_j4', name: '합류(갈리오·자르반)', req: ['galio', 'jarvan'], bonus: 4.4, stage: 'tf' },
+    { id: 'galio_vi', name: '합류(갈리오·바이)', req: ['galio', 'vi'], bonus: 4.2, stage: 'tf' },
+    { id: 'galio_noc', name: '합류(갈리오·녹턴)', req: ['galio', 'nocturne'], bonus: 4.3, stage: 'tf' },
+    { id: 'tf_noc', name: '글로벌(트페·녹턴)', req: ['twistedfate', 'nocturne'], bonus: 4.2, stage: 'early' },
+    { id: 'tf_panth', name: '글로벌(트페·판테온)', req: ['twistedfate', 'pantheon'], bonus: 4.0, stage: 'early' },
+    { id: 'ori_wukong', name: '공배달(오리·오공)', req: ['orianna', 'wukong'], bonus: 4.3, stage: 'tf' },
+    // Top-Jungle, Ball Delivery, AoE Teamfight & Poke Combos (18)
     { id: 'ori_noc', name: '공배달(오리·녹턴)', req: ['orianna', 'nocturne'], bonus: 4.5, stage: 'tf' },
     { id: 'ori_j4', name: '공배달(오리·자르반)', req: ['orianna', 'jarvan'], bonus: 4.5, stage: 'tf' },
-    { id: 'ori_vi', name: '공배달(오리·바이)', req: ['orianna', 'vi'], bonus: 4.0, stage: 'tf' },
+    { id: 'ori_vi', name: '공배달(오리·바이)', req: ['orianna', 'vi'], bonus: 4.1, stage: 'tf' },
     { id: 'ori_rakan', name: '공배달(오리·라칸)', req: ['orianna', 'rakan'], bonus: 4.0, stage: 'tf' },
-    { id: 'yone_malph', name: '에어본(요네·말파)', req: ['yone', 'malphite'], bonus: 4.2, stage: 'tf' },
-    { id: 'yone_ali', name: '에어본(요네·알리)', req: ['yone', 'alistar'], bonus: 3.8, stage: 'tf' },
-    { id: 'yone_rell', name: '에어본(요네·렐)', req: ['yone', 'rell'], bonus: 3.8, stage: 'tf' },
-    { id: 'rumble_j4', name: '장판(럼블·자르반)', req: ['rumble', 'jarvan'], bonus: 4.4, stage: 'tf' },
-    { id: 'rumble_rell', name: '장판(럼블·렐)', req: ['rumble', 'rell'], bonus: 4.0, stage: 'tf' },
-    { id: 'kaisa_naut', name: '돌진(카이사·노틸)', req: ['kaisa', 'nautilus'], bonus: 3.8, stage: 'tf' },
-    { id: 'tf_noc', name: '글로벌(트페·녹턴)', req: ['twistedfate', 'nocturne'], bonus: 4.0, stage: 'early' }
+    { id: 'yone_malph', name: '에어본(요네·말파)', req: ['yone', 'malphite'], bonus: 4.3, stage: 'tf' },
+    { id: 'yone_ali', name: '에어본(요네·알리)', req: ['yone', 'alistar'], bonus: 3.9, stage: 'tf' },
+    { id: 'yone_rell', name: '에어본(요네·렐)', req: ['yone', 'rell'], bonus: 3.9, stage: 'tf' },
+    { id: 'yone_sej', name: '상체교전(요네·세주)', req: ['yone', 'sejuani'], bonus: 4.0, stage: 'tf' },
+    { id: 'rumble_j4', name: '장판(럼블·자르반)', req: ['rumble', 'jarvan'], bonus: 4.5, stage: 'tf' },
+    { id: 'rumble_rell', name: '장판(럼블·렐)', req: ['rumble', 'rell'], bonus: 4.1, stage: 'tf' },
+    { id: 'rumble_sej', name: '상체한타(럼블·세주)', req: ['rumble', 'sejuani'], bonus: 4.0, stage: 'tf' },
+    { id: 'aurora_j4', name: '가두리(오로라·자르반)', req: ['aurora', 'jarvan'], bonus: 4.4, stage: 'tf' },
+    { id: 'aurora_rumble', name: '가두리(오로라·럼블)', req: ['aurora', 'rumble'], bonus: 4.3, stage: 'tf' },
+    { id: 'mf_rell', name: '광역궁(미포·렐)', req: ['missfortune', 'rell'], bonus: 4.2, stage: 'tf' },
+    { id: 'mf_neeko', name: '광역궁(미포·니코)', req: ['missfortune', 'neeko'], bonus: 4.1, stage: 'tf' },
+    { id: 'kaisa_naut', name: '돌진(카이사·노틸)', req: ['kaisa', 'nautilus'], bonus: 4.0, stage: 'tf' },
+    { id: 'kaisa_rell', name: '돌진(카이사·렐)', req: ['kaisa', 'rell'], bonus: 4.0, stage: 'tf' },
+    { id: 'maokai_jayce', name: '포킹시야(마오·제이스)', req: ['maokai', 'jayce'], bonus: 4.0, stage: 'all' }
   ];
+
+  function getCountersAgainst(cid) {
+    if (!cid) return [];
+    return CHAMPIONS.filter(c => (c.counters || []).includes(cid));
+  }
+  function getSynergyPartners(cid, pickedIds) {
+    if (!cid || !pickedIds.length) return [];
+    return SYNERGIES.filter(s => s.req.includes(cid) && s.req.some(id => id !== cid && pickedIds.includes(id)));
+  }
 
   // Sponsors
   const SPONSORS = [
@@ -524,11 +595,14 @@
   ];
 
   let nextPlayerUid = 1;
-  function mkP(name, role, age, lan, mec, mac, syn, clu, pot, traits, champs, contract = 2) {
+  function mkP(name, role, age, lan, mec, mac, syn, clu, pot, traits, champs, contract = 2, loyaltyTeamId = null) {
     return {
       id: 'p_' + (nextPlayerUid++),
       name, role, age, lan, mec, mac, syn, clu, pot, traits, champs,
       contract,
+      loyaltyTeamId,
+      tenure: loyaltyTeamId ? 4 : 1,
+      negBlockedKey: null,
       condition: 80 + Math.floor(Math.random() * 9), // 0~100 scale!
       exp: 0, // 0~99 real-time growth gauge
       isStarter: true,
@@ -545,7 +619,7 @@
         roster: [
           mkP('Zeus', 'TOP', 23, 94, 95, 86, 87, 93, 96, ['칼챔 장인', '라인전 괴물'], ['jayce', 'rumble', 'gnar', 'ambessa'], 3),
           mkP('Oner', 'JGL', 24, 86, 92, 88, 90, 92, 93, ['초반 설계', '큰 경기 강함'], ['leesin', 'vi', 'xinzhao', 'viego'], 2),
-          mkP('Faker', 'MID', 30, 88, 89, 97, 95, 99, 95, ['오더형', '강심장'], ['azir', 'orianna', 'ahri', 'sylas'], 2),
+          mkP('Faker', 'MID', 30, 88, 89, 97, 95, 99, 95, ['오더형', '강심장'], ['azir', 'orianna', 'ahri', 'sylas'], 2, 'T1'),
           mkP('Peyz', 'BOT', 21, 90, 94, 84, 88, 89, 96, ['한타 파괴자', '후반 캐리'], ['kaisa', 'zeri', 'ezreal', 'jinx'], 2),
           mkP('Keria', 'SUP', 24, 92, 95, 96, 94, 93, 96, ['변수 창출', '시야 장악'], ['bard', 'renata', 'rakan', 'thresh'], 1)
         ]
@@ -578,7 +652,7 @@
         roster: [
           mkP('Doran', 'TOP', 26, 88, 87, 86, 89, 84, 89, ['이니시 전문', '팀플레이'], ['gnar', 'ksante', 'renekton', 'aatrox'], 1),
           mkP('Kanavi', 'JGL', 26, 88, 93, 91, 86, 88, 92, ['정글 캐리', '초반 설계'], ['viego', 'nidalee', 'wukong', 'vi'], 2),
-          mkP('ShowMaker', 'MID', 26, 87, 89, 91, 91, 90, 90, ['오더형', '변수 창출'], ['ahri', 'leblanc', 'syndra', 'taliyah'], 2),
+          mkP('ShowMaker', 'MID', 26, 87, 89, 91, 91, 90, 90, ['오더형', '변수 창출'], ['ahri', 'leblanc', 'syndra', 'taliyah'], 2, 'DK'),
           mkP('Smash', 'BOT', 20, 88, 91, 83, 86, 86, 94, ['슈퍼 루키', '한타 파괴자'], ['kaisa', 'ezreal', 'corki', 'zeri'], 3),
           mkP('Delight', 'SUP', 24, 86, 89, 90, 92, 90, 92, ['이니시 전문', '한타 파괴자'], ['rakan', 'rell', 'alistar', 'leona'], 2)
         ]
@@ -828,7 +902,7 @@
 
   function migrateState(st) {
     if (!st || !st.teams) return st;
-    const fixPlayer = (p, idx) => {
+    const fixPlayer = (p, idx, teamId = null) => {
       if (typeof p.contract !== 'number') p.contract = 1 + (idx % 3);
       // Convert old -2..+2 condition to 0..100 scale!
       if (typeof p.condition !== 'number') p.condition = 80;
@@ -836,19 +910,26 @@
       p.condition = clampCond(p.condition);
       if (typeof p.exp !== 'number') p.exp = 0;
       if (typeof p.pot !== 'number') p.pot = Math.min(99, getOvr(p) + (p.age <= 21 ? 6 : 2));
+      if (typeof p.tenure !== 'number') p.tenure = (p.name === 'Faker' || p.name === 'ShowMaker') ? 4 : 1;
+      if (typeof p.loyaltyTeamId === 'undefined') {
+        if (p.name === 'Faker' && teamId === 'T1') p.loyaltyTeamId = 'T1';
+        else if (p.name === 'ShowMaker' && teamId === 'DK') p.loyaltyTeamId = 'DK';
+        else p.loyaltyTeamId = null;
+      }
+      if (typeof p.negBlockedKey === 'undefined') p.negBlockedKey = null;
       if (Array.isArray(p.champs)) {
         p.champs = [...new Set(p.champs.map(id => LEGACY_CHAMP_ALIAS[id] || id).filter(id => CHAMP_MAP[id]))];
       }
     };
     st.teams.forEach(t => {
-      t.roster.forEach((p, i) => fixPlayer(p, i));
+      t.roster.forEach((p, i) => fixPlayer(p, i, t.id));
       if (typeof t.fandom !== 'number') t.fandom = 58;
       if (!t.facilities) t.facilities = { gym: 1, dorm: 1, marketing: 1 };
       if (!Array.isArray(t.academy)) t.academy = [generateProspect(ROLES[0], 'normal', new Set()), generateProspect(ROLES[3], 'normal', new Set())];
-      t.academy.forEach((p, i) => { fixPlayer(p, i); if (!p.potGrade) p.potGrade = p.pot >= 93 ? 'S' : (p.pot >= 89 ? 'A' : 'B'); });
+      t.academy.forEach((p, i) => { fixPlayer(p, i, t.id); if (!p.potGrade) p.potGrade = p.pot >= 93 ? 'S' : (p.pot >= 89 ? 'A' : 'B'); });
       if (typeof t.sponsor === 'undefined') t.sponsor = null;
     });
-    if (st.freeAgents) st.freeAgents.forEach((p, i) => { fixPlayer(p, i); p.contract = 0; });
+    if (st.freeAgents) st.freeAgents.forEach((p, i) => { fixPlayer(p, i, null); p.contract = 0; });
     if (!st.seasonMeta || !META_MAP[st.seasonMeta]) st.seasonMeta = SEASON_METAS[0].id;
     if (st.managers) {
       st.managers.forEach(m => {
@@ -1322,10 +1403,24 @@
       t.sponsor = null; // Re-pick next season
     });
 
+    const standingsOrder = getSortedStandings().map(x => x.id);
     const cl = v => Math.max(60, Math.min(99, v));
-    const evolve = (p, isAcad = false) => {
-      p.age++; p.condition = 85;
+    const evolve = (p, isAcad = false, team = null) => {
+      p.age++; p.condition = 85; p.negBlockedKey = null;
       if (p.contract > 0 && !isAcad) p.contract--;
+      if (team && !isAcad) {
+        p.tenure = (p.tenure || 1) + 1;
+        const rank = standingsOrder.indexOf(team.id) + 1;
+        const isChamp = po && po.championId === team.id;
+        const isPo = po && po.seeds && po.seeds.includes(team.id);
+        // Earn franchise loyalty naturally through long tenure + strong team performance!
+        if (!p.loyaltyTeamId && ((isChamp && p.tenure >= 3) || (rank <= 3 && p.tenure >= 4) || (isPo && p.tenure >= 5))) {
+          p.loyaltyTeamId = team.id;
+          if (isHumanTeam(team.id) || getOvr(p) >= 88) {
+            addNews('프랜차이즈', `🏠 ${team.short} ${p.name}(${p.role}), 꾸준한 성적과 헌신으로 구단 프랜차이즈 충성도 획득!`);
+          }
+        }
+      }
       const o = getOvr(p);
       if (p.age <= 23 && o < p.pot) {
         const g = (isAcad ? 2 : 1) + Math.floor(Math.random() * 2);
@@ -1339,10 +1434,10 @@
       p.stats = { games: 0, wins: 0, kills: 0, deaths: 0, assists: 0, cs: 0, pog: 0 };
     };
     G.teams.forEach(t => {
-      t.roster.forEach(p => evolve(p, false));
-      (t.academy || []).forEach(p => evolve(p, true));
+      t.roster.forEach(p => evolve(p, false, t));
+      (t.academy || []).forEach(p => evolve(p, true, t));
     });
-    G.freeAgents.forEach(p => evolve(p, false));
+    G.freeAgents.forEach(p => evolve(p, false, null));
     G.freeAgents = G.freeAgents.filter(p => !(p.age >= 34 && getOvr(p) < 82));
     for (const r of ROLES) G.freeAgents.push(generateProspect(r, 'normal'), generateProspect(r, 'normal'));
 
@@ -1350,10 +1445,14 @@
     for (const t of aiTeams) {
       const expired = t.roster.filter(p => p.contract <= 0);
       for (const p of expired) {
-        const cost = getResignCost(p, 2);
-        if (Math.random() < 0.55 && t.budget >= cost) { t.budget = Math.round((t.budget - cost) * 10) / 10; p.contract = 1 + Math.floor(Math.random() * 3); }
-        else {
-          t.roster = t.roster.filter(x => x.id !== p.id); p.isStarter = false; p.contract = 0; G.freeAgents.push(p);
+        const isLoyal = p.loyaltyTeamId === t.id;
+        const cost = Math.max(2, Math.round(getResignCost(p, 2) * (isLoyal ? 0.8 : 1.0)));
+        const keepProb = isLoyal ? 0.92 : 0.55;
+        if (Math.random() < keepProb && t.budget >= cost) {
+          t.budget = Math.round((t.budget - cost) * 10) / 10;
+          p.contract = isLoyal ? 2 + Math.floor(Math.random() * 2) : 1 + Math.floor(Math.random() * 3);
+        } else {
+          t.roster = t.roster.filter(x => x.id !== p.id); p.isStarter = false; p.contract = 0; p.tenure = 0; G.freeAgents.push(p);
           if (getOvr(p) >= 87) addNews('FA 대어', `${t.short} ${p.name}(${p.role}, OVR ${getOvr(p)}), 계약 만료로 FA 시장 진출!`);
         }
       }
@@ -1366,7 +1465,7 @@
           if (pick) {
             t.budget = Math.max(5, Math.round((t.budget - getPrice(pick)) * 10) / 10);
             G.freeAgents = G.freeAgents.filter(x => x.id !== pick.id);
-            pick.isStarter = true; pick.contract = 2; t.roster.push(pick);
+            pick.isStarter = true; pick.contract = 2; pick.tenure = 1; t.roster.push(pick);
             if (getOvr(pick) >= 85) addNews('스토브리그', `${t.short}, FA ${pick.name}(${r}, OVR ${getOvr(pick)}) 영입!`);
           }
         }
@@ -1447,7 +1546,7 @@
     M.blueId = swap ? M.teamBId : M.teamAId;
     M.redId = swap ? M.teamAId : M.teamBId;
     M.phase = 'DRAFT';
-    M.draft = { stepIdx: 0, roleFilter: 'ALL', search: '', bans: { blue: [], red: [] }, picks: { blue: {}, red: {} } };
+    M.draft = { stepIdx: 0, roleFilter: 'ALL', quickFilter: 'ALL', search: '', bans: { blue: [], red: [] }, picks: { blue: {}, red: {} } };
     advanceAiDraftIfNeeded();
   }
 
@@ -1928,11 +2027,30 @@
     if (winId === M.teamAId) M.scoreA++; else M.scoreB++;
 
     const need = Math.ceil(M.bestOf / 2), over = M.scoreA >= need || M.scoreB >= need;
+    const bEval = L.draftEval?.blue || analyzeDraft('blue');
+    const rEval = L.draftEval?.red || analyzeDraft('red');
+    const avgCond = (side) => Math.round(L.units[side].reduce((a, u) => a + (u.player.condition || 75), 0) / 5);
+    const tacLabel = { BALANCED: '밸런스', AGGRESSIVE: '적극교전', OBJECTIVE: '오브젝트', SCALE: '후반눕기' };
     M.lastGameSummary = {
       gameNum: M.gameNum, duration: fmtClock(L.sec), winSide: ws, winTeamId: winId,
       blueId: M.blueId, redId: M.redId, kills: { ...L.kills },
       gold: { blue: getSideGold('blue'), red: getSideGold('red') },
       pog: { name: pogU.player.name, champ: pogU.champ.name, kda: `${pogU.kills}/${pogU.deaths}/${pogU.assists}` },
+      report: {
+        metaShort: getCurrentMeta().short,
+        blue: {
+          bonus: bEval.totalBonus, syns: bEval.synergies.map(x => x.name),
+          counters: bEval.counters.length, meta: bEval.metaCount, frontlineOk: bEval.frontlineOk,
+          cond: avgCond('blue'), dragons: L.dragons.blue, grubs: L.grubs.blue, barons: L.barons.blue,
+          tactic: tacLabel[L.tactic.blue] || '밸런스'
+        },
+        red: {
+          bonus: rEval.totalBonus, syns: rEval.synergies.map(x => x.name),
+          counters: rEval.counters.length, meta: rEval.metaCount, frontlineOk: rEval.frontlineOk,
+          cond: avgCond('red'), dragons: L.dragons.red, grubs: L.grubs.red, barons: L.barons.red,
+          tactic: tacLabel[L.tactic.red] || '밸런스'
+        }
+      },
       units: {
         blue: L.units.blue.map(u => ({ name: u.player.name, role: u.role, champ: u.champ.name, kills: u.kills, deaths: u.deaths, assists: u.assists, cs: u.cs, gold: u.gold })),
         red: L.units.red.map(u => ({ name: u.player.name, role: u.role, champ: u.champ.name, kills: u.kills, deaths: u.deaths, assists: u.assists, cs: u.cs, gold: u.gold }))
@@ -2362,17 +2480,22 @@
                 <span class="mono c-warn" style="font-weight:800;">예산 ${myTeam.budget}억</span>
               </div>
               ${expiring.map(p => {
-                const c1 = getResignCost(p, 1), c2 = getResignCost(p, 2), c3 = getResignCost(p, 3);
+                const isLoyal = p.loyaltyTeamId === myTeam.id;
+                const bKey = `${G.season}_${G.phase}_${myTeam.id}`;
+                const blocked = p.negBlockedKey === bKey;
+                const est = Math.max(2, Math.round(getResignCost(p, 2) * (isLoyal ? 0.8 : 1.0)));
                 return `
                   <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px;border-radius:6px;background:var(--card-bg,#151b24);">
-                    <div style="display:flex;align-items:center;gap:6px;">
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                       <span class="badge" style="background:${ROLE_COLOR[p.role]};color:#fff;">${p.role}</span>
                       <b>${p.name}</b> <span class="mono ${ovrCls(getOvr(p))}" style="font-weight:800;">OVR ${getOvr(p)}</span> <span class="muted">${p.age}세</span>
+                      ${isLoyal ? `<span class="badge badge-loyalty">🏠 프랜차이즈 (-20%)</span>` : ''}
+                      <span class="muted mono" style="font-size:11px;">예상 ~${est}억</span>
                     </div>
                     <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                      <button onclick="window._app.resignPlayer('${p.id}', 1)" ${myTeam.budget < c1 ? 'disabled' : ''} class="btn btn-sec btn-sm">1년 (${c1}억)</button>
-                      <button onclick="window._app.resignPlayer('${p.id}', 2)" ${myTeam.budget < c2 ? 'disabled' : ''} class="btn btn-primary btn-sm">2년 (${c2}억)</button>
-                      <button onclick="window._app.resignPlayer('${p.id}', 3)" ${myTeam.budget < c3 ? 'disabled' : ''} class="btn btn-ok btn-sm">3년 (${c3}억)</button>
+                      ${blocked
+                        ? `<span class="badge badge-exp">협상 결렬됨</span>`
+                        : `<button onclick="window._app.openNegotiation('RESIGN_OFFSEASON','${p.id}')" class="btn btn-primary btn-sm">🤝 재계약 협상</button>`}
                       <button onclick="window._app.letWalkExpired('${p.id}')" class="btn btn-danger btn-sm">FA 방출</button>
                     </div>
                   </div>
@@ -2696,7 +2819,9 @@
           ${list.map(p => {
             const ovr = getOvr(p), cl = contractLabel(p, G.season);
             const kda = p.stats.games ? ((p.stats.kills + p.stats.assists) / Math.max(1, p.stats.deaths)).toFixed(2) : '-';
-            const extCost = getResignCost(p, 2);
+            const isLoyal = p.loyaltyTeamId === team.id;
+            const bKey = `${G.season}_${G.phase}_${team.id}`;
+            const midBlocked = p.negBlockedKey === bKey;
             return `
               <div class="subcard" style="display:flex;flex-direction:column;gap:7px;${!p.isStarter ? 'border-style:dashed;opacity:0.92;' : ''}">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -2708,9 +2833,10 @@
                         ${condPillHtml(p.condition)}
                         <span class="muted" style="font-size:12px;">${p.age}세</span>
                         <span class="badge ${cl.cls}" style="padding:1px 6px;">${cl.txt}</span>
+                        ${isLoyal ? `<span class="badge badge-loyalty" style="padding:1px 5px;">🏠 프랜차이즈</span>` : ''}
                       </div>
-                      <div style="font-size:12px;display:flex;align-items:center;gap:8px;margin-top:2px;">
-                        <span class="muted">가치 ${getPrice(p)}억 · 잠재 ${p.pot}</span>
+                      <div style="font-size:12px;display:flex;align-items:center;gap:8px;margin-top:2px;flex-wrap:wrap;">
+                        <span class="muted">가치 ${getPrice(p)}억 · 잠재 ${p.pot} · ${p.tenure || 1}시즌째</span>
                         <span class="mono c-primary" style="font-weight:700;">EXP ${p.exp || 0}%</span>
                       </div>
                     </div>
@@ -2740,7 +2866,7 @@
                 <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--sub-brd,#222c3c);padding-top:6px;font-size:12px;gap:4px;flex-wrap:wrap;">
                   <span class="mono muted">${p.stats.games}G · KDA ${kda} · POG ${p.stats.pog}</span>
                   <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                    ${isMine && p.contract <= 1 ? `<button onclick="window._app.resignPlayer('${p.id}', 2)" ${team.budget < extCost ? 'disabled' : ''} class="btn btn-ok btn-sm">2년 재계약 (${extCost}억)</button>` : ''}
+                    ${isMine && p.contract <= 1 ? (midBlocked ? `<span class="badge badge-sec">스토브리그 재협상</span>` : `<button onclick="window._app.openNegotiation('${G.phase === 'OFFSEASON' ? 'RESIGN_OFFSEASON' : 'RESIGN_MIDSEASON'}','${p.id}')" class="btn btn-ok btn-sm">🤝 ${G.phase === 'OFFSEASON' ? '재계약 협상' : '조기 재계약'}</button>`) : ''}
                     ${isMine && !p.isStarter ? `<button onclick="window._app.promoteStarter('${p.id}')" class="btn btn-primary btn-sm">주전</button><button onclick="window._app.releasePlayer('${p.id}')" class="btn btn-danger btn-sm">방출</button>` : ''}
                     <button onclick="window._app.openEditPlayer('${team.id}', '${p.id}')" class="btn btn-sec btn-sm">편집</button>
                   </div>
@@ -2899,22 +3025,28 @@
           </div>
           <div class="grid-3">
             ${faList.map(p => {
-              const o = getOvr(p), pr = getPrice(p), ok = myTeam.budget >= pr;
+              const o = getOvr(p), pr = getPrice(p);
+              const bKey = `${G.season}_${G.phase}_${myTeam.id}`;
+              const blocked = p.negBlockedKey === bKey;
+              const loyalTm = p.loyaltyTeamId ? getTeam(p.loyaltyTeamId) : null;
               return `
                 <div class="subcard" style="display:flex;flex-direction:column;justify-content:space-between;gap:6px;">
                   <div>
                     <div style="display:flex;justify-content:space-between;align-items:center;">
-                      <div style="display:flex;align-items:center;gap:5px;">
+                      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                         <span class="badge" style="background:${ROLE_COLOR[p.role]};color:#fff;padding:1px 5px;">${p.role}</span>
                         <b>${p.name}</b><span class="muted">${p.age}세</span>
+                        ${loyalTm ? `<span class="badge badge-loyalty" style="padding:1px 5px;">🏠 ${loyalTm.short}</span>` : ''}
                       </div>
                       <span class="mono ${ovrCls(o)}" style="font-weight:900;font-size:15px;">${o}</span>
                     </div>
                     <div class="mono muted" style="font-size:12px;margin-top:4px;">라${p.lan} 피${p.mec} 운${p.mac} 팀${p.syn} 클${p.clu}</div>
                   </div>
                   <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--sub-brd,#222c3c);padding-top:6px;">
-                    <span class="mono c-warn" style="font-weight:800;">${pr}억 (2년)</span>
-                    <button onclick="window._app.signFa('${p.id}')" ${!ok ? 'disabled' : ''} class="btn btn-primary btn-sm">영입</button>
+                    <span class="mono c-warn" style="font-weight:800;">시장가 ~${pr}억</span>
+                    ${blocked
+                      ? `<span class="badge badge-exp">협상 결렬</span>`
+                      : `<button onclick="window._app.openNegotiation('SIGN_FA','${p.id}')" class="btn btn-primary btn-sm">🤝 영입 협상</button>`}
                   </div>
                 </div>
               `;
@@ -2954,7 +3086,7 @@
     `;
   }
 
-  // ---------- 7. Draft View (Counters + Synergies + Season Meta + Condition + Flex Picks) ----------
+  // ---------- 7. Draft View (Top Full-Width Ban Bar + Bidirectional Counters + 60 Synergies + Click-to-Scout) ----------
   function renderDraftView() {
     const bT = getTeam(M.blueId), rT = getTeam(M.redId);
     const bS = getStarters(bT), rS = getStarters(rT);
@@ -2966,20 +3098,56 @@
     const bAn = analyzeDraft('blue'), rAn = analyzeDraft('red');
     const meta = getCurrentMeta();
 
-    const curOpenRoles = step ? ROLES.filter(r => !M.draft.picks[step.side][r]) : [];
-    const curTeamStarters = step ? getStarters(getTeam(step.side === 'blue' ? M.blueId : M.redId)) : null;
-    const oppPicksForCur = step ? M.draft.picks[step.side === 'blue' ? 'red' : 'blue'] : {};
-    const myPickedIdsForCur = step ? Object.values(M.draft.picks[step.side]).filter(Boolean) : [];
+    const curSide = step ? step.side : null;
+    const oppSide = curSide ? (curSide === 'blue' ? 'red' : 'blue') : null;
+    const curOpenRoles = step ? ROLES.filter(r => !M.draft.picks[curSide][r]) : [];
+    const curTeamStarters = step ? getStarters(getTeam(curSide === 'blue' ? M.blueId : M.redId)) : null;
+    const myPicksForCur = step ? M.draft.picks[curSide] : {};
+    const oppPicksForCur = step ? M.draft.picks[oppSide] : {};
+    const myPickedIdsForCur = step ? Object.values(myPicksForCur).filter(Boolean) : [];
+    const qf = M.draft.quickFilter || 'ALL';
+
+    // Bidirectional counter helpers for current turn
+    const isBanCounterThreat = (c) => {
+      if (done || step.type !== 'BAN') return false;
+      const roles = getChampRoles(c);
+      return roles.some(r => myPicksForCur[r] && !oppPicksForCur[r] && (c.counters || []).includes(myPicksForCur[r]));
+    };
+    const isPickCounterGood = (c) => {
+      if (done || step.type !== 'PICK') return false;
+      const roles = getChampRoles(c);
+      return roles.some(r => oppPicksForCur[r] && !myPicksForCur[r] && (c.counters || []).includes(oppPicksForCur[r]));
+    };
+    const isPickCounterBad = (c) => {
+      if (done || step.type !== 'PICK') return false;
+      const roles = getChampRoles(c);
+      return roles.some(r => oppPicksForCur[r] && !myPicksForCur[r] && (CHAMP_MAP[oppPicksForCur[r]]?.counters || []).includes(c.id));
+    };
+
+    // Unbanned enemy threats against MY already-picked champions
+    const myThreatList = !done ? ROLES.flatMap(r => {
+      const myCid = myPicksForCur[r];
+      if (!myCid || oppPicksForCur[r]) return [];
+      return getCountersAgainst(myCid).filter(c => !taken.has(c.id) && getChampRoles(c).includes(r)).map(c => ({ threat: c.name, against: CHAMP_MAP[myCid].name }));
+    }).slice(0, 6) : [];
 
     const q = (M.draft.search || '').trim().toLowerCase();
     const champList = CHAMPIONS.filter(c => {
       if (M.draft.roleFilter !== 'ALL' && !getChampRoles(c).includes(M.draft.roleFilter)) return false;
       if (q && !c.name.toLowerCase().includes(q) && !c.tag.toLowerCase().includes(q)) return false;
+      if (qf === 'META' && !isMetaChamp(c.id)) return false;
+      if (qf === 'SYN' && !getSynergyPartners(c.id, myPickedIdsForCur).length) return false;
+      if (qf === 'COUNTER') {
+        if (!done && step.type === 'BAN') { if (!isBanCounterThreat(c)) return false; }
+        else if (!isPickCounterGood(c)) return false;
+      }
       return true;
     });
 
     const renderSide = (side, team, starters, an, mg) => {
       const isBlue = side === 'blue', isMyTurn = !done && step.side === side;
+      const oSide = isBlue ? 'red' : 'blue';
+      const oAn = isBlue ? rAn : bAn;
       return `
         <div class="card" style="padding:8px;display:flex;flex-direction:column;gap:6px;${isMyTurn ? `border:2px solid ${isBlue ? '#3b82f6' : '#ef4444'};` : ''}">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
@@ -2988,14 +3156,7 @@
               <b style="font-size:13px;">${team.short}</b>
               ${mg ? `<span class="badge ${mg.id === 'P1' ? 'badge-p1' : 'badge-p2'}" style="padding:0 5px;">${mg.id}</span>` : ''}
             </div>
-            <span class="muted" style="font-size:12px;">${an.label}</span>
-          </div>
-
-          <div class="ban-strip">
-            ${[0, 1, 2, 3, 4].map(i => {
-              const cid = M.draft.bans[side][i];
-              return `<div class="ban-pill truncate" title="${cid ? CHAMP_MAP[cid].name : 'BAN'}" style="${cid ? 'text-decoration:line-through;color:var(--err,#ef4444);font-weight:700;' : 'color:var(--muted,#94a3b8);'}">${cid ? CHAMP_MAP[cid].name : `B${i + 1}`}</div>`;
-            }).join('')}
+            <span class="muted" style="font-size:11px;">${an.label} · 터치:정보🔍</span>
           </div>
 
           <div style="display:flex;flex-direction:column;gap:5px;">
@@ -3004,9 +3165,13 @@
               const mast = cid && p.champs.includes(cid);
               const sigNames = p.champs.slice(0, 2).map(id => CHAMP_MAP[id]?.name || '').filter(Boolean).join('·');
               const isCounter = an.counters.some(x => x.role === r);
+              const isCountered = oAn.counters.some(x => x.role === r);
+              const openThreats = c && !M.draft.picks[oSide][r]
+                ? getCountersAgainst(cid).filter(tc => !taken.has(tc.id) && getChampRoles(tc).includes(r)).slice(0, 2).map(tc => tc.name)
+                : [];
               const slotCls = c ? (isBlue ? 'slot-picked-blue' : 'slot-picked-red') : 'slot-waiting';
               return `
-                <div class="${slotCls}" style="display:flex;flex-direction:column;gap:2px;font-size:12px;">
+                <div onclick="window._app.openDraftScout('${side}','${r}')" class="${slotCls}" style="display:flex;flex-direction:column;gap:2px;font-size:12px;" title="터치하여 선수 주력챔 및 상성 정보 보기">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
                     <div style="display:flex;align-items:center;gap:4px;min-width:0;">
                       <span style="font-weight:900;color:${ROLE_COLOR[r]};width:14px;text-align:center;flex-shrink:0;">${ROLE_SHORT[r]}</span>
@@ -3015,11 +3180,11 @@
                     </div>
                     ${c
                       ? `<span class="truncate" style="font-weight:900;color:${isBlue ? '#60a5fa' : '#f87171'};">${c.name}${mast ? '★' : ''}</span>`
-                      : `<span class="muted" style="font-size:12px;">— 픽 대기 —</span>`}
+                      : `<span class="muted" style="font-size:11px;">— 대기 —</span>`}
                   </div>
-                  <div class="muted truncate" style="font-size:12px;opacity:0.86;display:flex;justify-content:space-between;gap:4px;">
-                    <span class="truncate">${c ? c.tag : `주력: ${sigNames}`}</span>
-                    <span>${isCounter ? '<b class="c-success">⚡카운터</b>' : ''}${c && isMetaChamp(cid) ? ' <b class="c-warn">🔥</b>' : ''}</span>
+                  <div class="muted truncate" style="font-size:11px;opacity:0.88;display:flex;justify-content:space-between;gap:4px;">
+                    <span class="truncate">${c ? (openThreats.length ? `주의:${openThreats.join('·')}` : c.tag) : `주력: ${sigNames}`}</span>
+                    <span style="flex-shrink:0;">${isCounter ? '<b class="c-success">⚡유리</b>' : (isCountered ? '<b class="c-err">🔻불리</b>' : '')}${c && isMetaChamp(cid) ? ' <b class="c-warn">🔥</b>' : ''}</span>
                   </div>
                 </div>
               `;
@@ -3027,7 +3192,7 @@
           </div>
 
           <!-- Real-Time Draft Analysis Badges -->
-          <div style="display:flex;flex-wrap:wrap;gap:3px;font-size:12px;">
+          <div style="display:flex;flex-wrap:wrap;gap:3px;font-size:11px;">
             ${an.synergies.map(s => `<span class="badge badge-syn" style="padding:1px 5px;">✨ ${s.name}</span>`).join('')}
             ${an.metaCount >= 2 ? `<span class="badge badge-meta" style="padding:1px 5px;">🔥 메타 ${an.metaCount}</span>` : ''}
             ${an.counters.length ? `<span class="badge badge-syn" style="padding:1px 5px;">⚡ 카운터 ${an.counters.length}</span>` : ''}
@@ -3042,9 +3207,15 @@
       `;
     };
 
+    const renderBanPills = (side) => [0, 1, 2, 3, 4].map(i => {
+      const cid = M.draft.bans[side][i];
+      const cls = side === 'blue' ? 'ban-pill-blue' : 'ban-pill-red';
+      return `<div class="ban-pill ${cls}" title="${cid ? CHAMP_MAP[cid].name : 'BAN'}" style="${cid ? 'text-decoration:line-through;color:var(--err,#ef4444);font-weight:800;' : 'color:var(--muted,#94a3b8);'}">${cid ? CHAMP_MAP[cid].name : `B${i + 1}`}</div>`;
+    }).join('');
+
     return `
       <div class="draft-wrap">
-        <div class="card" style="padding:8px 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+        <div class="card" style="padding:7px 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <span class="badge badge-sec mono">${M.isPlayoff ? 'PO Bo5' : 'Bo3'} · ${M.gameNum}세트 (${getTeam(M.teamAId).short} ${M.scoreA}:${M.scoreB} ${getTeam(M.teamBId).short})</span>
             <span class="badge badge-meta">${meta.name}</span>
@@ -3063,44 +3234,77 @@
           </div>
         </div>
 
+        <!-- Option B: Full-Width Integrated Top Ban Bar (Zero Truncation!) -->
+        <div class="card top-ban-bar">
+          <div class="top-ban-side">${renderBanPills('blue')}</div>
+          <span class="badge badge-sec mono" style="padding:3px 7px;text-align:center;">🚫 BAN</span>
+          <div class="top-ban-side">${renderBanPills('red')}</div>
+        </div>
+
         <div class="draft-grid">
           ${renderSide('blue', bT, bS, bAn, bMg)}
 
-          <div class="card" style="padding:8px;display:flex;flex-direction:column;gap:7px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-              <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                ${['ALL', ...ROLES].map(r => `<button onclick="window._app.setDraftFilter('${r}')" class="btn btn-sm ${M.draft.roleFilter === r ? 'btn-primary' : 'btn-sec'}">${r === 'ALL' ? `전체(${CHAMPIONS.length})` : r}</button>`).join('')}
+          <div class="card" style="padding:8px;display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;">
+              <div style="display:flex;gap:3px;flex-wrap:wrap;">
+                ${['ALL', ...ROLES].map(r => `<button onclick="window._app.setDraftFilter('${r}')" class="btn btn-sm ${M.draft.roleFilter === r ? 'btn-primary' : 'btn-sec'}">${r === 'ALL' ? `전체` : r}</button>`).join('')}
               </div>
-              <input class="input" style="width:130px;padding:4px 8px;" placeholder="챔피언 검색..." value="${M.draft.search || ''}" oninput="window._app.setDraftSearch(this.value)" />
+              <input class="input" style="width:120px;padding:4px 8px;" placeholder="챔피언 검색..." value="${M.draft.search || ''}" oninput="window._app.setDraftSearch(this.value)" />
             </div>
 
+            <!-- One-Tap Strategy Quick Filters -->
+            <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+              <button onclick="window._app.setDraftQuickFilter('ALL')" class="btn btn-sm ${qf === 'ALL' ? 'btn-primary' : 'btn-sec'}">전체보기</button>
+              <button onclick="window._app.setDraftQuickFilter('SYN')" class="btn btn-sm ${qf === 'SYN' ? 'btn-ok' : 'btn-sec'}">✨ 시너지 추천</button>
+              <button onclick="window._app.setDraftQuickFilter('COUNTER')" class="btn btn-sm ${qf === 'COUNTER' ? 'btn-warn' : 'btn-sec'}">${!done && step.type === 'BAN' ? '🛡️ 카운터밴 추천' : '⚡ 맞라인 카운터'}</button>
+              <button onclick="window._app.setDraftQuickFilter('META')" class="btn btn-sm ${qf === 'META' ? 'btn-primary' : 'btn-sec'}">🔥 시즌메타</button>
+            </div>
+
+            ${myThreatList.length ? `
+              <div style="font-size:11px;padding:4px 7px;border-radius:6px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
+                <b class="c-warn">🛡️ 내 픽 카운터 주의:</b>
+                <span>${myThreatList.map(t => `<b>${t.threat}</b><span class="muted">(${t.against})</span>`).join(' · ')}</span>
+              </div>
+            ` : ''}
+
             <div class="champ-grid">
-              ${champList.map(c => {
+              ${champList.length ? champList.map(c => {
                 const roles = getChampRoles(c), isTaken = taken.has(c.id);
                 const roleFilled = !done && step.type === 'PICK' && !roles.some(r => curOpenRoles.includes(r));
                 const disabled = done || isTaken || roleFilled;
                 const isSig = curTeamStarters && roles.some(r => curTeamStarters[r]?.champs.includes(c.id));
                 const isMeta = isMetaChamp(c.id);
-                const isCounter = !done && step.type === 'PICK' && roles.some(r => oppPicksForCur[r] && c.counters.includes(oppPicksForCur[r]));
-                const isSyn = !done && step.type === 'PICK' && SYNERGIES.some(s => s.req.includes(c.id) && s.req.some(id => id !== c.id && myPickedIdsForCur.includes(id)));
+                const isCounterGood = isPickCounterGood(c);
+                const isCounterBad = isPickCounterBad(c);
+                const isBanRisk = isBanCounterThreat(c);
+                const synMatches = (!done && step.type === 'PICK') ? getSynergyPartners(c.id, myPickedIdsForCur) : [];
+                const isSyn = synMatches.length > 0;
                 const roleTag = roles.map(r => ROLE_SHORT[r]).join('/');
+                const bStyle = disabled ? ''
+                  : isBanRisk ? 'border-color:var(--wrn,#f59e0b);background:rgba(245,158,11,0.12);'
+                  : (isSyn || isCounterGood) ? 'border-color:var(--ok,#22c55e);'
+                  : isCounterBad ? 'border-color:rgba(239,68,68,0.65);background:rgba(239,68,68,0.08);' : '';
+                const subLine = isBanRisk ? '🛡️내 픽 카운터!'
+                  : isSyn ? `✨${synMatches[0].name}`
+                  : isCounterBad ? '🔻상대 카운터 주의'
+                  : c.tag;
                 return `
-                  <button onclick="window._app.pickChamp('${c.id}')" ${disabled ? 'disabled' : ''} class="champ-btn" style="${!disabled && (isSyn || isCounter) ? 'border-color:var(--ok,#22c55e);' : ''}">
+                  <button onclick="window._app.pickChamp('${c.id}')" ${disabled ? 'disabled' : ''} class="champ-btn" style="${bStyle}">
                     <div style="display:flex;justify-content:space-between;align-items:center;width:100%;gap:2px;">
                       <b class="truncate" style="font-size:12px;">${c.name}</b>
-                      <span style="font-weight:900;color:${ROLE_COLOR[c.role]};font-size:12px;flex-shrink:0;">${roleTag}</span>
+                      <span style="font-weight:900;color:${ROLE_COLOR[c.role]};font-size:11px;flex-shrink:0;">${roleTag}</span>
                     </div>
-                    <div class="muted truncate" style="font-size:12px;">${c.tag}</div>
-                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;" class="mono">
+                    <div class="muted truncate" style="font-size:11px;${isBanRisk ? 'color:var(--wrn,#f59e0b);font-weight:700;' : (isCounterBad ? 'color:var(--err,#ef4444);' : (isSyn ? 'color:var(--ok,#22c55e);font-weight:700;' : ''))}">${subLine}</div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;" class="mono">
                       <span class="muted">초${c.early}·한${c.tf}</span>
-                      <span>${isMeta ? '🔥' : ''}${isCounter ? '⚡' : ''}${isSyn ? '✨' : ''}${isSig ? '<span class="c-warn">★</span>' : ''}</span>
+                      <span>${isMeta ? '🔥' : ''}${isBanRisk ? '🛡️' : ''}${isCounterGood ? '⚡' : ''}${isCounterBad ? '🔻' : ''}${isSyn ? '✨' : ''}${isSig ? '<span class="c-warn">★</span>' : ''}</span>
                     </div>
                   </button>
                 `;
-              }).join('')}
+              }).join('') : `<div class="muted" style="grid-column:1/-1;text-align:center;padding:18px;font-size:12px;">현재 필터 조건에 해당하는 챔피언이 없습니다.</div>`}
             </div>
-            <div class="muted" style="font-size:12px;display:flex;gap:8px;flex-wrap:wrap;">
-              <span>🔥시즌메타</span><span>⚡맞라인 카운터</span><span>✨팀 시너지</span><span>★선수 주력</span>
+            <div class="muted" style="font-size:11px;display:flex;gap:8px;flex-wrap:wrap;">
+              <span>🔥시즌메타</span><span>⚡유리</span><span>🔻불리</span><span>🛡️카운터밴</span><span>✨팀시너지</span><span>★주력</span><span>· 선수 터치시 상세정보</span>
             </div>
           </div>
 
@@ -3227,6 +3431,31 @@
           ${over ? `<button onclick="window._app.exitSeries()" class="btn btn-primary">라커룸으로 돌아가기 →</button>`
             : `<button onclick="window._app.nextSet()" class="btn btn-primary">${M.gameNum + 1}세트 밴픽 시작 →</button>`}
         </div>
+        ${s.report ? `
+          <div class="card" style="padding:9px 11px;display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <b style="font-size:12px;">📊 경기 승패 요인 리포트</b>
+              <span class="badge badge-meta">시즌 메타: ${s.report.metaShort}</span>
+            </div>
+            <div class="grid-2 grid-2-md" style="gap:7px;">
+              ${[['blue', bT, '#3b82f6', s.report.blue], ['red', rT, '#ef4444', s.report.red]].map(([side, tm, col, rep]) => `
+                <div class="subcard" style="border-left:3px solid ${col};font-size:12px;display:flex;flex-direction:column;gap:3px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <b>${tm.short} ${s.winSide === side ? '🏆' : ''}</b>
+                    <span class="mono" style="font-weight:800;">밴픽 ${rep.bonus >= 0 ? '+' : ''}${rep.bonus} · 평균컨디션 ${rep.cond}</span>
+                  </div>
+                  <div class="muted" style="font-size:11px;">
+                    오브젝트: 용 ${rep.dragons} · 유충 ${rep.grubs} · 바론 ${rep.barons} | 전술: ${rep.tactic} | 메타 ${rep.meta}명 · 카운터 ${rep.counters}개
+                  </div>
+                  <div style="font-size:11px;">
+                    ${rep.syns.length ? `<span class="c-success">✨ 시너지: ${rep.syns.join(', ')}</span>` : '<span class="muted">발동 시너지 없음</span>'}
+                    ${!rep.frontlineOk ? ' <span class="c-err">· ⚠️ 앞라인 부족</span>' : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
         <div class="grid-2 grid-2-md">${tbl(bT, 'BLUE', '#2563eb', s.units.blue)}${tbl(rT, 'RED', '#dc2626', s.units.red)}</div>
       </div>
     `;
@@ -3302,10 +3531,326 @@
     `);
   }
 
+  // ---------- Contract Negotiation Engine (Mid-Season, Offseason & FA + Franchise Loyalty + AI Bidding) ----------
+  let activeNeg = null;
+  function negYearFactor(y) { return y === 1 ? 0.68 : (y === 2 ? 1.0 : 1.32); }
+
+  function buildNegotiation(mode, pid) {
+    const team = getTeam(getActiveManager().teamId);
+    const p = mode === 'SIGN_FA' ? G.freeAgents.find(x => x.id === pid) : team.roster.find(x => x.id === pid);
+    if (!p) return null;
+    const bKey = `${G.season}_${G.phase}_${team.id}`;
+    if (p.negBlockedKey === bKey) {
+      showToast(mode === 'RESIGN_MIDSEASON' ? '시즌 중 협상이 결렬되어 스토브리그에서 다시 협상할 수 있습니다.' : '이미 협상이 결렬된 선수입니다.', 'error');
+      return null;
+    }
+
+    const standings = getSortedStandings().map(t => t.id);
+    const rank = Math.max(1, standings.indexOf(team.id) + 1);
+    const isChamp = G.history[0]?.championId === team.id || G.playoffs?.championId === team.id;
+    const ovr = getOvr(p);
+    const isLoyalHere = p.loyaltyTeamId === team.id;
+    const isLoyalOther = !!(p.loyaltyTeamId && p.loyaltyTeamId !== team.id);
+
+    const wantYears = p.age >= 28 ? 1 : (p.age >= 26 ? 2 : (ovr >= 88 ? 3 : 2));
+    let base2yr = mode === 'SIGN_FA' ? getPrice(p) : getResignCost(p, 2);
+    let mult = 1.0;
+    const tags = [];
+
+    if (isLoyalHere) { mult *= 0.80; tags.push('🏠 프랜차이즈 할인 -20%'); }
+    else if (isLoyalOther) { mult *= 1.28; tags.push(`💔 ${getTeam(p.loyaltyTeamId)?.short || '원소속'} 충성 프리미엄 +28%`); }
+
+    if (isChamp || rank <= 3 || (team.fandom || 50) >= 80) { mult *= 0.90; tags.push('🏆 상위권/명문 구단 -10%'); }
+    else if (rank >= 7) { mult *= 1.12; tags.push('📉 하위권 프리미엄 +12%'); }
+
+    if (mode === 'RESIGN_MIDSEASON' && !isLoyalHere && rank > 3) {
+      mult *= 1.08; tags.push('⏳ 시즌 중 조기연장 +8%');
+    }
+
+    // AI Rival Bid for S/A-tier FAs or non-loyal offseason stars
+    let rivalBid = null;
+    if ((mode === 'SIGN_FA' || (mode === 'RESIGN_OFFSEASON' && !isLoyalHere)) && ovr >= 85) {
+      const rivals = G.teams.filter(t => t.id !== team.id && !isHumanTeam(t.id) && t.budget >= base2yr * 0.85);
+      if (rivals.length && (ovr >= 89 || Math.random() < 0.6)) {
+        const rv = rivals[Math.floor(Math.random() * rivals.length)];
+        const rvPrice = Math.max(4, Math.round(base2yr * negYearFactor(wantYears) * mult * (0.95 + Math.random() * 0.12)));
+        rivalBid = { teamId: rv.id, short: rv.short, price: rvPrice };
+        mult *= 1.06;
+        tags.push(`🔥 ${rv.short} 경쟁 입찰 (+6%)`);
+      }
+    }
+
+    const wantPrice = Math.max(2, Math.round(base2yr * negYearFactor(wantYears) * mult));
+    const maxPatience = isLoyalHere ? 4 : (isLoyalOther ? 2 : 3);
+    const openingMsg = isLoyalHere
+      ? `"${team.short} 유니폼을 계속 입고 싶습니다. ${wantYears}년 ${wantPrice}억 정도면 흔쾌히 남겠습니다!"`
+      : isLoyalOther
+        ? `"원소속팀에 애정이 깊습니다. 최소 ${wantYears}년 ${wantPrice}억 수준의 파격 대우가 필요합니다."`
+        : rivalBid
+          ? `"${rivalBid.short} 측에서도 관심 연락이 왔습니다. ${wantYears}년 ${wantPrice}억은 맞춰주셔야 합니다."`
+          : mode === 'RESIGN_MIDSEASON'
+            ? `"시즌 중 조기 연장이라면 ${wantYears}년 ${wantPrice}억 조건을 원합니다."`
+            : `"${wantYears}년 계약에 계약금 ${wantPrice}억을 희망합니다. 구단 제안을 들려주세요."`;
+
+    return {
+      mode, pid, teamId: team.id, bKey,
+      wantYears, wantPrice, minAcceptFactor: 0.96,
+      offerYears: wantYears,
+      offerPrice: Math.min(Math.max(1, Math.floor(team.budget)), Math.max(1, Math.round(wantPrice * 0.9))),
+      patience: maxPatience, maxPatience,
+      isLoyalHere, isLoyalOther, rivalBid, tags,
+      msg: openingMsg, turn: 1
+    };
+  }
+
+  function renderNegotiationModal() {
+    if (!activeNeg) return;
+    const n = activeNeg, team = getTeam(n.teamId);
+    const p = n.mode === 'SIGN_FA' ? G.freeAgents.find(x => x.id === n.pid) : team.roster.find(x => x.id === n.pid);
+    if (!p) { activeNeg = null; closeModal(); return; }
+    const title = n.mode === 'SIGN_FA' ? 'FA 영입 협상' : (n.mode === 'RESIGN_MIDSEASON' ? '시즌 중 조기 재계약 협상' : '스토브리그 재계약 협상');
+    const hearts = '♥'.repeat(Math.max(0, n.patience)) + '♡'.repeat(Math.max(0, n.maxPatience - n.patience));
+    const canInstant = team.budget >= n.wantPrice;
+    const canOffer = team.budget >= n.offerPrice && n.offerPrice >= 1;
+
+    openModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <b>🤝 ${title}</b>
+        <button onclick="window._app.closeModal()" class="muted">나가기</button>
+      </div>
+      <div class="subcard" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span class="badge" style="background:${ROLE_COLOR[p.role]};color:#fff;">${p.role}</span>
+          <b style="font-size:14px;">${p.name}</b>
+          <span class="mono ${ovrCls(getOvr(p))}" style="font-weight:900;">OVR ${getOvr(p)}</span>
+          <span class="muted">${p.age}세</span>
+          ${n.isLoyalHere ? `<span class="badge badge-loyalty">🏠 프랜차이즈</span>` : ''}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="color:#ef4444;font-weight:900;letter-spacing:2px;" title="선수 인내심">${hearts}</span>
+          <span class="mono c-warn" style="font-weight:800;">예산 ${team.budget}억</span>
+        </div>
+      </div>
+
+      ${n.tags.length ? `<div style="display:flex;flex-wrap:wrap;gap:4px;">${n.tags.map(t => `<span class="badge badge-sec">${t}</span>`).join('')}</div>` : ''}
+
+      <div class="subcard" style="border-left:3px solid var(--pri,#3b82f6);font-size:12px;line-height:1.5;">
+        <div style="font-weight:800;margin-bottom:2px;">${p.name} 측 요구: <span class="c-primary">${n.wantYears}년 / ${n.wantPrice}억</span></div>
+        <div class="muted">${n.msg}</div>
+      </div>
+
+      <div class="subcard" style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:12px;font-weight:800;">제안 계약기간</span>
+          <div style="display:flex;gap:4px;">
+            ${[1, 2, 3].map(y => `<button onclick="window._app.setNegYears(${y})" class="btn btn-sm ${n.offerYears === y ? 'btn-primary' : 'btn-sec'}">${y}년</button>`).join('')}
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:12px;font-weight:800;">제안 계약금</span>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <button onclick="window._app.adjNegPrice(-5)" class="btn btn-sec btn-sm">-5</button>
+            <button onclick="window._app.adjNegPrice(-1)" class="btn btn-sec btn-sm">-1</button>
+            <span class="mono c-warn" style="min-width:56px;text-align:center;font-weight:900;font-size:14px;">${n.offerPrice}억</span>
+            <button onclick="window._app.adjNegPrice(1)" class="btn btn-sec btn-sm">+1</button>
+            <button onclick="window._app.adjNegPrice(5)" class="btn btn-sec btn-sm">+5</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+        <button onclick="window._app.acceptNegDemand()" ${!canInstant ? 'disabled' : ''} class="btn btn-ok btn-sm">⚡ 희망 조건 즉시 수락 (${n.wantYears}년 ${n.wantPrice}억)</button>
+        <button onclick="window._app.submitNegotiation()" ${!canOffer ? 'disabled' : ''} class="btn btn-primary btn-sm">💬 조건 제안하기</button>
+      </div>
+    `);
+  }
+
+  function finalizeNegotiationDeal(n, years, price) {
+    const team = getTeam(n.teamId);
+    const p = n.mode === 'SIGN_FA' ? G.freeAgents.find(x => x.id === n.pid) : team.roster.find(x => x.id === n.pid);
+    if (!p) return;
+    team.budget = Math.round((team.budget - price) * 10) / 10;
+    p.negBlockedKey = null;
+    if (n.mode === 'SIGN_FA') {
+      G.freeAgents = G.freeAgents.filter(x => x.id !== p.id);
+      p.contract = years;
+      p.tenure = 1;
+      const cur = team.roster.find(x => x.role === p.role && x.isStarter);
+      if (!cur || getOvr(p) > getOvr(cur)) { if (cur) cur.isStarter = false; p.isStarter = true; } else p.isStarter = false;
+      team.roster.push(p);
+      addNews('FA 영입', `${team.short}, 협상 끝에 FA ${p.name}(${p.role}, OVR ${getOvr(p)}) ${years}년 ${price}억 영입!`);
+      showToast(`${p.name} ${years}년 ${price}억 영입 성사!`, 'success');
+    } else {
+      p.contract = n.mode === 'RESIGN_OFFSEASON' ? years : Math.min(4, Math.max(1, p.contract) + years);
+      addNews('재계약', `${team.short}, ${p.name}(${p.role})과 ${years}년 ${price}억 ${n.mode === 'RESIGN_MIDSEASON' ? '조기 ' : ''}재계약 성사!`);
+      showToast(`${p.name} ${years}년 ${price}억 재계약 성사!`, 'success');
+    }
+    activeNeg = null;
+    closeModal(); saveGame(); render();
+  }
+
+  // ---------- Draft Player Click-to-Scout Modal ----------
+  function renderDraftScoutModal(side, role) {
+    if (!M || !M.draft) return;
+    const team = getTeam(side === 'blue' ? M.blueId : M.redId);
+    const p = getStarters(team)[role];
+    if (!p) return;
+    const taken = getTakenChampsInDraft();
+    const pickedCid = M.draft.picks[side][role];
+    const pickedC = pickedCid ? CHAMP_MAP[pickedCid] : null;
+    const myPickedIds = Object.values(M.draft.picks[side]).filter(Boolean);
+    const countersOfPicked = pickedC ? getCountersAgainst(pickedCid) : [];
+    const goodVs = pickedC ? (pickedC.counters || []).map(id => CHAMP_MAP[id]).filter(Boolean) : [];
+    const synList = pickedC ? SYNERGIES.filter(s => s.req.includes(pickedCid)).slice(0, 6) : [];
+    const isLoyal = p.loyaltyTeamId === team.id;
+
+    const champStatusTag = (cid) => {
+      if (M.draft.bans.blue.includes(cid) || M.draft.bans.red.includes(cid)) return '<span class="c-err">밴됨</span>';
+      if (Object.values(M.draft.picks.blue).includes(cid) || Object.values(M.draft.picks.red).includes(cid)) return '<span class="c-primary">픽됨</span>';
+      if (M.fearless && M.fearlessLocked.includes(cid)) return '<span class="muted">피어리스잠금</span>';
+      return '<span class="c-success">가능</span>';
+    };
+
+    openModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span class="badge" style="background:${side === 'blue' ? '#2563eb' : '#dc2626'};color:#fff;">${team.short}</span>
+          <span class="badge" style="background:${ROLE_COLOR[role]};color:#fff;">${role}</span>
+          <b style="font-size:15px;">${p.name}</b>
+          ${condPillHtml(p.condition)}
+          ${isLoyal ? `<span class="badge badge-loyalty">🏠 프랜차이즈</span>` : ''}
+        </div>
+        <button onclick="window._app.closeModal()" class="muted">닫기</button>
+      </div>
+
+      <div class="grid-5">
+        ${[['라인', p.lan], ['피지', p.mec], ['운영', p.mac], ['팀웤', p.syn], ['클러', p.clu]].map(([l, v]) => `
+          <div class="subcard" style="padding:5px 2px;text-align:center;">
+            <div class="muted" style="font-size:11px;">${l}</div>
+            <div class="mono" style="font-weight:900;font-size:13px;">${v}</div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;font-size:12px;">
+        <span class="mono ${ovrCls(getOvr(p))}" style="font-weight:900;">OVR ${getOvr(p)}</span>
+        <span class="muted">· ${p.age}세 ·</span>
+        ${p.traits.map(tr => `<span class="badge badge-sec">${tr}</span>`).join('')}
+      </div>
+
+      <div class="subcard" style="display:flex;flex-direction:column;gap:5px;">
+        <b style="font-size:12px;">★ 전체 주력 챔피언 (${p.champs.length}개)</b>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;">
+          ${p.champs.map(cid => {
+            const c = CHAMP_MAP[cid]; if (!c) return '';
+            return `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 7px;border-radius:6px;background:var(--card-bg,#151b24);font-size:12px;">
+                <span><b>${c.name}</b>${isMetaChamp(cid) ? ' 🔥' : ''}</span>
+                <span style="font-size:11px;font-weight:700;">${champStatusTag(cid)}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      ${pickedC ? `
+        <div class="subcard" style="display:flex;flex-direction:column;gap:5px;font-size:12px;">
+          <b>🎯 현재 픽 [${pickedC.name}] 상성 & 시너지 리포트</b>
+          <div><span class="c-success" style="font-weight:800;">⚡ 유리한 상성:</span> ${goodVs.length ? goodVs.map(c => c.name).join(', ') : '무난'}</div>
+          <div><span class="c-err" style="font-weight:800;">🛡️ 주의할 카운터 (밴 추천):</span> ${countersOfPicked.length ? countersOfPicked.map(c => `${c.name}${taken.has(c.id) ? '(완료)' : ''}`).join(', ') : '뚜렷한 카운터 없음'}</div>
+          <div><span class="c-primary" style="font-weight:800;">✨ 추천 시너지 파트너:</span> ${synList.length ? synList.map(s => {
+            const partnerId = s.req.find(id => id !== pickedCid);
+            const active = myPickedIds.includes(partnerId);
+            return `<span style="${active ? 'color:#22c55e;font-weight:800;' : ''}">${CHAMP_MAP[partnerId]?.name || partnerId}${active ? '(발동!)' : ''}</span>`;
+          }).join(', ') : '범용 조합'}</div>
+        </div>
+      ` : ''}
+    `);
+  }
+
   // ---------- Public Controller ----------
   window._app = {
     openChangelog() { renderChangelogModal(false); },
     ackChangelog() { markChangelogSeen(); closeModal(); },
+    openNegotiation(mode, pid) {
+      const n = buildNegotiation(mode, pid);
+      if (!n) return;
+      activeNeg = n;
+      renderNegotiationModal();
+    },
+    setNegYears(y) {
+      if (!activeNeg) return;
+      activeNeg.offerYears = y;
+      const ratio = negYearFactor(y) / negYearFactor(activeNeg.wantYears);
+      const team = getTeam(activeNeg.teamId);
+      activeNeg.offerPrice = Math.min(Math.max(1, Math.floor(team.budget)), Math.max(1, Math.round(activeNeg.wantPrice * ratio * 0.94)));
+      renderNegotiationModal();
+    },
+    adjNegPrice(delta) {
+      if (!activeNeg) return;
+      const team = getTeam(activeNeg.teamId);
+      activeNeg.offerPrice = Math.max(1, Math.min(Math.max(1, Math.floor(team.budget)), activeNeg.offerPrice + delta));
+      renderNegotiationModal();
+    },
+    acceptNegDemand() {
+      if (!activeNeg) return;
+      const team = getTeam(activeNeg.teamId);
+      if (team.budget < activeNeg.wantPrice) { showToast('예산이 부족합니다.', 'error'); return; }
+      finalizeNegotiationDeal(activeNeg, activeNeg.wantYears, activeNeg.wantPrice);
+    },
+    submitNegotiation() {
+      if (!activeNeg) return;
+      const n = activeNeg, team = getTeam(n.teamId);
+      const p = n.mode === 'SIGN_FA' ? G.freeAgents.find(x => x.id === n.pid) : team.roster.find(x => x.id === n.pid);
+      if (!p) { activeNeg = null; closeModal(); return; }
+      if (team.budget < n.offerPrice) { showToast('예산이 부족합니다.', 'error'); return; }
+
+      const yrPenalty = n.offerYears === n.wantYears ? 1.0 : 1.08;
+      const required = Math.max(2, Math.round(n.wantPrice * (negYearFactor(n.offerYears) / negYearFactor(n.wantYears)) * yrPenalty));
+      if (n.offerPrice >= Math.round(required * n.minAcceptFactor)) {
+        finalizeNegotiationDeal(n, n.offerYears, n.offerPrice);
+        return;
+      }
+
+      const severeLowball = n.offerPrice < required * 0.72;
+      n.patience -= severeLowball ? 2 : 1;
+      n.turn++;
+
+      if (n.patience <= 0) {
+        p.negBlockedKey = n.bKey;
+        let extraMsg = '';
+        if (n.mode === 'SIGN_FA' && n.rivalBid && Math.random() < 0.65) {
+          const rv = getTeam(n.rivalBid.teamId);
+          if (rv && rv.budget >= n.rivalBid.price) {
+            rv.budget = Math.round((rv.budget - n.rivalBid.price) * 10) / 10;
+            G.freeAgents = G.freeAgents.filter(x => x.id !== p.id);
+            p.contract = n.wantYears; p.tenure = 1;
+            const cur = rv.roster.find(x => x.role === p.role && x.isStarter);
+            if (!cur || getOvr(p) > getOvr(cur)) { if (cur) cur.isStarter = false; p.isStarter = true; } else p.isStarter = false;
+            rv.roster.push(p);
+            addNews('FA 하이재킹', `🔥 ${rv.short}, ${team.short}와 협상 결렬된 ${p.name}(${p.role}, OVR ${getOvr(p)}) 전격 영입!`);
+            extraMsg = ` (${rv.short}이 영입해 갔습니다!)`;
+          }
+        }
+        activeNeg = null; closeModal(); saveGame(); render();
+        showToast(`${p.name} 측과 협상이 결렬되었습니다!${extraMsg}`, 'error');
+        return;
+      }
+
+      // Soften demand slightly toward compromise and give concrete feedback
+      n.wantPrice = Math.max(2, Math.round(n.wantPrice * 0.96));
+      const newReq = Math.max(2, Math.round(n.wantPrice * (negYearFactor(n.offerYears) / negYearFactor(n.wantYears)) * yrPenalty));
+      const gap = Math.max(1, newReq - n.offerPrice);
+      if (severeLowball) {
+        n.msg = `"그 금액은 너무 낮습니다! 진지하게 최소 ${n.offerYears}년 ${newReq}억 선은 맞춰주셔야 합니다."`;
+      } else if (n.offerYears !== n.wantYears) {
+        n.msg = `"저는 ${n.wantYears}년 계약을 선호합니다. 기간을 ${n.wantYears}년으로 맞추거나, ${n.offerYears}년이면 약 +${gap}억 더 올려주세요!"`;
+      } else {
+        n.msg = `"조금 아쉽습니다. 계약금을 약 +${gap}억(${newReq}억 선)만 더 올려주시면 사인하겠습니다!"`;
+      }
+      renderNegotiationModal();
+    },
+    openDraftScout(side, role) { renderDraftScoutModal(side, role); },
     toggleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); render(); },
     checkUpdate() {
       if ('serviceWorker' in navigator) {
@@ -3509,6 +4054,7 @@
 
     // Draft & Live
     setDraftFilter(r) { M.draft.roleFilter = r; render(); },
+    setDraftQuickFilter(f) { M.draft.quickFilter = M.draft.quickFilter === f && f !== 'ALL' ? 'ALL' : f; render(); },
     setDraftSearch(q) {
       M.draft.search = q;
       const pos = document.activeElement ? document.activeElement.selectionStart : null;
@@ -3603,6 +4149,9 @@
       const myTeam = getTeam(getActiveManager().teamId), other = getTeam(tgtId);
       if (myTeam.budget < cash) { showToast('예산이 부족합니다.', 'error'); return; }
       const myP = getStarters(myTeam)[role], thP = getStarters(other)[role], is2P = isHumanTeam(other.id);
+      if (!is2P && thP.loyaltyTeamId === other.id && Math.random() < 0.78) {
+        showToast(`🏠 ${other.short} 측이 프랜차이즈 스타 ${thP.name} 트레이드를 강하게 거절했습니다!`, 'error'); return;
+      }
       if (!is2P && getOvr(thP) >= 94 && getOvr(thP) - getOvr(myP) >= 6 && Math.random() < 0.65) {
         showToast(`${other.short} 측이 ${thP.name} 트레이드를 거절했습니다!`, 'error'); return;
       }
@@ -3611,6 +4160,7 @@
       myTeam.roster = myTeam.roster.filter(x => x.id !== myP.id);
       other.roster = other.roster.filter(x => x.id !== thP.id);
       thP.isStarter = true; myP.isStarter = true;
+      thP.tenure = 1; myP.tenure = 1;
       myTeam.roster.push(thP); other.roster.push(myP);
       addNews(is2P ? '2P직거래' : '트레이드', `${myTeam.short} ⇄ ${other.short} 스왑! ${thP.name} ↔ ${myP.name}${cash ? ` (+${cash}억)` : ''}`);
       saveGame(); render(); showToast(`트레이드 성사! ${thP.name} 합류!`, 'success');
