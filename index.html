@@ -289,7 +289,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v3.1';
+  const APP_VERSION = 'v3.1.1';
   const SAVE_KEY = 'lck_2027_fm_landscape_v2';
   const SLOTS_KEY = 'lck_2027_fm_slots_v2';
   const SESSION_KEY = 'lck_2027_fm_session_v2';
@@ -298,9 +298,18 @@
 
   const PATCH_NOTES = [
     {
+      ver: 'v3.1.1',
+      date: '최신 협곡 오브젝트 고증 패치',
+      badge: 'NEW',
+      items: [
+        '🐛 공허 유충 3마리 단일 스폰 반영: 기존 6유충(2회)에서 최신 롤 규정에 맞춰 8분 1회(총 3마리, 2:1 나눠먹기 포함) 스폰으로 수정',
+        '🦀 협곡의 전령(15분) 추가: 15분 전령 교전·확보 시 포탑 공성 돌진 및 실시간 HUD·승패 요인 리포트에 전령 지표 반영'
+      ]
+    },
+    {
       ver: 'v3.1',
       date: '밴픽 전략·협상·충성도 업데이트',
-      badge: 'NEW',
+      badge: '',
       items: [
         '✨ 조합 시너지 60종 대폭 확충: 루시안·밀리오, 아리·바이, 탈리야·바이, 아펠·쓰레쉬, 럼블·세주아니 등 LCK 핵심 바텀/미드-정글/한타 시너지 전면 추가',
         '🤝 시즌 중 & 스토브리그 계약 협상 도입: 기간(1~3년)·계약금 밀당 + 인내심 게이지 + 희망 조건 즉시 수락 + S급 FA AI 타 구단 경쟁 입찰',
@@ -1703,9 +1712,9 @@
       draftEval: { blue: bAn, red: rAn },
       units: { blue: ROLES.map(r => mkU('blue', r, bS[r])), red: ROLES.map(r => mkU('red', r, rS[r])) },
       turrets: { blue: TURRET_POS.blue.map(t => ({ ...t })), red: TURRET_POS.red.map(t => ({ ...t })) },
-      kills: { blue: 0, red: 0 }, dragons: { blue: 0, red: 0 }, grubs: { blue: 0, red: 0 },
+      kills: { blue: 0, red: 0 }, dragons: { blue: 0, red: 0 }, grubs: { blue: 0, red: 0 }, heralds: { blue: 0, red: 0 },
       barons: { blue: 0, red: 0 }, baronBuff: { blue: 0, red: 0 },
-      nextDragonSec: 390, nextGrubSec: 420, nextBaronSec: 1350,
+      nextDragonSec: 390, nextGrubSec: 480, nextHeraldSec: 900, nextBaronSec: 1350,
       firstBlood: false, goldHistory: [{ min: 0, diff: 0 }],
       logs: initLogs, fx: [], nexusHp: { blue: 100, red: 100 }, finished: false, winnerSide: null
     };
@@ -1784,7 +1793,7 @@
     if (meta.tactic === tac) score += 2.4;
 
     // Objectives (high weight for macro / underdog power-play!)
-    score += L.dragons[side] * 5.2 + (L.dragons[side] >= 4 ? 22 : 0) + L.grubs[side] * 2.2 + (L.baronBuff[side] > 0 ? 22 : 0);
+    score += L.dragons[side] * 5.2 + (L.dragons[side] >= 4 ? 22 : 0) + L.grubs[side] * 2.8 + (L.heralds?.[side] || 0) * 3.5 + (L.baronBuff[side] > 0 ? 22 : 0);
     if (tac === 'AGGRESSIVE') score += (context === 'skirmish' ? 7 : 3);
     if (tac === 'OBJECTIVE') score += (context === 'teamfight' ? 10 : -2);
     if (tac === 'SCALE') score += (min >= 24 ? 11 : -3);
@@ -1862,14 +1871,37 @@
       return true;
     };
 
-    // Void Grubs
-    if (L.sec >= L.nextGrubSec && L.nextGrubSec <= 720) {
-      L.nextGrubSec = L.nextGrubSec < 520 ? 660 : 99999;
+    // Void Grubs (8:00 single spawn, max 3 total — current LoL rules!)
+    if (L.sec >= L.nextGrubSec && L.nextGrubSec < 9000) {
+      L.nextGrubSec = 99999;
       const ws = getSideCombatPower('blue', 'skirmish') + Math.random() * 34 >= getSideCombatPower('red', 'skirmish') + Math.random() * 34 ? 'blue' : 'red';
-      L.grubs[ws] += 3; L.units[ws].forEach(u => u.gold += 150);
+      const ls = ws === 'blue' ? 'red' : 'blue';
+      const split = Math.random() < 0.22;
+      if (split) {
+        L.grubs[ws] += 2; L.grubs[ls] += 1;
+        L.units[ws].forEach(u => u.gold += 110); L.units[ls].forEach(u => u.gold += 55);
+      } else {
+        L.grubs[ws] += 3;
+        L.units[ws].forEach(u => u.gold += 160);
+      }
       ['blue', 'red'].forEach(s => L.units[s].filter(u => u.role === 'TOP' || u.role === 'JGL').forEach(u => { u.tx = BARON_POS.x + (Math.random() - 0.5) * 0.08; u.ty = BARON_POS.y + (Math.random() - 0.5) * 0.08; }));
       addFx(BARON_POS.x, BARON_POS.y, '#a855f7', 24);
-      pushLiveLog('obj', `[공허 유충] ${ws === 'blue' ? bT.short : rT.short}, 공허 유충 3마리 확보!`);
+      pushLiveLog('obj', split
+        ? `[공허 유충] ${ws === 'blue' ? bT.short : rT.short} 2마리 · ${ls === 'blue' ? bT.short : rT.short} 1마리 나눠먹기!`
+        : `[공허 유충] ${ws === 'blue' ? bT.short : rT.short}, 3유충 독식! (공허 진드기 버프 획득)`);
+      updateLiveHudDom(); return;
+    }
+
+    // Rift Herald (15:00 single spawn -> immediate turret siege!)
+    if (L.sec >= (L.nextHeraldSec || 99999) && L.nextHeraldSec < 9000) {
+      L.nextHeraldSec = 99999;
+      const ws = getSideCombatPower('blue', 'teamfight') + Math.random() * 40 >= getSideCombatPower('red', 'teamfight') + Math.random() * 40 ? 'blue' : 'red';
+      L.heralds[ws] = (L.heralds[ws] || 0) + 1;
+      L.units[ws].forEach(u => u.gold += 200);
+      ['blue', 'red'].forEach(s => L.units[s].forEach(u => { u.tx = BARON_POS.x + (s === 'blue' ? -0.05 : 0.05) + (Math.random() - 0.5) * 0.06; u.ty = BARON_POS.y + (s === 'blue' ? 0.05 : -0.05) + (Math.random() - 0.5) * 0.06; }));
+      addFx(BARON_POS.x, BARON_POS.y, '#9333ea', 30);
+      pushLiveLog('obj', `[협곡의 전령] ${ws === 'blue' ? bT.short : rT.short}, 전령 확보 후 미드·사이드 포탑 돌진!`);
+      destroyTurret(ws);
       updateLiveHudDom(); return;
     }
 
@@ -2041,13 +2073,13 @@
         blue: {
           bonus: bEval.totalBonus, syns: bEval.synergies.map(x => x.name),
           counters: bEval.counters.length, meta: bEval.metaCount, frontlineOk: bEval.frontlineOk,
-          cond: avgCond('blue'), dragons: L.dragons.blue, grubs: L.grubs.blue, barons: L.barons.blue,
+          cond: avgCond('blue'), dragons: L.dragons.blue, grubs: L.grubs.blue, heralds: L.heralds?.blue || 0, barons: L.barons.blue,
           tactic: tacLabel[L.tactic.blue] || '밸런스'
         },
         red: {
           bonus: rEval.totalBonus, syns: rEval.synergies.map(x => x.name),
           counters: rEval.counters.length, meta: rEval.metaCount, frontlineOk: rEval.frontlineOk,
-          cond: avgCond('red'), dragons: L.dragons.red, grubs: L.grubs.red, barons: L.barons.red,
+          cond: avgCond('red'), dragons: L.dragons.red, grubs: L.grubs.red, heralds: L.heralds?.red || 0, barons: L.barons.red,
           tactic: tacLabel[L.tactic.red] || '밸런스'
         }
       },
@@ -2159,8 +2191,8 @@
     setT('live-kills-b', L.kills.blue); setT('live-kills-r', L.kills.red);
     setT('live-gold-b', `${(bG / 1000).toFixed(1)}k`); setT('live-gold-r', `${(rG / 1000).toFixed(1)}k`);
     setT('live-gold-diff', `${d >= 0 ? 'BLUE +' : 'RED +'}${(Math.abs(d) / 1000).toFixed(1)}k`);
-    setT('live-obj-b', `타워${7 - L.turrets.red.filter(t => t.alive).length} · 용${L.dragons.blue} · 유충${L.grubs.blue} · 바론${L.barons.blue}`);
-    setT('live-obj-r', `타워${7 - L.turrets.blue.filter(t => t.alive).length} · 용${L.dragons.red} · 유충${L.grubs.red} · 바론${L.barons.red}`);
+    setT('live-obj-b', `타워${7 - L.turrets.red.filter(t => t.alive).length} · 용${L.dragons.blue} · 유충${L.grubs.blue} · 전령${L.heralds?.blue || 0} · 바론${L.barons.blue}`);
+    setT('live-obj-r', `타워${7 - L.turrets.blue.filter(t => t.alive).length} · 용${L.dragons.red} · 유충${L.grubs.red} · 전령${L.heralds?.red || 0} · 바론${L.barons.red}`);
 
     const lb = document.getElementById('live-logs');
     if (lb) {
@@ -3445,7 +3477,7 @@
                     <span class="mono" style="font-weight:800;">밴픽 ${rep.bonus >= 0 ? '+' : ''}${rep.bonus} · 평균컨디션 ${rep.cond}</span>
                   </div>
                   <div class="muted" style="font-size:11px;">
-                    오브젝트: 용 ${rep.dragons} · 유충 ${rep.grubs} · 바론 ${rep.barons} | 전술: ${rep.tactic} | 메타 ${rep.meta}명 · 카운터 ${rep.counters}개
+                    오브젝트: 용 ${rep.dragons} · 유충 ${rep.grubs} · 전령 ${rep.heralds || 0} · 바론 ${rep.barons} | 전술: ${rep.tactic} | 메타 ${rep.meta}명 · 카운터 ${rep.counters}개
                   </div>
                   <div style="font-size:11px;">
                     ${rep.syns.length ? `<span class="c-success">✨ 시너지: ${rep.syns.join(', ')}</span>` : '<span class="muted">발동 시너지 없음</span>'}
