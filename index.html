@@ -289,7 +289,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v3.2.1';
+  const APP_VERSION = 'v3.2.2';
   const SAVE_KEY = 'lck_2027_fm_landscape_v2';
   const SLOTS_KEY = 'lck_2027_fm_slots_v2';
   const SESSION_KEY = 'lck_2027_fm_session_v2';
@@ -298,9 +298,21 @@
 
   const PATCH_NOTES = [
     {
+      ver: 'v3.2.2',
+      date: '유망주·기존 선수 밸런스 정상화 · 에이징 방어 · 구단 은퇴 & 명예의 전당',
+      badge: 'NEW',
+      items: [
+        '🔒 아카데미(2군) 성장 정상화 & OVR 79 상한선 도입: 18R 체제에 맞춰 2군 성장 속도 절제(EXP 24→9, 각성 7.5%→2%) 및 2군 최대 OVR 79 소프트캡 적용! 80+ 1군 스타는 콜업 후 실전·훈련으로만 만개합니다.',
+        '🎯 유망주 희소성 대폭 강화 & FA 공급 축소: 초기 OVR 하향(일반 66~72 / 집중 69~75), S급 확률(일반 2% / 집중 10%)로 진짜 대어 가치 상승 + 포지션당 FA 4명 미만일 때만 신인 보충 & 무소속 FA 자동 성장 중단',
+        '🏆 성적 연동 에이징 커브 방어 & 실존 주전 보호: 노화 시작을 29세+로 완화하고, 메이저 대회(LCK·MSI·롤드컵) 우승팀 베테랑은 에이징 하락 100% 면제! PO 진출·트레이닝 Lv.3 구단은 하락 확률 45~58% 감속 + AI 핵심 주전(OVR 83+) 재계약 성향 상향(68%)',
+        '🏅 구단 은퇴 선언 · 무제한 현역 연장 설득 · 명예 은퇴식: 33세+ 노쇠 선수(우승팀·OVR 88+ 현역 제외)가 시즌 말 은퇴를 고민할 때, 내 팀 선수는 [🤝 1년 현역 연장 설득(무제한)] 또는 [💐 명예 은퇴식(+팬덤)] 선택 가능!',
+        '🏛️ 명예의 전당 오픈: 순위·역대 기록 탭에 은퇴한 프랜차이즈·레전드 선수(최고 OVR 83+)가 은퇴 연도·전성기 OVR과 함께 영구 헌액됩니다.'
+      ]
+    },
+    {
       ver: 'v3.2.1',
       date: '5일 턴제 스토브리그 · 동시 입찰 · 썰/찌라시 · 파워랭킹 업데이트',
-      badge: 'NEW',
+      badge: '',
       items: [
         '🗓️ 5일 턴제 스토브리그 개편: [D-1 원소속 우선 재계약 전야제] → [Day 1 FA 시장 개장] → [Day 2 대어 쟁탈전] → [Day 3 도미노 이적] → [Day 4 마감일 -20% 막차 세일] 5단계로 쫀득하게 진행!',
         '👀 실시간 썰·찌라시 피드: D-1에는 AI 구단의 미재계약 대어 FA 출격 예고, Day 1~3에는 실제 AI 구단의 입찰 타깃·N파전 쟁탈전·추정 오퍼가 실시간 첩보로 공개되어 전략적 입찰 판단 가능',
@@ -1013,6 +1025,8 @@
   ];
   const TRAIT_POOL = ['슈퍼 루키', '칼챔 장인', '초반 설계', '후반 캐리', '한타 파괴자', '시야 장악', '이니시 전문', '라인전 괴물', '변수 창출', '안정감'];
 
+  const ACADEMY_OVR_CAP = 79;
+
   function generateProspect(role, tier = 'normal', usedNames = null) {
     const used = usedNames || (G ? new Set([...G.teams.flatMap(t => [...t.roster, ...(t.academy || [])].map(p => p.name)), ...(G.intlTeams || []).flatMap(t => t.roster.map(p => p.name)), ...G.freeAgents.map(p => p.name)]) : new Set());
     let name = ROOKIE_NAMES[Math.floor(Math.random() * ROOKIE_NAMES.length)];
@@ -1020,28 +1034,31 @@
     used.add(name);
     const age = 17 + Math.floor(Math.random() * 3); // 17~19
     const roll = Math.random();
-    let potGrade = 'B', pot = 85 + Math.floor(Math.random() * 4), base = 71 + Math.floor(Math.random() * 6);
+    let potGrade = 'C', pot = 74 + Math.floor(Math.random() * 5), base = 64 + Math.floor(Math.random() * 4);
     if (tier === 'elite') {
-      if (roll < 0.36) { potGrade = 'S'; pot = 93 + Math.floor(Math.random() * 5); base = 76 + Math.floor(Math.random() * 6); }
-      else if (roll < 0.85) { potGrade = 'A'; pot = 89 + Math.floor(Math.random() * 4); base = 74 + Math.floor(Math.random() * 5); }
+      if (roll < 0.10) { potGrade = 'S'; pot = 89 + Math.floor(Math.random() * 6); base = 71 + Math.floor(Math.random() * 5); }
+      else if (roll < 0.48) { potGrade = 'A'; pot = 84 + Math.floor(Math.random() * 5); base = 69 + Math.floor(Math.random() * 5); }
+      else { potGrade = 'B'; pot = 79 + Math.floor(Math.random() * 5); base = 67 + Math.floor(Math.random() * 5); }
     } else {
-      if (roll < 0.14) { potGrade = 'S'; pot = 93 + Math.floor(Math.random() * 5); base = 75 + Math.floor(Math.random() * 5); }
-      else if (roll < 0.55) { potGrade = 'A'; pot = 89 + Math.floor(Math.random() * 4); base = 73 + Math.floor(Math.random() * 5); }
+      if (roll < 0.02) { potGrade = 'S'; pot = 89 + Math.floor(Math.random() * 5); base = 70 + Math.floor(Math.random() * 4); }
+      else if (roll < 0.15) { potGrade = 'A'; pot = 84 + Math.floor(Math.random() * 5); base = 68 + Math.floor(Math.random() * 4); }
+      else if (roll < 0.60) { potGrade = 'B'; pot = 79 + Math.floor(Math.random() * 5); base = 66 + Math.floor(Math.random() * 4); }
     }
-    const cl = v => Math.max(64, Math.min(92, v));
+    const cl = v => Math.max(60, Math.min(82, v));
     const rc = shuffle(CHAMPIONS.filter(c => getChampRoles(c).includes(role))).slice(0, 4).map(c => c.id);
     const tr = [...new Set([potGrade === 'S' ? '슈퍼 루키' : '유망주', TRAIT_POOL[Math.floor(Math.random() * TRAIT_POOL.length)]])];
     const p = mkP(name, role, age,
-      cl(base + Math.floor(Math.random() * 9 - 4)),
-      cl(base + Math.floor(Math.random() * 9 - 4)),
-      cl(base + Math.floor(Math.random() * 9 - 4)),
-      cl(base + Math.floor(Math.random() * 9 - 4)),
-      cl(base + Math.floor(Math.random() * 9 - 4)),
+      cl(base + Math.floor(Math.random() * 7 - 3)),
+      cl(base + Math.floor(Math.random() * 7 - 3)),
+      cl(base + Math.floor(Math.random() * 7 - 3)),
+      cl(base + Math.floor(Math.random() * 7 - 3)),
+      cl(base + Math.floor(Math.random() * 7 - 3)),
       pot, tr, rc, 3);
     p.isStarter = false;
     p.potGrade = potGrade;
     p.devRounds = 0;
     p.listed = false;
+    p.peakOvr = getOvr(p);
     return p;
   }
 
@@ -1128,23 +1145,26 @@
     return [...firstHalf, ...secondHalf];
   }
 
-  function gainPlayerExp(p, rawAmount, team, notify = false) {
+  function gainPlayerExp(p, rawAmount, team, notify = false, isAcademy = false) {
     if (!p || rawAmount <= 0) return false;
+    const curOvr = getOvr(p);
+    if (isAcademy && (curOvr >= ACADEMY_OVR_CAP || curOvr >= p.pot)) return false;
     const gymLv = team?.facilities?.gym || 1;
     const gymMult = 1 + (gymLv - 1) * 0.25;
-    const curOvr = getOvr(p);
     let ageMult = p.age <= 21 ? 1.25 : (p.age <= 24 ? 1.0 : (p.age <= 27 ? 0.55 : 0.3));
     if (curOvr >= p.pot) ageMult *= 0.22;
     const add = Math.max(2, Math.round(rawAmount * gymMult * ageMult));
     p.exp = (p.exp || 0) + add;
     let leveled = false;
     while (p.exp >= 100) {
+      if (isAcademy && (getOvr(p) >= ACADEMY_OVR_CAP || getOvr(p) >= p.pot)) { p.exp = 0; break; }
       p.exp -= 100;
       const keys = p.age >= 28 ? ['mac', 'clu', 'syn'] : (p.role === 'SUP' ? ['mac', 'syn', 'mec', 'clu'] : ['lan', 'mec', 'mac', 'syn', 'clu']);
       const k = keys[Math.floor(Math.random() * keys.length)];
       if (p[k] < 99) {
         p[k]++;
         leveled = true;
+        p.peakOvr = Math.max(p.peakOvr || 0, getOvr(p));
         if (notify && team && isHumanTeam(team.id)) {
           addNews('성장', `✨ ${team.short} ${p.name}(${p.role}) 능력치 성장! (OVR ${getOvr(p)})`);
         }
@@ -1168,6 +1188,8 @@
       p.condition = clampCond(p.condition);
       if (typeof p.exp !== 'number') p.exp = 0;
       if (typeof p.pot !== 'number') p.pot = Math.min(99, getOvr(p) + (p.age <= 21 ? 6 : 2));
+      if (typeof p.peakOvr !== 'number') p.peakOvr = getOvr(p);
+      else p.peakOvr = Math.max(p.peakOvr, getOvr(p));
       if (typeof p.tenure !== 'number') p.tenure = (p.name === 'Faker' || p.name === 'ShowMaker') ? 4 : 1;
       if (typeof p.loyaltyTeamId === 'undefined') {
         if (p.name === 'Faker' && teamId === 'T1') p.loyaltyTeamId = 'T1';
@@ -1186,7 +1208,7 @@
       if (!Array.isArray(t.academy)) t.academy = [generateProspect(ROLES[0], 'normal', new Set()), generateProspect(ROLES[3], 'normal', new Set())];
       t.academy.forEach((p, i) => {
         fixPlayer(p, i, t.id);
-        if (!p.potGrade) p.potGrade = p.pot >= 93 ? 'S' : (p.pot >= 89 ? 'A' : 'B');
+        if (!p.potGrade) p.potGrade = p.pot >= 89 ? 'S' : (p.pot >= 84 ? 'A' : (p.pot >= 79 ? 'B' : 'C'));
         if (typeof p.devRounds !== 'number') p.devRounds = 0;
         if (typeof p.listed !== 'boolean') p.listed = false;
       });
@@ -1212,10 +1234,13 @@
     if (typeof st.worldsPatch === 'undefined') st.worldsPatch = null;
     if (!st.seasonTrophies) st.seasonTrophies = { lckCup: null, msi: null, lck: null, worlds: null };
     if (!Array.isArray(st.academyOffers)) st.academyOffers = [];
+    if (!Array.isArray(st.hallOfFame)) st.hallOfFame = [];
     if (typeof st.stove === 'undefined') {
       st.stove = st.phase === 'OFFSEASON'
-        ? { day: 4, bids: [], aiBids: [], pendingAiReleases: [], rumors: [{ tag: '마감일', text: '기존 세이브 불러오기 — 마감일(-20% 막차 세일) 상태로 전환되었습니다.', hot: false }], officials: [], preOvrs: Object.fromEntries(st.teams.map(t => [t.id, getTeamOvr(t)])) }
+        ? { day: 4, bids: [], aiBids: [], pendingAiReleases: [], pendingRetirements: [], rumors: [{ tag: '마감일', text: '기존 세이브 불러오기 — 마감일(-20% 막차 세일) 상태로 전환되었습니다.', hot: false }], officials: [], preOvrs: Object.fromEntries(st.teams.map(t => [t.id, getTeamOvr(t)])) }
         : null;
+    } else if (st.stove && !Array.isArray(st.stove.pendingRetirements)) {
+      st.stove.pendingRetirements = [];
     }
     if (st.managers) {
       st.managers.forEach(m => {
@@ -1442,9 +1467,13 @@
 
   function initNewGame(managers) {
     const teams = createInitialTeams();
-    teams.forEach(t => { t.wins = 0; t.losses = 0; t.setWins = 0; t.setLosses = 0; t.form = []; });
+    teams.forEach(t => {
+      t.wins = 0; t.losses = 0; t.setWins = 0; t.setLosses = 0; t.form = [];
+      t.roster.forEach(p => { p.peakOvr = getOvr(p); });
+    });
     const intlTeams = createInitialIntlTeams();
     const fa = createInitialFreeAgents();
+    fa.forEach(p => { p.peakOvr = getOvr(p); });
     const startMeta = pickRandomMeta();
     G = {
       season: 2027,
@@ -1460,6 +1489,7 @@
       lckCup: null, roadToMsi: null, msi: null, playoffs: null, worlds: null, worldsPatch: null,
       seasonTrophies: { lckCup: null, msi: null, lck: null, worlds: null },
       academyOffers: [],
+      hallOfFame: [],
       news: [], history: []
     };
     addNews('패치노트', `2027 시즌 개막 메타는 [${startMeta.name}]! ${startMeta.desc}.`);
@@ -1712,9 +1742,11 @@
       if (Array.isArray(t.academy)) {
         for (const ap of t.academy) {
           ap.devRounds = (ap.devRounds || 0) + 1;
-          gainPlayerExp(ap, 24, t, false);
-          if (Math.random() < 0.075 && getOvr(ap) < ap.pot) {
-            ap.lan = Math.min(99, ap.lan + 1); ap.mec = Math.min(99, ap.mec + 1); ap.mac = Math.min(99, ap.mac + 1);
+          gainPlayerExp(ap, 9, t, false, true);
+          if (getOvr(ap) < ACADEMY_OVR_CAP && getOvr(ap) < ap.pot && Math.random() < 0.02) {
+            const ks = shuffle(['lan', 'mec', 'mac', 'syn', 'clu']).slice(0, 2);
+            ks.forEach(k => { ap[k] = Math.min(99, ap[k] + 1); });
+            ap.peakOvr = Math.max(ap.peakOvr || 0, getOvr(ap));
             if (isHumanTeam(t.id)) addNews('아카데미', `🌟 [각성!] ${t.short} 2군 ${ap.name}(${ap.role}) 급성장! (OVR ${getOvr(ap)})`);
           }
         }
@@ -2170,7 +2202,9 @@
       for (const r of emptyRoles) {
         if (planned >= 2) break;
         const pool = G.freeAgents.filter(p => p.role === r).sort((a, b) => getOvr(b) - getOvr(a));
-        const pick = pool.find(p => getPrice(p) <= t.budget * 1.1) || pool[pool.length - 1];
+        const starterPool = pool.filter(p => getOvr(p) >= 78);
+        const searchPool = starterPool.length ? starterPool : pool;
+        const pick = searchPool.find(p => getPrice(p) <= t.budget * (day === 3 ? 1.45 : 1.15)) || (day >= 2 ? searchPool[searchPool.length - 1] : null);
         if (!pick) continue;
         const years = pick.age <= 24 ? (Math.random() < 0.5 ? 2 : 3) : (Math.random() < 0.6 ? 2 : 1);
         const fair = getStoveBidFairPrice(pick, years);
@@ -2285,7 +2319,8 @@
       }).sort((a, b) => b.sc - a.sc);
 
       const best = scored[0];
-      const minRatio = getOvr(p) >= 85 ? 0.78 : 0.68;
+      const stDay = G.stove?.day || 1;
+      const minRatio = stDay >= 3 ? (getOvr(p) >= 85 ? 0.68 : 0.60) : (getOvr(p) >= 85 ? 0.78 : 0.68);
       // Check if AI winner actually still has budget (multiple AI bids in same day)
       const winnerValid = best && best.ratio >= minRatio && (best.b.isHuman || best.team.budget >= best.b.amount);
 
@@ -2351,9 +2386,10 @@
       for (const r of ROLES) {
         if (!t.roster.some(p => p.role === r)) {
           const pool = G.freeAgents.filter(p => p.role === r).sort((a, b) => getOvr(b) - getOvr(a));
-          const pick = pool.find(p => getDeadlineFaPrice(p) <= t.budget) || pool[pool.length - 1];
+          // Prefer highest-OVR available FA (on Day 4, unsigned players accept a last-chance discount rather than going unemployed!)
+          const pick = pool.find(p => getDeadlineFaPrice(p) <= t.budget + 8) || pool[0];
           if (pick) {
-            const fee = getDeadlineFaPrice(pick);
+            const fee = Math.min(getDeadlineFaPrice(pick), Math.max(2, Math.floor(t.budget)));
             t.budget = Math.max(3, Math.round((t.budget - fee) * 10) / 10);
             G.freeAgents = G.freeAgents.filter(x => x.id !== pick.id);
             pick.isStarter = true; pick.contract = 2; pick.tenure = 1; t.roster.push(pick);
@@ -2381,16 +2417,79 @@
     }
   }
 
+  function recordHallOfFame(p, teamShort, reason = '명예 은퇴') {
+    if (!G) return;
+    if (!Array.isArray(G.hallOfFame)) G.hallOfFame = [];
+    const curOvr = getOvr(p);
+    const peak = Math.max(p.peakOvr || 0, curOvr);
+    if (!p.loyaltyTeamId && peak < 83 && curOvr < 82) return;
+    if (G.hallOfFame.some(x => x.name === p.name && x.season === G.season)) return;
+    G.hallOfFame.unshift({
+      season: G.season,
+      name: p.name,
+      role: p.role,
+      teamShort: teamShort || 'FA',
+      age: p.age,
+      ovr: curOvr,
+      peakOvr: peak,
+      loyal: !!p.loyaltyTeamId,
+      reason
+    });
+    if (G.hallOfFame.length > 40) G.hallOfFame.length = 40;
+  }
+
+  function shouldConsiderRetirement(p, team, wonMajor) {
+    if (!p || p.age < 33) return false;
+    const ovr = getOvr(p);
+    // Champions and active S-tier legends keep playing unless age 38+
+    if ((wonMajor || ovr >= 88) && p.age < 38) return false;
+    let prob = 0;
+    if (p.age <= 34) prob = ovr < 81 ? 0.20 : 0;
+    else if (p.age <= 36) prob = ovr < 82 ? 0.58 : (ovr < 86 ? 0.42 : 0.12);
+    else if (p.age <= 38) prob = ovr >= 88 ? 0.28 : 0.62;
+    else prob = 0.85;
+    return Math.random() < prob;
+  }
+
+  function finalizeTeamRetirement(team, p, isHumanCeremony = false, officialsArr = null) {
+    if (!team || !p) return;
+    team.roster = team.roster.filter(x => x.id !== p.id);
+    if (!team.roster.some(x => x.role === p.role && x.isStarter)) {
+      const sub = team.roster.find(x => x.role === p.role);
+      if (sub) sub.isStarter = true;
+    }
+    const peak = Math.max(p.peakOvr || 0, getOvr(p));
+    const isLegend = p.loyaltyTeamId === team.id || peak >= 88;
+    const fanBonus = isHumanCeremony ? (isLegend ? 8 : 4) : 0;
+    if (fanBonus > 0) team.fandom = Math.min(100, (team.fandom || 55) + fanBonus);
+    recordHallOfFame(p, team.short, `${team.short} 명예 은퇴`);
+    const txt = `${team.short} ${p.name}(${p.role}·${p.age}세·최고 OVR ${peak}), 현역 은퇴 선언!${fanBonus ? ` (은퇴식 팬덤 +${fanBonus})` : ''}`;
+    const entry = { tag: '🏅 은퇴', text: txt, mine: isHumanTeam(team.id) };
+    if (Array.isArray(officialsArr)) officialsArr.unshift(entry);
+    else if (G.stove && Array.isArray(G.stove.officials)) G.stove.officials.unshift(entry);
+    addNews('🏅 현역 은퇴', txt);
+  }
+
   function enterOffseason() {
     G.phase = 'OFFSEASON';
     G.worldsPatch = null;
+    if (!Array.isArray(G.hallOfFame)) G.hallOfFame = [];
     const preOvrs = Object.fromEntries(G.teams.map(t => [t.id, getTeamOvr(t)]));
     const po = G.playoffs;
+    const majorWinners = new Set([
+      G.seasonTrophies?.lck?.id,
+      G.seasonTrophies?.msi?.id,
+      G.seasonTrophies?.worlds?.id,
+      po?.championId
+    ].filter(Boolean));
+    const poSeeds = new Set(po?.seeds || []);
+
     G.teams.forEach(t => {
       let prize = 8;
       if (po && po.championId === t.id) prize = 26;
       else if (po && (po.fin.teamA === t.id || po.fin.teamB === t.id)) prize = 18;
       else if (po && po.seeds.includes(t.id)) prize = 12;
+      if (!isHumanTeam(t.id)) prize += 10; // AI club annual sponsor/operating revenue
       t.budget = Math.round((t.budget + prize) * 10) / 10;
       t.sponsor = null;
     });
@@ -2398,13 +2497,14 @@
     const standingsOrder = getSortedStandings().map(x => x.id);
     const cl = v => Math.max(60, Math.min(99, v));
     const evolve = (p, isAcad = false, team = null) => {
+      p.peakOvr = Math.max(p.peakOvr || 0, getOvr(p));
       p.age++; p.condition = 85; p.negBlockedKey = null;
       if (p.contract > 0 && !isAcad) p.contract--;
       if (team && !isAcad) {
         p.tenure = (p.tenure || 1) + 1;
         const rank = standingsOrder.indexOf(team.id) + 1;
         const isChamp = po && po.championId === team.id;
-        const isPo = po && po.seeds && po.seeds.includes(team.id);
+        const isPo = poSeeds.has(team.id);
         if (!p.loyaltyTeamId && ((isChamp && p.tenure >= 3) || (rank <= 3 && p.tenure >= 4) || (isPo && p.tenure >= 5))) {
           p.loyaltyTeamId = team.id;
           if (isHumanTeam(team.id) || getOvr(p) >= 88) {
@@ -2412,37 +2512,125 @@
           }
         }
       }
+
       const o = getOvr(p);
-      if (p.age <= 23 && o < p.pot) {
-        const g = (isAcad ? 2 : 1) + Math.floor(Math.random() * 2);
-        p.lan = cl(p.lan + g); p.mec = cl(p.mec + g); p.mac = cl(p.mac + Math.max(1, g - 1));
-        p.syn = cl(p.syn + 1); p.clu = cl(p.clu + 1);
-      } else if (p.age >= 28) {
-        const d = Math.random() < 0.65 ? 1 : 2;
-        p.mec = cl(p.mec - d); p.lan = cl(p.lan - (Math.random() < 0.5 ? 1 : 0));
-        p.mac = cl(p.mac + (Math.random() < 0.45 ? 1 : 0)); p.clu = cl(p.clu + (Math.random() < 0.4 ? 1 : 0));
+      if (!team) {
+        // Unsigned Free Agents: ZERO automatic growth; normal aging decline from 29+
+        if (p.age >= 29) {
+          const d = (p.age >= 32 && Math.random() < 0.5) ? 2 : 1;
+          p.mec = cl(p.mec - d);
+          if (Math.random() < 0.5) p.lan = cl(p.lan - 1);
+        }
+      } else if (isAcad) {
+        // Academy (2군): modest growth up to ACADEMY_OVR_CAP (79) — must call up to 1군 to bloom beyond 79!
+        if (p.age <= 22 && o < p.pot && o < ACADEMY_OVR_CAP) {
+          const ks = shuffle(['lan', 'mec', 'mac', 'syn', 'clu']).slice(0, 3);
+          ks.forEach(k => { if (getOvr(p) < ACADEMY_OVR_CAP) p[k] = cl(p[k] + 1); });
+        }
+      } else {
+        // 1군 Roster: young players bloom toward potential; veterans get performance-driven aging curve defense!
+        if (p.age <= 23 && o < p.pot) {
+          p.lan = cl(p.lan + 1); p.mec = cl(p.mec + 1); p.mac = cl(p.mac + 1);
+          if (Math.random() < 0.5) p.syn = cl(p.syn + 1);
+          if (Math.random() < 0.5) p.clu = cl(p.clu + 1);
+          if (Math.random() < 0.35 && getOvr(p) < p.pot) {
+            const extraK = Math.random() < 0.5 ? 'lan' : 'mec';
+            p[extraK] = cl(p[extraK] + 1);
+          }
+        } else if (p.age >= 29) {
+          const wonMajor = majorWinners.has(team.id);
+          const inPo = poSeeds.has(team.id);
+          const topGym = (team.facilities?.gym || 1) >= 3;
+          if (wonMajor) {
+            // Major Trophy Winner: 100% aging decline immunity + veteran clutch/macro polish!
+            if (Math.random() < 0.5) p.mac = cl(p.mac + 1);
+            if (Math.random() < 0.5) p.clu = cl(p.clu + 1);
+            if (isHumanTeam(team.id) && p.age >= 30) {
+              addNews('에이징방어', `🔥 [회춘!] ${team.short} ${p.name}(${p.age}세), 메이저 우승 기세로 에이징 커브 완벽 방어!`);
+            }
+          } else if (p.age <= 30) {
+            // Prime twilight (29~30): minimal decline, especially for contenders / Lv.3 gym
+            const decChance = (inPo || topGym) ? 0.35 : 0.65;
+            if (Math.random() < decChance) p.mec = cl(p.mec - 1);
+            if (!(inPo || topGym) && Math.random() < 0.30) p.lan = cl(p.lan - 1);
+            if (Math.random() < 0.55) p.mac = cl(p.mac + 1);
+            if (Math.random() < 0.50) p.clu = cl(p.clu + 1);
+          } else {
+            // 31+: PO teams and Lv.3 gym slow decline by 45~58%!
+            const slowMult = (inPo && topGym) ? 0.42 : ((inPo || topGym) ? 0.55 : 1.0);
+            if (Math.random() < slowMult) {
+              const d = (p.age >= 34 && Math.random() < 0.45) ? 2 : 1;
+              p.mec = cl(p.mec - d);
+              if (Math.random() < (0.45 * slowMult + 0.15)) p.lan = cl(p.lan - 1);
+            }
+            if (Math.random() < 0.35) p.mac = cl(p.mac + 1);
+            if (Math.random() < 0.30) p.clu = cl(p.clu + 1);
+          }
+        }
       }
+      p.peakOvr = Math.max(p.peakOvr || 0, getOvr(p));
       p.stats = { games: 0, wins: 0, kills: 0, deaths: 0, assists: 0, cs: 0, pog: 0 };
     };
+
     G.teams.forEach(t => {
       t.roster.forEach(p => evolve(p, false, t));
       (t.academy || []).forEach(p => evolve(p, true, t));
     });
     evolveIntlTeams();
     G.freeAgents.forEach(p => evolve(p, false, null));
-    G.freeAgents = G.freeAgents.filter(p => !(p.age >= 34 && getOvr(p) < 82));
-    for (const r of ROLES) G.freeAgents.push(generateProspect(r, 'normal'), generateProspect(r, 'normal'));
 
-    // D-1: AI teams decide exclusive re-signs; un-resigned stars are queued to hit FA tomorrow (Day 1)!
+    // Natural FA retirement for unsigned aging players (32+ & OVR < 78, or 36+ & OVR < 83)
+    const remainingFas = [];
+    for (const p of G.freeAgents) {
+      const o = getOvr(p);
+      if ((p.age >= 32 && o < 78) || (p.age >= 36 && o < 83)) {
+        recordHallOfFame(p, 'FA', 'FA 자연 은퇴');
+        if ((p.peakOvr || o) >= 84) addNews('🏅 현역 은퇴', `FA ${p.name}(${p.role}·${p.age}세), 현역 은퇴를 선언했습니다.`);
+      } else {
+        remainingFas.push(p);
+      }
+    }
+    G.freeAgents = remainingFas;
+
+    // Tightened rookie inflow: only add 1 rookie for a role if FA pool has < 4 options for that role!
+    for (const r of ROLES) {
+      if (G.freeAgents.filter(p => p.role === r).length < 4) {
+        G.freeAgents.push(generateProspect(r, 'normal'));
+      }
+    }
+
+    // D-1 Team Retirements + AI Exclusive Re-sign Decisions
     const pendingAiReleases = [];
+    const pendingRetirements = [];
     const d1Officials = [];
+
+    // 1) Check team retirements (33+)
+    for (const t of G.teams) {
+      const wonMajor = majorWinners.has(t.id);
+      const retiringList = t.roster.filter(p => shouldConsiderRetirement(p, t, wonMajor));
+      if (isHumanTeam(t.id)) {
+        for (const p of retiringList) {
+          pendingRetirements.push({
+            teamId: t.id, playerId: p.id, name: p.name, role: p.role,
+            age: p.age, ovr: getOvr(p), peakOvr: Math.max(p.peakOvr || 0, getOvr(p)),
+            loyal: p.loyaltyTeamId === t.id
+          });
+        }
+      } else {
+        for (const p of retiringList) {
+          finalizeTeamRetirement(t, p, false, d1Officials);
+        }
+      }
+    }
+
+    // 2) AI teams decide exclusive re-signs (stronger retention for OVR 83+ starters)
     const aiTeams = shuffle(G.teams.filter(t => !isHumanTeam(t.id)));
     for (const t of aiTeams) {
       const expired = t.roster.filter(p => p.contract <= 0);
       for (const p of expired) {
         const isLoyal = p.loyaltyTeamId === t.id;
         const cost = Math.max(2, Math.round(getResignCost(p, 2) * (isLoyal ? 0.8 : 1.0)));
-        const keepProb = isLoyal ? 0.90 : 0.52;
+        const keepProb = isLoyal ? 0.90 : (getOvr(p) >= 83 ? 0.68 : 0.52);
         if (Math.random() < keepProb && t.budget >= cost) {
           t.budget = Math.round((t.budget - cost) * 10) / 10;
           p.contract = isLoyal ? 2 + Math.floor(Math.random() * 2) : 1 + Math.floor(Math.random() * 3);
@@ -2454,8 +2642,8 @@
     }
 
     G.stove = {
-      day: 0, // D-1: Exclusive Re-sign Eve
-      bids: [], aiBids: [], pendingAiReleases,
+      day: 0, // D-1: Exclusive Re-sign & Retirement Eve
+      bids: [], aiBids: [], pendingAiReleases, pendingRetirements,
       rumors: [], officials: d1Officials, preOvrs
     };
     generateStoveRumors(0);
@@ -2472,7 +2660,16 @@
     if (st.day >= 4) return;
 
     if (st.day === 0) {
-      // D-1 -> Day 1: Release all un-resigned expired players (AI + Human) into the FA market!
+      // D-1 -> Day 1: Auto-finalize any un-persuaded human team retirements first
+      const autoRetiredOfficials = [];
+      for (const ret of (st.pendingRetirements || [])) {
+        const t = getTeam(ret.teamId);
+        const p = t?.roster.find(x => x.id === ret.playerId);
+        if (t && p) finalizeTeamRetirement(t, p, true, autoRetiredOfficials);
+      }
+      st.pendingRetirements = [];
+
+      // Release all un-resigned expired players (AI + Human) into the FA market!
       const releasedStars = [];
       for (const rel of (st.pendingAiReleases || [])) {
         const t = getTeam(rel.teamId);
@@ -2496,9 +2693,12 @@
         }
       }
       st.day = 1;
-      st.officials = releasedStars.length
-        ? [{ tag: '🚨 FA 개장', text: `09:00 FA 시장 공식 개장! 주요 매물: ${releasedStars.slice(0, 5).join(', ')}`, mine: false }]
-        : [{ tag: '🚨 FA 개장', text: '09:00 FA 시장 공식 개장! 원하는 FA에게 입찰서를 제출하세요.', mine: false }];
+      st.officials = [
+        ...autoRetiredOfficials,
+        ...(releasedStars.length
+          ? [{ tag: '🚨 FA 개장', text: `09:00 FA 시장 공식 개장! 주요 매물: ${releasedStars.slice(0, 5).join(', ')}`, mine: false }]
+          : [{ tag: '🚨 FA 개장', text: '09:00 FA 시장 공식 개장! 원하는 FA에게 입찰서를 제출하세요.', mine: false }])
+      ];
       if (releasedStars.length) addNews('🚨 FA 개장', `FA 대어 출격: ${releasedStars.slice(0, 4).join(', ')}!`);
       planAiDailyBids(1);
       generateStoveRumors(1);
@@ -3797,9 +3997,11 @@
 
     let matchCenterHtml = '';
     if (G.phase === 'OFFSEASON') {
-      const st = G.stove || { day: 4, bids: [], aiBids: [], pendingAiReleases: [], rumors: [], officials: [] };
+      const st = G.stove || { day: 4, bids: [], aiBids: [], pendingAiReleases: [], pendingRetirements: [], rumors: [], officials: [] };
       const day = st.day;
-      const expiring = myTeam.roster.filter(p => p.contract <= 0);
+      const myRetiring = (st.pendingRetirements || []).filter(r => r.teamId === myTeam.id);
+      const retiringIds = new Set(myRetiring.map(r => r.playerId));
+      const expiring = myTeam.roster.filter(p => p.contract <= 0 && !retiringIds.has(p.id));
       const missingRoles = ROLES.filter(r => !myTeam.roster.some(p => p.role === r));
       const myBids = (st.bids || []).filter(b => b.teamId === myTeam.id);
       const rivalBidsCnt = (st.bids || []).filter(b => b.teamId !== myTeam.id).length;
@@ -3867,7 +4069,7 @@
             <div class="subcard" style="display:flex;flex-direction:column;gap:6px;">
               <div style="display:flex;justify-content:space-between;align-items:center;">
                 <b style="font-size:12px;">📜 오피셜 · 개표 속보</b>
-                <span class="muted" style="font-size:11px;">${day === 0 ? '원소속 재계약' : `Day ${day} 확정`}</span>
+                <span class="muted" style="font-size:11px;">${day === 0 ? '원소속 재계약·은퇴' : `Day ${day} 확정`}</span>
               </div>
               ${(st.officials || []).length ? (st.officials || []).slice(0, 7).map(o => `
                 <div style="padding:5px 7px;border-radius:6px;background:var(--card-bg,#151b24);border-left:3px solid ${o.mine ? '#22c55e' : '#64748b'};font-size:12px;line-height:1.4;">
@@ -3876,6 +4078,34 @@
               `).join('') : `<div class="muted" style="font-size:12px;">아직 확정된 이적 오피셜이 없습니다.</div>`}
             </div>
           </div>
+
+          ${day === 0 && myRetiring.length ? `
+            <div class="subcard" style="border:1.5px solid #a855f7;display:flex;flex-direction:column;gap:7px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                <b style="color:#c084fc;font-size:13px;">🏅 ${myTeam.short} 현역 은퇴 의사 표명 (${myRetiring.length}명)</b>
+                <span class="muted" style="font-size:11px;">설득하지 않고 D-1 종료 시 자동 명예 은퇴 처리됩니다</span>
+              </div>
+              ${myRetiring.map(r => {
+                const fanGain = (r.loyal || r.peakOvr >= 88) ? 8 : 4;
+                return `
+                  <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:6px;background:var(--card-bg,#151b24);">
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                      <span class="badge" style="background:${ROLE_COLOR[r.role]};color:#fff;">${r.role}</span>
+                      <b>${r.name}</b>
+                      <span class="muted">${r.age}세</span>
+                      <span class="mono ${ovrCls(r.ovr)}" style="font-weight:800;">OVR ${r.ovr}</span>
+                      <span class="muted mono" style="font-size:11px;">(전성기 ${r.peakOvr})</span>
+                      ${r.loyal ? `<span class="badge badge-loyalty">🏠 프랜차이즈</span>` : ''}
+                    </div>
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                      <button onclick="window._app.persuadeRetirement('${r.playerId}')" class="btn btn-primary btn-sm">🤝 1년 현역 연장 설득</button>
+                      <button onclick="window._app.acceptRetirement('${r.playerId}')" class="btn btn-warn btn-sm">💐 명예 은퇴식 (팬덤 +${fanGain})</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
 
           ${day >= 1 && day <= 3 ? `
             <div class="subcard" style="border:1px solid var(--pri,#3b82f6);display:flex;flex-direction:column;gap:6px;">
@@ -4349,6 +4579,27 @@
                 </div>
               `).join('')}
           </div>
+
+          <div class="card" style="display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div style="font-weight:800;font-size:13px;">🏛️ 명예의 전당 (은퇴 레전드)</div>
+              <span class="muted mono" style="font-size:11px;">${(G.hallOfFame || []).length}명 헌액</span>
+            </div>
+            ${(G.hallOfFame || []).length ? (G.hallOfFame || []).slice(0, 15).map(h => `
+              <div class="subcard" style="padding:5px 8px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;">
+                <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                  <span class="badge" style="background:${ROLE_COLOR[h.role]};color:#fff;padding:1px 5px;">${h.role}</span>
+                  <b>${h.name}</b>
+                  <span class="muted">${h.teamShort} · ${h.age}세</span>
+                  ${h.loyal ? `<span class="badge badge-loyalty" style="padding:1px 5px;">🏠 프랜차이즈</span>` : ''}
+                </div>
+                <div class="mono" style="font-size:11px;display:flex;gap:6px;align-items:center;">
+                  <span class="c-warn" style="font-weight:800;">최고 ${h.peakOvr}</span>
+                  <span class="muted">${h.season} 은퇴</span>
+                </div>
+              </div>
+            `).join('') : `<div class="muted" style="font-size:12px;">아직 은퇴한 레전드 선수가 없습니다. (최고 OVR 83+ 또는 프랜차이즈 선수 은퇴 시 자동 헌액)</div>`}
+          </div>
         </div>
       </div>
     `;
@@ -4549,7 +4800,7 @@
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
           <div>
             <b style="font-size:14px;">🎓 ${team.short} 아카데미 (2군) — ${academy.length} / ${maxAcademy}명</b>
-            <div class="muted" style="font-size:12px;">매 라운드 자동 성장 + 각성! 3R 이상 육성하거나 [이적명단]에 올리면 타 구단에서 정식 영입 오퍼가 도착합니다.</div>
+            <div class="muted" style="font-size:12px;">2군에서는 최대 OVR ${ACADEMY_OVR_CAP}까지 성장! 80+ 1군 스타로 만개하려면 [1군 콜업] 후 실전·훈련이 필요합니다.</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
             ${scoutBlocked ? `<span class="badge badge-sec">이번 라운드 스카우트 완료</span>` : ''}
@@ -4564,6 +4815,7 @@
           <div class="grid-2 grid-2-md">
             ${academy.map(p => {
               const ovr = getOvr(p);
+              const atCap = ovr >= ACADEMY_OVR_CAP;
               const gradeCls = p.potGrade === 'S' ? 'badge-derby' : (p.potGrade === 'A' ? 'badge-p1' : 'badge-sec');
               const devR = p.devRounds || 0;
               return `
@@ -4573,17 +4825,18 @@
                       <span class="badge" style="background:${ROLE_COLOR[p.role]};color:#fff;">${p.role}</span>
                       <b>${p.name}</b>
                       <span class="muted">${p.age}세</span>
-                      <span class="badge ${gradeCls}">잠재 ${p.potGrade || 'A'}급</span>
+                      <span class="badge ${gradeCls}">잠재 ${p.potGrade || 'B'}급</span>
+                      ${atCap ? `<span class="badge badge-exp">🔒 2군 한계 (콜업 필요)</span>` : ''}
                       ${p.listed ? `<span class="badge badge-derby">📢 이적명단</span>` : ''}
                     </div>
                     <div class="mono ${ovrCls(ovr)}" style="font-size:18px;font-weight:900;">${ovr}</div>
                   </div>
                   <div style="display:flex;justify-content:space-between;font-size:12px;" class="mono muted">
                     <span>라${p.lan} 피${p.mec} 운${p.mac} 팀${p.syn} 클${p.clu}</span>
-                    <span>육성 ${devR}R · <b class="c-primary">EXP ${p.exp || 0}%</b></span>
+                    <span>육성 ${devR}R · ${atCap ? `<b class="c-warn">2군 성장 완료</b>` : `<b class="c-primary">EXP ${p.exp || 0}%</b>`}</span>
                   </div>
                   <div style="width:100%;height:4px;border-radius:99px;background:var(--card-bg,#151b24);overflow:hidden;">
-                    <div style="height:100%;background:var(--ok,#22c55e);width:${Math.min(100, p.exp || 0)}%;"></div>
+                    <div style="height:100%;background:${atCap ? 'var(--wrn,#f59e0b)' : 'var(--ok,#22c55e)'};width:${atCap ? 100 : Math.min(100, p.exp || 0)}%;"></div>
                   </div>
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
                     <div style="display:flex;gap:4px;">${p.traits.map(tr => `<span class="badge badge-sec">${tr}</span>`).join('')}</div>
@@ -5934,7 +6187,32 @@
     advanceStoveDay() { advanceStoveDay(); },
     startNextSeason() { startNextSeason(); },
 
-    // Contracts
+    // Contracts & Retirements
+    persuadeRetirement(pid) {
+      if (!G || G.phase !== 'OFFSEASON' || !G.stove || G.stove.day !== 0) return;
+      const team = getTeam(getActiveManager().teamId);
+      const ret = (G.stove.pendingRetirements || []).find(r => r.teamId === team.id && r.playerId === pid);
+      const p = team.roster.find(x => x.id === pid);
+      if (!ret || !p) return;
+      G.stove.pendingRetirements = G.stove.pendingRetirements.filter(r => !(r.teamId === team.id && r.playerId === pid));
+      p.contract = Math.max(1, p.contract);
+      const txt = `${team.short} ${p.name}(${p.role}·${p.age}세), 감독의 설득에 은퇴 번복 — 1년 더 현역 동행 결정!`;
+      G.stove.officials.unshift({ tag: '🔥 현역연장', text: txt, mine: true });
+      addNews('🔥 현역 연장', txt);
+      saveGame(); render();
+      showToast(`${p.name} 설득 성공! 1년 더 현역으로 함께합니다!`, 'success');
+    },
+    acceptRetirement(pid) {
+      if (!G || G.phase !== 'OFFSEASON' || !G.stove || G.stove.day !== 0) return;
+      const team = getTeam(getActiveManager().teamId);
+      const ret = (G.stove.pendingRetirements || []).find(r => r.teamId === team.id && r.playerId === pid);
+      const p = team.roster.find(x => x.id === pid);
+      if (!ret || !p) return;
+      G.stove.pendingRetirements = G.stove.pendingRetirements.filter(r => !(r.teamId === team.id && r.playerId === pid));
+      finalizeTeamRetirement(team, p, true);
+      saveGame(); render();
+      showToast(`${p.name}의 명예 은퇴식을 성대하게 마쳤습니다! (명예의 전당 헌액)`, 'info');
+    },
     resignPlayer(pid, years) {
       const team = getTeam(getActiveManager().teamId);
       const p = team.roster.find(x => x.id === pid); if (!p) return;
