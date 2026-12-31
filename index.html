@@ -289,7 +289,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v3.1.2';
+  const APP_VERSION = 'v3.1.3';
   const SAVE_KEY = 'lck_2027_fm_landscape_v2';
   const SLOTS_KEY = 'lck_2027_fm_slots_v2';
   const SESSION_KEY = 'lck_2027_fm_session_v2';
@@ -298,9 +298,20 @@
 
   const PATCH_NOTES = [
     {
+      ver: 'v3.1.3',
+      date: 'AI 밴픽 지능 고도화 패치',
+      badge: 'NEW',
+      items: [
+        '🧠 AI 페이즈별 위협도 점수제 밴 도입: 1페이즈(1~3밴)는 [시즌 메타 × 상대 에이스 주력챔 교집합]과 [메타 핵심 OP]를 최우선 견제하며, 비메타 일반 주력챔을 1밴부터 어색하게 자르던 습관 개선',
+        '🔵🔴 블루/레드 진영 밴픽 심리 반영: 레드 AI는 메타 OP 밴 압박을 강화하고, 블루 AI는 자팀 주력 메타 OP를 풀어 선픽을 노리는 전략적 밴 구사',
+        '🎯 2페이즈(4~5밴) 맞춤형 저격 강화: 상대가 1페이즈에 뽑은 픽과 시너지가 터지는 짝꿍 챔프(예: 루시안→밀리오/나미, 카밀→갈리오)를 최우선 차단하고, AI 픽의 초·후반 카운터와 남은 포지션 주력챔을 핀포인트 견제',
+        '⚔️ AI 픽 2단계 상성 반영: 초반 카운터뿐 아니라 중후반 역전 카운터(lateCounters)와 크로스라인 카운터, 역카운터 회피 로직을 AI 픽 판단에 추가'
+      ]
+    },
+    {
       ver: 'v3.1.2',
       date: '신규 25챔프·2단계 상성·110시너지·수정제안 패치',
-      badge: 'NEW',
+      badge: '',
       items: [
         '🆕 챔피언 25명 대거 합류 (110→135명): 야스오, 렉사이, 카직스, 질리언, 이렐리아, 쉔, 다이애나, 자크, 아무무, 헤카림, 에코, 제드, 제라스, 말자하, 사미라, 트위치, 닐라, 타릭, 소라카 등',
         '⚡⏳ 2단계 상성 시스템 도입: [초반 라인전 카운터(0~16분)]와 [중후반 역전 카운터(18분+)] 분리! 크산테·나르 등 135명 상성표 전수 검수(모순 0건)',
@@ -1665,23 +1676,124 @@
     return set;
   }
 
-  function aiChooseBan(side) {
+  function aiChooseBan(side, phase = null) {
+    const curPhase = phase || (M?.draft && DRAFT_STEPS[M.draft.stepIdx]?.phase) || 1;
+    const myTeam = getTeam(side === 'blue' ? M.blueId : M.redId);
     const oppSide = side === 'blue' ? 'red' : 'blue';
     const oppTeam = getTeam(oppSide === 'blue' ? M.blueId : M.redId);
-    const oppPicks = M.draft.picks[oppSide], taken = getTakenChampsInDraft();
+    const myPicks = M.draft.picks[side], oppPicks = M.draft.picks[oppSide];
+    const myPickedIds = Object.values(myPicks), oppPickedIds = Object.values(oppPicks);
+    const taken = getTakenChampsInDraft();
     const openOppRoles = ROLES.filter(r => !oppPicks[r]);
-    const oppS = getStarters(oppTeam);
-    const targets = openOppRoles.map(r => oppS[r]).sort((a, b) => getOvr(b) - getOvr(a));
-    for (const p of targets) {
-      const av = p.champs.filter(cid => !taken.has(cid));
-      if (av.length && Math.random() < 0.8) return av[Math.floor(Math.random() * av.length)];
+    const openMyRoles = ROLES.filter(r => !myPicks[r]);
+    const oppS = getStarters(oppTeam), myS = getStarters(myTeam);
+    const curMetaId = getCurrentMeta().id;
+    const lateMetaBonus = (curMetaId === 'HYPER' || curMetaId === 'TEAMFIGHT' || curMetaId === 'SPLIT') ? 2.5 : 0;
+
+    let candidates = CHAMPIONS.filter(c => !taken.has(c.id) && getChampRoles(c).some(r => openOppRoles.includes(r)));
+    if (!candidates.length) candidates = CHAMPIONS.filter(c => !taken.has(c.id));
+    if (!candidates.length) return CHAMPIONS[0].id;
+
+    const aceFactor = (p) => p ? Math.max(0, (getOvr(p) - 78) * 0.48) : 0;
+    const myPickedByRole = Object.entries(myPicks); // [role, champId]
+
+    const scored = candidates.map(c => {
+      const cRoles = getChampRoles(c);
+      const matchingOppRoles = cRoles.filter(r => openOppRoles.includes(r));
+      const matchingMyRoles = cRoles.filter(r => openMyRoles.includes(r));
+      const isMeta = isMetaChamp(c.id);
+      const power = c.early + c.mid + c.late + c.tf;
+      const powerAbove = Math.max(0, power - 29);
+
+      const oppHolders = matchingOppRoles.map(r => oppS[r]).filter(p => p && p.champs.includes(c.id));
+      const bestOppHolder = oppHolders.sort((a, b) => getOvr(b) - getOvr(a))[0] || null;
+      const isMyPool = matchingMyRoles.some(r => myS[r] && myS[r].champs.includes(c.id));
+      const flexBonus = matchingOppRoles.length >= 2 ? 2.2 : 0;
+
+      let score = powerAbove * 0.35;
+
+      if (curPhase === 1) {
+        // Phase 1 (Bans 1~3): Meta x Opponent Ace Overlap > Pure Meta Core OP > Non-meta Comfort
+        if (isMeta) {
+          score += 14.5 + powerAbove * 1.45;
+          if (bestOppHolder) {
+            score += 11.5 + aceFactor(bestOppHolder);
+          }
+          // Blue vs Red draft psychology: Red pays OP ban tax; Blue may leave own-pool OP open for 1st pick
+          if (side === 'red') {
+            score += 3.2;
+          } else {
+            if (isMyPool) score -= 6.5;
+            else if (!bestOppHolder && power >= 34) score -= 2.4;
+          }
+          score += flexBonus;
+        } else if (bestOppHolder) {
+          // Non-meta regular main champ: deliberately lower than Meta OP so AI doesn't awkwardly snipe off-meta champs in P1
+          // (Future v3.2 Signature Picks will inject high-priority threat score here)
+          score += 6.2 + aceFactor(bestOppHolder) * 1.05 + (flexBonus * 0.5);
+        }
+      } else {
+        // Phase 2 (Bans 4~5): 1) Enemy Synergy Partner Denial, 2) Protect Own Picks from Counters, 3) Pinpoint Open Roles
+        let synThreat = 0;
+        if (oppPickedIds.length) {
+          for (const s of SYNERGIES) {
+            if (s.req.includes(c.id) && s.req.some(id => id !== c.id && oppPickedIds.includes(id))) {
+              synThreat += 14.0 + (s.bonus || 3.5) * 2.3;
+            }
+          }
+          if (synThreat > 0) {
+            score += synThreat;
+            if (bestOppHolder) score += 5.5 + aceFactor(bestOppHolder) * 0.7;
+          }
+        }
+
+        // Counter denial protecting AI's already-picked champions
+        let counterThreat = 0;
+        for (const [myRole, myCid] of myPickedByRole) {
+          const sameLane = matchingOppRoles.includes(myRole);
+          if (c.counters && c.counters.includes(myCid)) {
+            counterThreat += sameLane ? 14.5 : 9.2;
+          }
+          if (c.lateCounters && c.lateCounters.includes(myCid)) {
+            counterThreat += (sameLane ? 10.5 : 7.0) + lateMetaBonus;
+          }
+        }
+        if (counterThreat > 0) {
+          score += counterThreat;
+          if (bestOppHolder) score += 3.0;
+        }
+
+        // Remaining open-role pinpoint pressure
+        if (isMeta && bestOppHolder) {
+          score += 17.5 + aceFactor(bestOppHolder) + powerAbove * 0.6;
+        } else if (bestOppHolder) {
+          score += 11.5 + aceFactor(bestOppHolder) * 0.9;
+        } else if (isMeta) {
+          score += 9.5 + powerAbove * 1.1;
+        }
+
+        // Avoid needlessly banning AI's own open comfort pick unless it's a major enemy synergy/counter threat
+        if (isMyPool && synThreat === 0 && counterThreat < 10) {
+          score -= 3.5;
+        }
+      }
+
+      return { id: c.id, score };
+    });
+
+    scored.sort((a, b) => b.score - a.score);
+    const topScore = scored[0].score;
+    const pool = scored.slice(0, 3).filter(x => x.score >= topScore - 4.2);
+    if (pool.length === 1) return pool[0].id;
+    const base = pool[pool.length - 1].score - 1.2;
+    const weights = pool.map(x => Math.pow(Math.max(0.5, x.score - base), 1.8));
+    const totalW = weights.reduce((a, b) => a + b, 0);
+    let r = Math.random() * totalW;
+    for (let i = 0; i < pool.length; i++) {
+      r -= weights[i];
+      if (r <= 0) return pool[i].id;
     }
-    const metaPool = CHAMPIONS.filter(c => isMetaChamp(c.id) && getChampRoles(c).some(r => openOppRoles.includes(r)) && !taken.has(c.id));
-    if (metaPool.length && Math.random() < 0.65) return metaPool[Math.floor(Math.random() * metaPool.length)].id;
-    const rolePool = CHAMPIONS.filter(c => getChampRoles(c).some(r => openOppRoles.includes(r)) && !taken.has(c.id));
-    if (rolePool.length) return rolePool[Math.floor(Math.random() * rolePool.length)].id;
-    const any = CHAMPIONS.filter(c => !taken.has(c.id));
-    return any[Math.floor(Math.random() * any.length)].id;
+    return pool[0].id;
   }
 
   function aiChoosePick(side) {
@@ -1689,19 +1801,68 @@
     const oppSide = side === 'blue' ? 'red' : 'blue';
     const st = getStarters(myTeam), taken = getTakenChampsInDraft();
     const myP = M.draft.picks[side], oppP = M.draft.picks[oppSide];
-    const myPickedIds = Object.values(myP);
-    const open = shuffle(ROLES.filter(r => !myP[r])).sort((a, b) => (getOvr(st[b]) + (oppP[b] ? 3 : 0)) - (getOvr(st[a]) + (oppP[a] ? 3 : 0)));
+    const myPickedIds = Object.values(myP), oppPickedIds = Object.values(oppP);
+    const curMetaId = getCurrentMeta().id;
+    const lateWeight = (curMetaId === 'HYPER' || curMetaId === 'TEAMFIGHT' || curMetaId === 'SPLIT') ? 1.25 : 0.92;
+    const isBlueFirstPick = side === 'blue' && myPickedIds.length === 0;
+
+    const openRoles = ROLES.filter(r => !myP[r]);
+    const hasMetaPoolAvail = (r) => {
+      const p = st[r];
+      return p && p.champs.some(cid => !taken.has(cid) && isMetaChamp(cid) && CHAMP_MAP[cid] && getChampRoles(CHAMP_MAP[cid]).includes(r));
+    };
+
+    const open = shuffle(openRoles).sort((a, b) => {
+      const bScore = getOvr(st[b]) + (oppP[b] ? 3.5 : 0) + (isBlueFirstPick && hasMetaPoolAvail(b) ? 6.5 : 0);
+      const aScore = getOvr(st[a]) + (oppP[a] ? 3.5 : 0) + (isBlueFirstPick && hasMetaPoolAvail(a) ? 6.5 : 0);
+      return bScore - aScore;
+    });
     const role = open[0], player = st[role];
     const pool = CHAMPIONS.filter(c => getChampRoles(c).includes(role) && !taken.has(c.id));
     if (!pool.length) return { role, champId: CHAMPIONS.find(c => !taken.has(c.id)).id };
+
+    const oppLaneCid = oppP[role] || null;
+    const oppLaneC = oppLaneCid ? CHAMP_MAP[oppLaneCid] : null;
     let best = pool[0], bestV = -999;
+
     for (const c of pool) {
-      let v = (c.early + c.mid + c.late + c.tf) * 0.4 + Math.random() * 3.5;
+      const isMeta = isMetaChamp(c.id);
+      const isMain = player.champs.includes(c.id);
+      let v = (c.early + c.mid + c.late + c.tf) * 0.42 + Math.random() * 3.2;
       if (c.role === role) v += 1.5;
-      if (player.champs.includes(c.id)) v += 6.5;
-      if (isMetaChamp(c.id)) v += 3.2;
-      if (oppP[role] && c.counters.includes(oppP[role])) v += 5.0;
-      if (SYNERGIES.some(s => s.req.includes(c.id) && s.req.some(id => id !== c.id && myPickedIds.includes(id)))) v += 4.5;
+      if (isMain) v += 6.5;
+      if (isMeta) v += 3.8;
+      if (isMain && isMeta) v += 1.8;
+
+      // 2-stage matchup evaluation against direct lane opponent (early + late + anti-self-counter)
+      if (oppLaneCid) {
+        if (c.counters && c.counters.includes(oppLaneCid)) v += 5.2;
+        if (c.lateCounters && c.lateCounters.includes(oppLaneCid)) v += 3.8 * lateWeight;
+        if (oppLaneC) {
+          if (oppLaneC.counters && oppLaneC.counters.includes(c.id)) v -= 4.2;
+          if (oppLaneC.lateCounters && oppLaneC.lateCounters.includes(c.id)) v -= 2.8 * lateWeight;
+        }
+      }
+
+      // Cross-role late counter awareness (e.g. anti-dive / anti-tank vs already-picked enemies)
+      for (const oid of oppPickedIds) {
+        if (oid === oppLaneCid) continue;
+        if (c.lateCounters && c.lateCounters.includes(oid)) v += 2.2;
+        const oc = CHAMP_MAP[oid];
+        if (oc && oc.lateCounters && oc.lateCounters.includes(c.id)) v -= 1.5;
+      }
+
+      // Synergy bonus scaled by synergy strength (up to 2 synergies)
+      let synBonus = 0, synCount = 0;
+      for (const s of SYNERGIES) {
+        if (s.req.includes(c.id) && s.req.some(id => id !== c.id && myPickedIds.includes(id))) {
+          synBonus += (s.bonus || 3.5) * 1.15;
+          synCount++;
+          if (synCount >= 2) break;
+        }
+      }
+      v += synBonus;
+
       if (v > bestV) { bestV = v; best = c; }
     }
     return { role, champId: best.id };
@@ -1712,7 +1873,7 @@
     while (M.draft.stepIdx < DRAFT_STEPS.length) {
       const step = DRAFT_STEPS[M.draft.stepIdx];
       if (getSideManager(step.side)) break;
-      if (step.type === 'BAN') M.draft.bans[step.side].push(aiChooseBan(step.side));
+      if (step.type === 'BAN') M.draft.bans[step.side].push(aiChooseBan(step.side, step.phase));
       else { const pk = aiChoosePick(step.side); M.draft.picks[step.side][pk.role] = pk.champId; }
       M.draft.stepIdx++;
     }
@@ -1761,7 +1922,7 @@
     if (!M || M.phase !== 'DRAFT') return;
     while (M.draft.stepIdx < DRAFT_STEPS.length) {
       const step = DRAFT_STEPS[M.draft.stepIdx];
-      if (step.type === 'BAN') M.draft.bans[step.side].push(aiChooseBan(step.side));
+      if (step.type === 'BAN') M.draft.bans[step.side].push(aiChooseBan(step.side, step.phase));
       else { const pk = aiChoosePick(step.side); M.draft.picks[step.side][pk.role] = pk.champId; }
       M.draft.stepIdx++;
     }
