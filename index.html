@@ -289,7 +289,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v3.2';
+  const APP_VERSION = 'v3.2.1';
   const SAVE_KEY = 'lck_2027_fm_landscape_v2';
   const SLOTS_KEY = 'lck_2027_fm_slots_v2';
   const SESSION_KEY = 'lck_2027_fm_session_v2';
@@ -298,9 +298,21 @@
 
   const PATCH_NOTES = [
     {
+      ver: 'v3.2.1',
+      date: '5일 턴제 스토브리그 · 동시 입찰 · 썰/찌라시 · 파워랭킹 업데이트',
+      badge: 'NEW',
+      items: [
+        '🗓️ 5일 턴제 스토브리그 개편: [D-1 원소속 우선 재계약 전야제] → [Day 1 FA 시장 개장] → [Day 2 대어 쟁탈전] → [Day 3 도미노 이적] → [Day 4 마감일 -20% 막차 세일] 5단계로 쫀득하게 진행!',
+        '👀 실시간 썰·찌라시 피드: D-1에는 AI 구단의 미재계약 대어 FA 출격 예고, Day 1~3에는 실제 AI 구단의 입찰 타깃·N파전 쟁탈전·추정 오퍼가 실시간 첩보로 공개되어 전략적 입찰 판단 가능',
+        '📨 AI·2P 동시 비공개 입찰 시스템: 하루 최대 3건 입찰서 제출(예약금 차감 · 낙찰 실패/유찰 시 100% 자동 환불). 2P 모드에서는 서로 입찰 금액을 비공개로 유지하며, 동일 대어 경쟁 시 긴장감 넘치는 2P 찌라시 발동!',
+        '🏷️ Day 4 마감일 -20% 막차 세일: 최종 마감일에는 잔여 FA 전원 시장가 20% 할인가로 협상 없이 즉시 영입(2년 계약) 가능',
+        '📊 프리시즌 파워랭킹 & 스토브리그 평가: 새 시즌 개막 시 10개 구단 OVR 순위·스토브리그 전력 증감(+N↑/-N↓)·최대 승자 리포트 팝업 자동 공개'
+      ]
+    },
+    {
       ver: 'v3.2',
       date: '연간 4대회·국제전·롤드컵 패치·FM 아카데미 오퍼 대규모 업데이트',
-      badge: 'NEW',
+      badge: '',
       items: [
         '🗓️ 연간 4대회 7단계 시즌 체제 개편: [LCK 컵(피어리스 고정)] → [정규 전반기 9R] → [Road to MSI] → [🌍 MSI] → [🔄 미드시즌 메타 대격변] → [정규 후반기 9R 누적·총 18R] → [LCK PO] → [🏆 롤드컵] → [스토브리그]!',
         '🌍 해외 강팀 8개 구단 합류: LPL(BLG·TES·JDG·AL), LEC(G2·FNC), LCS(FLY·TL) 로스터 탑재! MSI·롤드컵에서 직접 밴픽·라이브 경기 가능 + 로스터 탭 해외 스카우팅 지원 + 🌟 골든로드(4관왕)/👑 트레블 역대 기록',
@@ -1200,6 +1212,11 @@
     if (typeof st.worldsPatch === 'undefined') st.worldsPatch = null;
     if (!st.seasonTrophies) st.seasonTrophies = { lckCup: null, msi: null, lck: null, worlds: null };
     if (!Array.isArray(st.academyOffers)) st.academyOffers = [];
+    if (typeof st.stove === 'undefined') {
+      st.stove = st.phase === 'OFFSEASON'
+        ? { day: 4, bids: [], aiBids: [], pendingAiReleases: [], rumors: [{ tag: '마감일', text: '기존 세이브 불러오기 — 마감일(-20% 막차 세일) 상태로 전환되었습니다.', hot: false }], officials: [], preOvrs: Object.fromEntries(st.teams.map(t => [t.id, getTeamOvr(t)])) }
+        : null;
+    }
     if (st.managers) {
       st.managers.forEach(m => {
         if (typeof m.weekDone !== 'boolean') m.weekDone = false;
@@ -1244,6 +1261,13 @@
 
   function isRegularPhase(ph = G?.phase) { return ph === 'REGULAR_1' || ph === 'REGULAR_2'; }
   function isTournamentPhase(ph = G?.phase) { return ['LCK_CUP', 'ROAD_TO_MSI', 'MSI', 'PLAYOFFS', 'WORLDS'].includes(ph); }
+  function getStoveDayLabel(day = G?.stove?.day) {
+    if (day === 0) return 'D-1 (우선 재계약)';
+    if (day === 1) return 'Day 1 (FA 개장)';
+    if (day === 2) return 'Day 2 (대어 쟁탈전)';
+    if (day === 3) return 'Day 3 (도미노 이적)';
+    return 'Day 4 (마감·막차 세일)';
+  }
   function getPhaseLabel(ph = G?.phase) {
     if (!G) return '';
     if (ph === 'LCK_CUP') return `LCK 컵${G.lckCup ? ` (${G.lckCup.stage})` : ''}`;
@@ -1253,6 +1277,7 @@
     if (ph === 'REGULAR_2') return `후반기 R${G.round}/18`;
     if (ph === 'PLAYOFFS') return `LCK PO${G.playoffs ? ` (${G.playoffs.stage})` : ''}`;
     if (ph === 'WORLDS') return `🏆 롤드컵${G.worlds ? ` (${G.worlds.stage})` : ''}`;
+    if (G.stove) return G.stove.day === 0 ? '스토브 D-1' : (G.stove.day >= 4 ? '스토브 마감일' : `스토브 Day ${G.stove.day}`);
     return '스토브리그';
   }
 
@@ -2120,10 +2145,246 @@
     showToast(`${getPhaseLabel()} 잔여 토너먼트 완료!`, 'success');
   }
 
-  // ---------- Offseason & Stove League ----------
+  // ---------- 5-Day Turn-Based Offseason & Stove League (D-1 -> Day 1~3 Bidding -> Day 4 Fire Sale) ----------
+  let nextBidUid = 1;
+  function getStoveBidFairPrice(p, years = 2) {
+    const base = getPrice(p);
+    const yrMult = years === 1 ? 0.85 : (years === 3 ? 1.25 : 1.0);
+    return Math.max(2, Math.round(base * yrMult));
+  }
+
+  function getDeadlineFaPrice(p) {
+    return Math.max(2, Math.round(getPrice(p) * 0.8));
+  }
+
+  function planAiDailyBids(day) {
+    if (!G || !G.stove) return;
+    const aiTeams = shuffle(G.teams.filter(t => !isHumanTeam(t.id)));
+    const aiBids = [];
+    const targetedByRole = {};
+
+    for (const t of aiTeams) {
+      // 1) Priority: fill empty starting roles first (domino pivot if missed yesterday!)
+      const emptyRoles = ROLES.filter(r => !t.roster.some(p => p.role === r));
+      let planned = 0;
+      for (const r of emptyRoles) {
+        if (planned >= 2) break;
+        const pool = G.freeAgents.filter(p => p.role === r).sort((a, b) => getOvr(b) - getOvr(a));
+        const pick = pool.find(p => getPrice(p) <= t.budget * 1.1) || pool[pool.length - 1];
+        if (!pick) continue;
+        const years = pick.age <= 24 ? (Math.random() < 0.5 ? 2 : 3) : (Math.random() < 0.6 ? 2 : 1);
+        const fair = getStoveBidFairPrice(pick, years);
+        const agg = day === 1 ? (1.02 + Math.random() * 0.22) : (0.95 + Math.random() * 0.20);
+        const amt = Math.min(Math.max(2, Math.floor(t.budget)), Math.max(2, Math.round(fair * agg)));
+        if (t.budget >= amt) {
+          aiBids.push({ teamId: t.id, playerId: pick.id, amount: amt, years });
+          planned++;
+          targetedByRole[pick.id] = (targetedByRole[pick.id] || 0) + 1;
+        }
+      }
+      // 2) Rich AI club chasing an S-tier FA upgrade on Day 1~2
+      if (planned === 0 && day <= 2 && t.budget >= 18) {
+        const starPool = G.freeAgents.filter(p => getOvr(p) >= 87).sort((a, b) => getOvr(b) - getOvr(a));
+        for (const star of starPool) {
+          const cur = getStarters(t)[star.role];
+          if (cur && getOvr(star) >= getOvr(cur) + 2 && t.budget >= getPrice(star)) {
+            const years = 2;
+            const fair = getStoveBidFairPrice(star, years);
+            const amt = Math.min(Math.floor(t.budget), Math.round(fair * (1.05 + Math.random() * 0.18)));
+            aiBids.push({ teamId: t.id, playerId: star.id, amount: amt, years });
+            break;
+          }
+        }
+      }
+    }
+    G.stove.aiBids = aiBids;
+  }
+
+  function generateStoveRumors(day) {
+    if (!G || !G.stove) return;
+    const rumors = [];
+    if (day === 0) {
+      const pending = (G.stove.pendingAiReleases || []).slice().sort((a, b) => b.ovr - a.ovr);
+      pending.slice(0, 3).forEach(x => {
+        rumors.push({ tag: '👀 썰', text: `관계자발: ${getTeam(x.teamId).short} ${x.name}(${x.role}·OVR ${x.ovr}), 원소속 재계약 난항… 내일 09시 FA 시장 출격 유력!`, hot: x.ovr >= 88 });
+      });
+      const richAi = G.teams.filter(t => !isHumanTeam(t.id)).sort((a, b) => b.budget - a.budget).slice(0, 2);
+      if (richAi.length) {
+        rumors.push({ tag: '💰 자금썰', text: `${richAi.map(t => t.short).join('·')}, 내일 FA 개장 맞춰 대형 실탄(${richAi[0].budget}억+) 장전 완료 소식!`, hot: false });
+      }
+      if (!rumors.length) rumors.push({ tag: '👀 썰', text: '각 구단 프런트, 내일 오전 9시 FA 시장 개장을 앞두고 물밑 접촉 본격화!', hot: false });
+    } else if (day >= 1 && day <= 3) {
+      // Group AI bids by player to surface real, actionable scouting rumors!
+      const byPid = {};
+      for (const b of (G.stove.aiBids || [])) {
+        if (!byPid[b.playerId]) byPid[b.playerId] = [];
+        byPid[b.playerId].push(b);
+      }
+      const entries = Object.entries(byPid).map(([pid, list]) => ({
+        p: G.freeAgents.find(x => x.id === pid), list
+      })).filter(x => x.p).sort((a, b) => (b.list.length * 4 + getOvr(b.p)) - (a.list.length * 4 + getOvr(a.p)));
+
+      entries.slice(0, 4).forEach(({ p, list }) => {
+        const topB = list.slice().sort((a, b) => b.amount - a.amount)[0];
+        const hintAmt = Math.max(2, Math.round((topB.amount * (0.9 + Math.random() * 0.14)) / 1));
+        if (list.length >= 2) {
+          const teamsTxt = list.slice(0, 3).map(x => getTeam(x.teamId).short).join('·');
+          rumors.push({ tag: '🔥 쟁탈전', text: `${teamsTxt}, FA ${p.name}(${p.role}·OVR ${getOvr(p)}) 두고 ${list.length}파전 격돌! 추정 오퍼 ~${hintAmt}억 이상!`, hot: true });
+        } else {
+          const tm = getTeam(topB.teamId);
+          rumors.push({ tag: '👀 썰', text: `${tm.short}, FA ${p.name}(${p.role}·OVR ${getOvr(p)})에게 약 ${hintAmt}억 규모 오퍼 준비 중이라는 소식!`, hot: getOvr(p) >= 88 });
+        }
+      });
+      if (day === 3) {
+        rumors.push({ tag: '⏰ 마감임박', text: '내일(Day 4)은 스토브리그 마감일! 미계약 FA 전 품목 -20% 막차 세일이 열립니다.', hot: false });
+      }
+      if (!rumors.length) {
+        const topFa = G.freeAgents.slice().sort((a, b) => getOvr(b) - getOvr(a))[0];
+        rumors.push({ tag: '👀 썰', text: topFa ? `FA ${topFa.name}(${topFa.role}·OVR ${getOvr(topFa)}) 행선지 초미의 관심사! 눈치싸움 지속 중.` : '시장 막바지, 각 구단 잔여 포지션 점검 중.', hot: false });
+      }
+    } else {
+      rumors.push({ tag: '🏷️ 마감세일', text: '스토브리그 최종 마감일! 남은 FA 선수 전원 시장가 -20% 할인가로 즉시 영입 가능합니다.', hot: true });
+    }
+    G.stove.rumors = rumors;
+  }
+
+  function resolveDailyBids() {
+    if (!G || !G.stove) return;
+    const allBids = [
+      ...(G.stove.bids || []).map(b => ({ ...b, isHuman: true })),
+      ...(G.stove.aiBids || []).map(b => ({ ...b, isHuman: false }))
+    ];
+    const byPid = {};
+    for (const b of allBids) {
+      if (!byPid[b.playerId]) byPid[b.playerId] = [];
+      byPid[b.playerId].push(b);
+    }
+
+    const officials = [];
+    const poChampId = G.playoffs?.championId || null;
+
+    for (const [pid, bidList] of Object.entries(byPid)) {
+      const p = G.freeAgents.find(x => x.id === pid);
+      if (!p) {
+        // Refund any stale human bids
+        bidList.filter(b => b.isHuman).forEach(b => {
+          const t = getTeam(b.teamId); if (t) t.budget = Math.round((t.budget + b.amount) * 10) / 10;
+        });
+        continue;
+      }
+
+      const scored = bidList.map(b => {
+        const team = getTeam(b.teamId);
+        const fair = getStoveBidFairPrice(p, b.years);
+        const ratio = b.amount / Math.max(1, fair);
+        const prestige = ((team?.fandom || 55) - 50) * 0.14 + (team?.id === poChampId ? 5.5 : 0);
+        const loyalBonus = p.loyaltyTeamId === team?.id ? 15 : (p.loyaltyTeamId ? -6 : 0);
+        const yearFit = (p.age >= 28 && b.years >= 2) ? 3.5 : (p.age <= 22 && b.years <= 2 ? 2.0 : 0);
+        const sc = ratio * 68 + prestige + loyalBonus + yearFit + Math.random() * 4.2;
+        return { b, team, fair, ratio, sc };
+      }).sort((a, b) => b.sc - a.sc);
+
+      const best = scored[0];
+      const minRatio = getOvr(p) >= 85 ? 0.78 : 0.68;
+      // Check if AI winner actually still has budget (multiple AI bids in same day)
+      const winnerValid = best && best.ratio >= minRatio && (best.b.isHuman || best.team.budget >= best.b.amount);
+
+      if (!winnerValid) {
+        // Player rejected lowball offers — refund all human bids
+        bidList.filter(b => b.isHuman).forEach(b => {
+          const t = getTeam(b.teamId); if (t) t.budget = Math.round((t.budget + b.amount) * 10) / 10;
+          officials.push({ tag: '💔 유찰', text: `${p.name}(${p.role}), ${t.short} 오퍼(${b.amount}억) 조건 미달로 거절 — 예약금 전액 환불`, mine: true });
+        });
+        continue;
+      }
+
+      const wTeam = best.team;
+      if (!best.b.isHuman) {
+        wTeam.budget = Math.max(2, Math.round((wTeam.budget - best.b.amount) * 10) / 10);
+      }
+      // Refund all losing human bids!
+      scored.slice(1).forEach(loser => {
+        if (loser.b.isHuman) {
+          loser.team.budget = Math.round((loser.team.budget + loser.b.amount) * 10) / 10;
+          officials.push({
+            tag: '💔 입찰패배',
+            text: `${loser.team.short}, ${p.name}(${p.role}) 쟁탈전 패배 (제시 ${loser.b.amount}억 → ${wTeam.short} ${best.b.amount}억에 영입) · 예약금 환불`,
+            mine: true
+          });
+        }
+      });
+
+      // Finalize transfer to winning club
+      G.freeAgents = G.freeAgents.filter(x => x.id !== p.id);
+      p.contract = best.b.years;
+      p.tenure = p.loyaltyTeamId === wTeam.id ? (p.tenure || 3) : 1;
+      const curS = wTeam.roster.find(x => x.role === p.role && x.isStarter);
+      if (!curS || getOvr(p) > getOvr(curS)) { if (curS) curS.isStarter = false; p.isStarter = true; }
+      else p.isStarter = false;
+      wTeam.roster.push(p);
+
+      const contestTxt = bidList.length >= 2 ? ` (${bidList.length}파전 승리!)` : '';
+      const entry = {
+        tag: '📜 오피셜',
+        text: `${wTeam.short}, FA ${p.name}(${p.role}·OVR ${getOvr(p)}) ${best.b.years}년 ${best.b.amount}억 영입 확정!${contestTxt}`,
+        mine: best.b.isHuman
+      };
+      officials.push(entry);
+      if (best.b.isHuman || getOvr(p) >= 85 || bidList.length >= 2) {
+        addNews('📜 오피셜', entry.text);
+      }
+    }
+
+    G.stove.officials = officials;
+    G.stove.bids = [];
+    G.stove.aiBids = [];
+  }
+
+  function fillRemainingAiRosters() {
+    const usedNames = () => new Set([
+      ...G.teams.flatMap(t => [...t.roster, ...(t.academy || [])].map(p => p.name)),
+      ...(G.intlTeams || []).flatMap(t => t.roster.map(p => p.name)),
+      ...G.freeAgents.map(p => p.name)
+    ]);
+    const aiTeams = shuffle(G.teams.filter(t => !isHumanTeam(t.id)));
+    for (const t of aiTeams) {
+      for (const r of ROLES) {
+        if (!t.roster.some(p => p.role === r)) {
+          const pool = G.freeAgents.filter(p => p.role === r).sort((a, b) => getOvr(b) - getOvr(a));
+          const pick = pool.find(p => getDeadlineFaPrice(p) <= t.budget) || pool[pool.length - 1];
+          if (pick) {
+            const fee = getDeadlineFaPrice(pick);
+            t.budget = Math.max(3, Math.round((t.budget - fee) * 10) / 10);
+            G.freeAgents = G.freeAgents.filter(x => x.id !== pick.id);
+            pick.isStarter = true; pick.contract = 2; pick.tenure = 1; t.roster.push(pick);
+            if (getOvr(pick) >= 84) addNews('마감영입', `${t.short}, 마감일 막차로 ${pick.name}(${r}·OVR ${getOvr(pick)}) 영입 (${fee}억).`);
+          } else {
+            const acad = (t.academy || []).filter(p => p.role === r).sort((a, b) => getOvr(b) - getOvr(a))[0];
+            if (acad) {
+              t.academy = t.academy.filter(x => x.id !== acad.id);
+              acad.isStarter = true; acad.contract = 3; acad.tenure = 1; t.roster.push(acad);
+              addNews('콜업', `${t.short}, 2군 유망주 ${acad.name}(${r}·OVR ${getOvr(acad)}) 1군 긴급 콜업!`);
+            } else {
+              const rookie = generateProspect(r, 'normal', usedNames());
+              rookie.isStarter = true; rookie.contract = 2; rookie.tenure = 1; t.roster.push(rookie);
+              addNews('신인콜업', `${t.short}, 육성군 신인 ${rookie.name}(${r}·OVR ${getOvr(rookie)}) 1군 등록.`);
+            }
+          }
+        }
+      }
+    }
+    // Guarantee at least 2 FA options per role on Day 4 so human managers are never soft-locked
+    for (const r of ROLES) {
+      while (G.freeAgents.filter(p => p.role === r).length < 2) {
+        G.freeAgents.push(generateProspect(r, 'normal', usedNames()));
+      }
+    }
+  }
+
   function enterOffseason() {
     G.phase = 'OFFSEASON';
     G.worldsPatch = null;
+    const preOvrs = Object.fromEntries(G.teams.map(t => [t.id, getTeamOvr(t)]));
     const po = G.playoffs;
     G.teams.forEach(t => {
       let prize = 8;
@@ -2172,41 +2433,138 @@
     G.freeAgents = G.freeAgents.filter(p => !(p.age >= 34 && getOvr(p) < 82));
     for (const r of ROLES) G.freeAgents.push(generateProspect(r, 'normal'), generateProspect(r, 'normal'));
 
+    // D-1: AI teams decide exclusive re-signs; un-resigned stars are queued to hit FA tomorrow (Day 1)!
+    const pendingAiReleases = [];
+    const d1Officials = [];
     const aiTeams = shuffle(G.teams.filter(t => !isHumanTeam(t.id)));
     for (const t of aiTeams) {
       const expired = t.roster.filter(p => p.contract <= 0);
       for (const p of expired) {
         const isLoyal = p.loyaltyTeamId === t.id;
         const cost = Math.max(2, Math.round(getResignCost(p, 2) * (isLoyal ? 0.8 : 1.0)));
-        const keepProb = isLoyal ? 0.92 : 0.55;
+        const keepProb = isLoyal ? 0.90 : 0.52;
         if (Math.random() < keepProb && t.budget >= cost) {
           t.budget = Math.round((t.budget - cost) * 10) / 10;
           p.contract = isLoyal ? 2 + Math.floor(Math.random() * 2) : 1 + Math.floor(Math.random() * 3);
+          if (getOvr(p) >= 87) d1Officials.push({ tag: '📜 재계약', text: `${t.short}, ${p.name}(${p.role}·OVR ${getOvr(p)})와 ${p.contract}년 잔류 합의!`, mine: false });
         } else {
-          t.roster = t.roster.filter(x => x.id !== p.id); p.isStarter = false; p.contract = 0; p.tenure = 0; G.freeAgents.push(p);
-          if (getOvr(p) >= 87) addNews('FA 대어', `${t.short} ${p.name}(${p.role}, OVR ${getOvr(p)}), 계약 만료로 FA 시장 진출!`);
+          pendingAiReleases.push({ teamId: t.id, playerId: p.id, name: p.name, role: p.role, ovr: getOvr(p) });
         }
       }
     }
-    for (const t of aiTeams) {
-      for (const r of ROLES) {
-        if (!t.roster.some(p => p.role === r)) {
-          const pool = G.freeAgents.filter(p => p.role === r).sort((a, b) => getOvr(b) - getOvr(a));
-          const pick = pool.find(p => getPrice(p) <= t.budget) || pool[pool.length - 1];
-          if (pick) {
-            t.budget = Math.max(5, Math.round((t.budget - getPrice(pick)) * 10) / 10);
-            G.freeAgents = G.freeAgents.filter(x => x.id !== pick.id);
-            pick.isStarter = true; pick.contract = 2; pick.tenure = 1; t.roster.push(pick);
-            if (getOvr(pick) >= 85) addNews('스토브리그', `${t.short}, FA ${pick.name}(${r}, OVR ${getOvr(pick)}) 영입!`);
-          }
-        }
-      }
-    }
+
+    G.stove = {
+      day: 0, // D-1: Exclusive Re-sign Eve
+      bids: [], aiBids: [], pendingAiReleases,
+      rumors: [], officials: d1Officials, preOvrs
+    };
+    generateStoveRumors(0);
     G.managers.forEach(m => { m.scoutDone = false; });
     generateAcademyOffers(true);
     activeTab = 'home';
     saveGame(); render();
-    showToast(`${G.season} 스토브리그 오픈! 계약 정산 및 아카데미/FA 정비를 진행하세요.`, 'success');
+    showToast(`${G.season} 스토브리그 D-1 개막! 원소속 우선 재계약 후 내일 FA 시장이 열립니다.`, 'success');
+  }
+
+  function advanceStoveDay() {
+    if (!G || G.phase !== 'OFFSEASON' || !G.stove) return;
+    const st = G.stove;
+    if (st.day >= 4) return;
+
+    if (st.day === 0) {
+      // D-1 -> Day 1: Release all un-resigned expired players (AI + Human) into the FA market!
+      const releasedStars = [];
+      for (const rel of (st.pendingAiReleases || [])) {
+        const t = getTeam(rel.teamId);
+        const p = t?.roster.find(x => x.id === rel.playerId);
+        if (p) {
+          t.roster = t.roster.filter(x => x.id !== p.id);
+          p.isStarter = false; p.contract = 0; p.tenure = 0;
+          G.freeAgents.push(p);
+          if (getOvr(p) >= 86) releasedStars.push(`${t.short} ${p.name}(${p.role}·${getOvr(p)})`);
+        }
+      }
+      st.pendingAiReleases = [];
+      for (const mg of G.managers) {
+        const t = getTeam(mg.teamId);
+        const expired = t.roster.filter(p => p.contract <= 0);
+        for (const p of expired) {
+          t.roster = t.roster.filter(x => x.id !== p.id);
+          p.isStarter = false; p.contract = 0; p.tenure = 0;
+          G.freeAgents.push(p);
+          addNews('FA 공시', `${t.short} ${p.name}(${p.role}), 계약 만료로 FA 시장 자동 등록.`);
+        }
+      }
+      st.day = 1;
+      st.officials = releasedStars.length
+        ? [{ tag: '🚨 FA 개장', text: `09:00 FA 시장 공식 개장! 주요 매물: ${releasedStars.slice(0, 5).join(', ')}`, mine: false }]
+        : [{ tag: '🚨 FA 개장', text: '09:00 FA 시장 공식 개장! 원하는 FA에게 입찰서를 제출하세요.', mine: false }];
+      if (releasedStars.length) addNews('🚨 FA 개장', `FA 대어 출격: ${releasedStars.slice(0, 4).join(', ')}!`);
+      planAiDailyBids(1);
+      generateStoveRumors(1);
+      saveGame(); render();
+      showToast('🌅 Day 1 FA 시장 개장! 썰을 확인하고 입찰서를 제출하세요!', 'success');
+      return;
+    }
+
+    // Day 1~3 -> Next Day: Resolve simultaneous human + AI bids!
+    resolveDailyBids();
+    st.day++;
+    if (st.day <= 3) {
+      planAiDailyBids(st.day);
+      generateStoveRumors(st.day);
+      if (st.day === 2) generateAcademyOffers(true);
+      showToast(`Day ${st.day} 개표 완료! 오피셜 속보와 새로운 썰을 확인하세요.`, 'success');
+    } else {
+      // Day 4: Deadline Day (-20% Fire Sale & AI completes rosters)
+      fillRemainingAiRosters();
+      generateStoveRumors(4);
+      showToast('🏷️ Day 4 마감일! 잔여 FA -20% 막차 세일이 열렸습니다.', 'success');
+    }
+    saveGame(); render();
+  }
+
+  function showPreseasonPowerRankingsModal(preOvrs) {
+    const rows = G.teams.map(t => {
+      const cur = getTeamOvr(t);
+      const prev = preOvrs?.[t.id] ?? cur;
+      return { t, cur, prev, diff: cur - prev };
+    }).sort((a, b) => b.cur - a.cur);
+    const biggestWinner = rows.slice().sort((a, b) => b.diff - a.diff)[0];
+    openModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <b style="font-size:15px;">📊 ${G.season} 프리시즌 파워랭킹 & 스토브리그 평가</b>
+        <button onclick="window._app.closeModal()" class="muted">닫기</button>
+      </div>
+      ${biggestWinner && biggestWinner.diff > 0 ? `
+        <div class="subcard" style="border-color:var(--ok,#22c55e);font-size:12px;">
+          <b class="c-success">🏆 스토브리그 최대 승자: ${biggestWinner.t.name}</b>
+          <span class="mono" style="margin-left:6px;font-weight:800;">OVR ${biggestWinner.prev} → ${biggestWinner.cur} (+${biggestWinner.diff})</span>
+        </div>
+      ` : ''}
+      <div style="display:flex;flex-direction:column;gap:4px;max-height:54vh;overflow-y:auto;">
+        ${rows.map((r, i) => {
+          const mg = getManagerByTeam(r.t.id);
+          return `
+            <div class="subcard" style="padding:5px 8px;display:flex;justify-content:space-between;align-items:center;font-size:12px;${mg ? 'border-color:var(--pri,#3b82f6);' : ''}">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="mono ${i < 4 ? 'c-primary' : 'muted'}" style="width:18px;font-weight:900;">${i + 1}위</span>
+                <span class="team-dot" style="background:${r.t.color};"></span>
+                <b>${r.t.short}</b>
+                ${mg ? `<span class="badge ${mg.id === 'P1' ? 'badge-p1' : 'badge-p2'}" style="padding:0 5px;">${mg.id}</span>` : ''}
+              </div>
+              <div class="mono" style="display:flex;gap:8px;align-items:center;">
+                <b class="${ovrCls(r.cur)}">OVR ${r.cur}</b>
+                <span class="${r.diff > 0 ? 'c-success' : (r.diff < 0 ? 'c-err' : 'muted')}" style="width:38px;text-align:right;font-weight:800;">${r.diff > 0 ? `+${r.diff}↑` : (r.diff < 0 ? `${r.diff}↓` : '±0')}</span>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button onclick="window._app.closeModal()" class="btn btn-primary">🏆 ${G.season} LCK 컵 출격! →</button>
+      </div>
+    `);
   }
 
   function getUnresolvedExpirations() {
@@ -2221,6 +2579,10 @@
   }
 
   function startNextSeason() {
+    if (G.stove && G.stove.day < 4) {
+      showToast('스토브리그 마감일(Day 4)까지 진행한 뒤 새 시즌을 개막할 수 있습니다!', 'error');
+      return;
+    }
     const issues = getUnresolvedExpirations();
     if (issues.length) {
       const f = issues[0];
@@ -2233,17 +2595,18 @@
         if (!t.roster.some(p => p.role === r && p.isStarter)) { const c = t.roster.find(p => p.role === r); if (c) c.isStarter = true; }
       }
     }
+    const preOvrs = G.stove?.preOvrs || null;
     const prevOrder = getSortedStandings().map(t => t.id);
     G.season++;
     const nextMeta = pickRandomMeta(G.seasonMeta);
     G.seasonMeta = nextMeta.id;
     G.round = 1;
+    G.stove = null;
     G.lckCup = null; G.roadToMsi = null; G.msi = null; G.playoffs = null; G.worlds = null; G.worldsPatch = null;
     G.seasonTrophies = { lckCup: null, msi: null, lck: null, worlds: null };
     G.managers.forEach(m => { m.prep = 'NONE'; m.weekDone = false; m.scoutDone = false; m.weekSummary = ''; m.indivPlan = {}; });
     G.teams.forEach(t => { t.wins = 0; t.losses = 0; t.setWins = 0; t.setLosses = 0; t.form = []; });
     G.schedule = generateSchedule(G.teams);
-    // Start new season with LCK Cup seeded by previous season's final standings
     G.phase = 'LCK_CUP';
     G.lckCup = {
       stage: 'PI', seeds: prevOrder,
@@ -2263,6 +2626,7 @@
     activeTab = 'home';
     saveGame(); render();
     showToast(`${G.season} 시즌 LCK 컵 개막! 새 메타: ${nextMeta.short}`, 'success');
+    if (preOvrs) showPreseasonPowerRankingsModal(preOvrs);
   }
 
   // ---------- Authentic LCK 5-Ban (20-Step) Draft ----------
@@ -3433,27 +3797,116 @@
 
     let matchCenterHtml = '';
     if (G.phase === 'OFFSEASON') {
+      const st = G.stove || { day: 4, bids: [], aiBids: [], pendingAiReleases: [], rumors: [], officials: [] };
+      const day = st.day;
       const expiring = myTeam.roster.filter(p => p.contract <= 0);
       const missingRoles = ROLES.filter(r => !myTeam.roster.some(p => p.role === r));
+      const myBids = (st.bids || []).filter(b => b.teamId === myTeam.id);
+      const rivalBidsCnt = (st.bids || []).filter(b => b.teamId !== myTeam.id).length;
+      const daySteps = [
+        { d: 0, lbl: 'D-1 우선재계약' },
+        { d: 1, lbl: 'Day 1 FA개장' },
+        { d: 2, lbl: 'Day 2 쟁탈전' },
+        { d: 3, lbl: 'Day 3 도미노' },
+        { d: 4, lbl: 'Day 4 마감세일' }
+      ];
+      const daySubtitle = day === 0
+        ? '원소속 만료 선수 우선 재계약 전야제! 내일(Day 1) 개장 시 미재계약 만료 선수는 전원 FA 시장에 자동 등록됩니다.'
+        : (day <= 3
+          ? '실시간 썰·루머를 보고 FA 시장에서 입찰서를 제출하세요 (일일 최대 3건). 다음 날 진행 시 AI·2P 구단과 동시 개표됩니다!'
+          : '스토브리그 최종 마감일! 남은 FA 전원 -20% 막차 세일 진행 중. 5포지션을 완성하고 새 시즌을 개막하세요!');
+      const primaryBtn = day === 0
+        ? `<button onclick="window._app.advanceStoveDay()" class="btn btn-primary">🌅 Day 1 FA 시장 개장 →</button>`
+        : (day <= 3
+          ? `<button onclick="window._app.advanceStoveDay()" class="btn btn-primary">📨 Day ${day + 1} 개표 &amp; 진행 →</button>`
+          : `<button onclick="window._app.startNextSeason()" class="btn btn-ok">🚀 ${G.season + 1} 시즌 개막 (파워랭킹) →</button>`);
+
       matchCenterHtml = `
         <div class="card" style="display:flex;flex-direction:column;gap:10px;">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
             <div>
-              <span class="badge badge-p2">${G.season} 스토브리그 진행 중</span>
-              <h2 style="margin:5px 0 2px;font-size:16px;font-weight:900;">계약 정산 · 아카데미 콜업 · FA 영입 후 ${G.season + 1} LCK 컵 개막!</h2>
-              <div class="muted" style="font-size:12px;">다음 시즌 개막 시 새로운 패치 메타가 적용되고 스폰서를 다시 선택합니다.</div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="badge badge-p2">${G.season} 스토브리그</span>
+                <span class="badge badge-p1">${getStoveDayLabel(day)}</span>
+                <span class="mono c-warn" style="font-size:12px;font-weight:800;">${myTeam.short} 예산 ${myTeam.budget}억</span>
+              </div>
+              <h2 style="margin:5px 0 2px;font-size:15px;font-weight:900;">${day === 0 ? '🔥 FA 개장 전야제 — 원소속 우선 재계약 & 찌라시 확인' : (day <= 3 ? `💼 FA 동시 입찰 라운드 (Day ${day}/3)` : '🏷️ 최종 마감일 — 잔여 FA -20% 막차 세일!')}</h2>
+              <div class="muted" style="font-size:12px;">${daySubtitle}</div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button onclick="window._app.setTab('club')" class="btn btn-sec">🏢 아카데미·시설</button>
-              <button onclick="window._app.setTab('market')" class="btn btn-sec">💼 FA 시장</button>
-              <button onclick="window._app.startNextSeason()" class="btn btn-primary">${G.season + 1} 시즌 개막 →</button>
+              <button onclick="window._app.setTab('market')" class="btn btn-sec">💼 FA 시장${day >= 1 && day <= 3 ? ` (입찰 ${myBids.length}/3)` : ''}</button>
+              ${primaryBtn}
             </div>
           </div>
 
+          <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;">
+            ${daySteps.map(s => {
+              const isCur = s.d === day, isDone = s.d < day;
+              return `
+                <div style="padding:5px 6px;border-radius:7px;text-align:center;font-size:11px;font-weight:800;border:1px solid ${isCur ? 'var(--pri,#3b82f6)' : 'var(--sub-brd,#222c3c)'};background:${isCur ? 'rgba(59,130,246,0.18)' : (isDone ? 'rgba(34,197,94,0.10)' : 'var(--sub-bg,#1c2432)')};color:${isCur ? 'var(--pri,#60a5fa)' : (isDone ? 'var(--ok,#22c55e)' : 'var(--muted,#94a3b8)')};">
+                  ${isDone ? '✓ ' : (isCur ? '● ' : '')}${s.lbl}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="grid-2">
+            <div class="subcard" style="display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <b style="font-size:12px;">👀 실시간 스토브 썰 · 찌라시</b>
+                <span class="muted" style="font-size:11px;">스카우팅 첩보</span>
+              </div>
+              ${(st.rumors || []).length ? (st.rumors || []).map(r => `
+                <div style="padding:5px 7px;border-radius:6px;background:var(--card-bg,#151b24);border-left:3px solid ${r.hot ? '#f59e0b' : '#3b82f6'};font-size:12px;line-height:1.4;">
+                  <span class="badge ${r.hot ? 'badge-derby' : 'badge-sec'}" style="padding:0 5px;margin-right:4px;">${r.tag}</span>${r.text}
+                </div>
+              `).join('') : `<div class="muted" style="font-size:12px;">포착된 신규 썰이 없습니다.</div>`}
+            </div>
+
+            <div class="subcard" style="display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <b style="font-size:12px;">📜 오피셜 · 개표 속보</b>
+                <span class="muted" style="font-size:11px;">${day === 0 ? '원소속 재계약' : `Day ${day} 확정`}</span>
+              </div>
+              ${(st.officials || []).length ? (st.officials || []).slice(0, 7).map(o => `
+                <div style="padding:5px 7px;border-radius:6px;background:var(--card-bg,#151b24);border-left:3px solid ${o.mine ? '#22c55e' : '#64748b'};font-size:12px;line-height:1.4;">
+                  <span class="badge ${o.mine ? 'badge-p1' : 'badge-sec'}" style="padding:0 5px;margin-right:4px;">${o.tag}</span>${o.text}
+                </div>
+              `).join('') : `<div class="muted" style="font-size:12px;">아직 확정된 이적 오피셜이 없습니다.</div>`}
+            </div>
+          </div>
+
+          ${day >= 1 && day <= 3 ? `
+            <div class="subcard" style="border:1px solid var(--pri,#3b82f6);display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <b style="font-size:12px;">📨 ${myTeam.short} 제출 입찰서 (${myBids.length}/3건)</b>
+                  ${G.mode === '2P' && rivalBidsCnt > 0 ? `<span class="badge badge-p2">🔒 상대 감독 ${rivalBidsCnt}건 비공개 입찰 대기 중</span>` : ''}
+                </div>
+                <button onclick="window._app.setTab('market')" class="btn btn-primary btn-sm">💼 FA 시장 입찰 →</button>
+              </div>
+              ${myBids.length ? myBids.map(b => `
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:5px 7px;border-radius:6px;background:var(--card-bg,#151b24);font-size:12px;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span class="badge" style="background:${ROLE_COLOR[b.role]};color:#fff;padding:1px 5px;">${b.role}</span>
+                    <b>${b.playerName}</b>
+                    <span class="mono ${ovrCls(b.ovr)}" style="font-weight:800;">OVR ${b.ovr}</span>
+                    <span class="mono c-warn" style="font-weight:800;">${b.years}년 · ${b.amount}억 (예약됨)</span>
+                  </div>
+                  <div style="display:flex;gap:4px;">
+                    <button onclick="window._app.openStoveBidModal('${b.playerId}')" class="btn btn-sec btn-sm">수정</button>
+                    <button onclick="window._app.cancelStoveBid('${b.id}')" class="btn btn-danger btn-sm">취소·환불</button>
+                  </div>
+                </div>
+              `).join('') : `<div class="muted" style="font-size:12px;">제출한 입찰서가 없습니다. [💼 FA 시장]에서 원하는 선수에게 입찰하거나 바로 개표 진행을 누르세요.</div>`}
+            </div>
+          ` : ''}
+
           ${expiring.length ? `
             <div class="subcard" style="border:1.5px solid var(--err,#ef4444);display:flex;flex-direction:column;gap:7px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;">
-                <b class="c-err">⚠️ ${myTeam.short} 계약 만료 선수 (${expiring.length}명)</b>
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                <b class="c-err">⚠️ ${myTeam.short} 계약 만료 선수 (${expiring.length}명)${day === 0 ? ' — D-1 종료 시 미재계약 선수 자동 FA 등록' : ''}</b>
                 <span class="mono c-warn" style="font-weight:800;">예산 ${myTeam.budget}억</span>
               </div>
               ${expiring.map(p => {
@@ -3472,7 +3925,7 @@
                     <div style="display:flex;gap:4px;flex-wrap:wrap;">
                       ${blocked
                         ? `<span class="badge badge-exp">협상 결렬됨</span>`
-                        : `<button onclick="window._app.openNegotiation('RESIGN_OFFSEASON','${p.id}')" class="btn btn-primary btn-sm">🤝 재계약 협상</button>`}
+                        : `<button onclick="window._app.openNegotiation('RESIGN_OFFSEASON','${p.id}')" class="btn btn-primary btn-sm">🤝 우선 재계약</button>`}
                       <button onclick="window._app.letWalkExpired('${p.id}')" class="btn btn-danger btn-sm">FA 방출</button>
                     </div>
                   </div>
@@ -3483,8 +3936,8 @@
 
           ${missingRoles.length ? `
             <div class="subcard" style="border:1.5px solid var(--wrn,#f59e0b);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span class="c-warn" style="font-weight:800;">⚠️ ${myTeam.short} 빈 포지션: ${missingRoles.join(', ')} — FA 영입 또는 아카데미 콜업이 필요합니다.</span>
-              <button onclick="window._app.setTab('market')" class="btn btn-warn btn-sm">FA 영입 →</button>
+              <span class="c-warn" style="font-weight:800;">⚠️ ${myTeam.short} 빈 포지션: ${missingRoles.join(', ')} — ${day === 0 ? '내일 Day 1 FA 개장 또는 아카데미 콜업으로 보강하세요.' : 'FA 영입 또는 아카데미 콜업이 필요합니다.'}</span>
+              <button onclick="window._app.setTab('market')" class="btn btn-warn btn-sm">FA 시장 →</button>
             </div>
           ` : ''}
         </div>
@@ -4159,6 +4612,43 @@
     }
     const tgtTeam = getTeam(tradeTargetTeamId), is2PTrade = isHumanTeam(tgtTeam.id);
     const faList = G.freeAgents.filter(p => marketRoleFilter === 'ALL' || p.role === marketRoleFilter).sort((a, b) => getOvr(b) - getOvr(a));
+    const isStove = G.phase === 'OFFSEASON' && !!G.stove;
+    const stDay = isStove ? G.stove.day : -1;
+    const myStoveBids = isStove ? (G.stove.bids || []).filter(b => b.teamId === myTeam.id) : [];
+    const pendingStars = isStove && stDay === 0
+      ? (G.stove.pendingAiReleases || []).slice().sort((a, b) => b.ovr - a.ovr).slice(0, 6)
+      : [];
+
+    const stoveBannerHtml = !isStove ? '' : (stDay === 0 ? `
+      <div class="subcard" style="border:1px solid var(--wrn,#f59e0b);display:flex;flex-direction:column;gap:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <b class="c-warn" style="font-size:12px;">🔒 FA 시장 개장 D-1 — 내일 오전 9시(Day 1) 정식 개장합니다!</b>
+          <button onclick="window._app.setTab('home')" class="btn btn-primary btn-sm">🏠 홈(재계약·개장) →</button>
+        </div>
+        ${pendingStars.length ? `
+          <div style="font-size:11px;">
+            <span class="muted">👀 내일 FA 출격 유력 (찌라시 포착): </span>
+            ${pendingStars.map(x => `<span class="badge badge-sec" style="margin:2px 3px 0 0;">${x.role} ${x.name}(${x.ovr})</span>`).join('')}
+          </div>
+        ` : `<div class="muted" style="font-size:11px;">오늘은 원소속 우선 재계약 전야제입니다. 내일 Day 1 개장 후 입찰서를 제출할 수 있습니다.</div>`}
+      </div>
+    ` : (stDay <= 3 ? `
+      <div class="subcard" style="border:1px solid var(--pri,#3b82f6);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <div style="font-size:12px;">
+          <b class="c-primary">📨 스토브 Day ${stDay}/3 동시 입찰 라운드</b>
+          <span class="muted" style="margin-left:6px;">내 입찰 ${myStoveBids.length}/3건 · 낙찰 실패·유찰 시 예약금 100% 환불</span>
+        </div>
+        <button onclick="window._app.setTab('home')" class="btn btn-primary btn-sm">🏠 홈(개표 진행) →</button>
+      </div>
+    ` : `
+      <div class="subcard" style="border:1px solid var(--ok,#22c55e);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <div style="font-size:12px;">
+          <b class="c-success">🏷️ Day 4 최종 마감일 — 잔여 FA 전 품목 -20% 막차 세일!</b>
+          <span class="muted" style="margin-left:6px;">협상 없이 할인가로 즉시 영입(2년 계약) 가능합니다.</span>
+        </div>
+        <button onclick="window._app.setTab('home')" class="btn btn-ok btn-sm">🚀 시즌 개막 →</button>
+      </div>
+    `));
 
     return `
       <div class="card" style="display:flex;flex-direction:column;gap:10px;">
@@ -4172,6 +4662,7 @@
         </div>
 
         ${marketSubTab === 'fa' ? `
+          ${stoveBannerHtml}
           <div style="display:flex;gap:5px;flex-wrap:wrap;">
             ${['ALL', ...ROLES].map(r => `<button onclick="window._app.setMarketRole('${r}')" class="btn btn-sm ${marketRoleFilter === r ? 'btn-primary' : 'btn-sec'}">${r === 'ALL' ? '전체' : r}</button>`).join('')}
           </div>
@@ -4181,24 +4672,64 @@
               const bKey = `${G.season}_${G.phase}_${myTeam.id}`;
               const blocked = p.negBlockedKey === bKey;
               const loyalTm = p.loyaltyTeamId ? getTeam(p.loyaltyTeamId) : null;
+              const aiCnt = (isStove && stDay >= 1 && stDay <= 3)
+                ? (G.stove.aiBids || []).filter(b => b.playerId === p.id).length
+                : 0;
+              const myBid = (isStove && stDay >= 1 && stDay <= 3)
+                ? myStoveBids.find(b => b.playerId === p.id)
+                : null;
+              const heatBadge = aiCnt >= 2
+                ? `<span class="badge badge-derby" style="padding:1px 5px;">🔥 복수구단 관심</span>`
+                : (aiCnt === 1 ? `<span class="badge badge-p2" style="padding:1px 5px;">👀 접촉설</span>` : '');
+
+              let footerHtml = '';
+              if (isStove && stDay === 0) {
+                footerHtml = `
+                  <span class="mono c-warn" style="font-weight:800;">시장가 ~${pr}억</span>
+                  <span class="badge badge-sec">🔒 Day 1 개장</span>
+                `;
+              } else if (isStove && stDay >= 1 && stDay <= 3) {
+                footerHtml = myBid ? `
+                  <span class="mono c-success" style="font-weight:800;">✅ ${myBid.years}년 ${myBid.amount}억</span>
+                  <div style="display:flex;gap:4px;">
+                    <button onclick="window._app.openStoveBidModal('${p.id}')" class="btn btn-sec btn-sm">수정</button>
+                    <button onclick="window._app.cancelStoveBid('${myBid.id}')" class="btn btn-danger btn-sm">취소</button>
+                  </div>
+                ` : `
+                  <span class="mono c-warn" style="font-weight:800;">시장가 ~${pr}억</span>
+                  <button onclick="window._app.openStoveBidModal('${p.id}')" class="btn btn-primary btn-sm">📨 입찰서 제출</button>
+                `;
+              } else if (isStove && stDay >= 4) {
+                const salePr = getDeadlineFaPrice(p);
+                footerHtml = `
+                  <span class="mono" style="font-size:12px;"><s class="muted">${pr}억</s> <b class="c-success">${salePr}억</b></span>
+                  <button onclick="window._app.quickSignDeadlineFa('${p.id}')" ${myTeam.budget < salePr ? 'disabled' : ''} class="btn btn-ok btn-sm">⚡ 막차 영입</button>
+                `;
+              } else {
+                footerHtml = `
+                  <span class="mono c-warn" style="font-weight:800;">시장가 ~${pr}억</span>
+                  ${blocked
+                    ? `<span class="badge badge-exp">협상 결렬</span>`
+                    : `<button onclick="window._app.openNegotiation('SIGN_FA','${p.id}')" class="btn btn-primary btn-sm">🤝 영입 협상</button>`}
+                `;
+              }
+
               return `
-                <div class="subcard" style="display:flex;flex-direction:column;justify-content:space-between;gap:6px;">
+                <div class="subcard" style="display:flex;flex-direction:column;justify-content:space-between;gap:6px;${myBid ? 'border-color:var(--ok,#22c55e);' : ''}">
                   <div>
                     <div style="display:flex;justify-content:space-between;align-items:center;">
                       <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                         <span class="badge" style="background:${ROLE_COLOR[p.role]};color:#fff;padding:1px 5px;">${p.role}</span>
                         <b>${p.name}</b><span class="muted">${p.age}세</span>
                         ${loyalTm ? `<span class="badge badge-loyalty" style="padding:1px 5px;">🏠 ${loyalTm.short}</span>` : ''}
+                        ${heatBadge}
                       </div>
                       <span class="mono ${ovrCls(o)}" style="font-weight:900;font-size:15px;">${o}</span>
                     </div>
                     <div class="mono muted" style="font-size:12px;margin-top:4px;">라${p.lan} 피${p.mec} 운${p.mac} 팀${p.syn} 클${p.clu}</div>
                   </div>
-                  <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--sub-brd,#222c3c);padding-top:6px;">
-                    <span class="mono c-warn" style="font-weight:800;">시장가 ~${pr}억</span>
-                    ${blocked
-                      ? `<span class="badge badge-exp">협상 결렬</span>`
-                      : `<button onclick="window._app.openNegotiation('SIGN_FA','${p.id}')" class="btn btn-primary btn-sm">🤝 영입 협상</button>`}
+                  <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--sub-brd,#222c3c);padding-top:6px;gap:6px;">
+                    ${footerHtml}
                   </div>
                 </div>
               `;
@@ -5002,6 +5533,72 @@
   }
 
   let pendingTradeCounter = null;
+  let stoveBidDraft = null;
+
+  function renderStoveBidModal() {
+    if (!stoveBidDraft || !G || G.phase !== 'OFFSEASON' || !G.stove) return;
+    const d = stoveBidDraft;
+    const team = getTeam(d.teamId);
+    const p = G.freeAgents.find(x => x.id === d.pid);
+    if (!team || !p) { stoveBidDraft = null; closeModal(); return; }
+    const availBudget = Math.round((team.budget + (d.existingAmount || 0)) * 10) / 10;
+    const fair = getStoveBidFairPrice(p, d.years);
+    const aiCnt = (G.stove.aiBids || []).filter(b => b.playerId === p.id).length;
+    const loyalHere = p.loyaltyTeamId === team.id;
+    const loyalOther = p.loyaltyTeamId && p.loyaltyTeamId !== team.id ? getTeam(p.loyaltyTeamId) : null;
+    const heatHtml = aiCnt >= 2
+      ? `<span class="badge badge-derby">🔥 복수 구단 쟁탈전 유력! (시장가 이상 오퍼 권장)</span>`
+      : (aiCnt === 1 ? `<span class="badge badge-p2">👀 타 구단 접촉설 포착됨</span>` : `<span class="badge badge-sec">❄️ 뚜렷한 경쟁 루머 없음</span>`);
+
+    openModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span class="badge" style="background:${ROLE_COLOR[p.role]};color:#fff;">${p.role}</span>
+          <b style="font-size:15px;">📨 ${p.name} FA 입찰서 (Day ${G.stove.day})</b>
+        </div>
+        <button onclick="window._app.closeModal()" class="muted">취소</button>
+      </div>
+
+      <div class="subcard" style="display:flex;flex-direction:column;gap:5px;font-size:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;">
+          <div>
+            <span class="mono ${ovrCls(getOvr(p))}" style="font-weight:900;font-size:14px;">OVR ${getOvr(p)}</span>
+            <span class="muted"> · ${p.age}세 · 라${p.lan} 피${p.mec} 운${p.mac} 팀${p.syn} 클${p.clu}</span>
+          </div>
+          ${loyalHere ? `<span class="badge badge-loyalty">🏠 우리 구단 프랜차이즈 우대!</span>` : (loyalOther ? `<span class="badge badge-sec">🏠 ${loyalOther.short} 출신</span>` : '')}
+        </div>
+        <div>${heatHtml}</div>
+      </div>
+
+      <div class="subcard" style="display:flex;flex-direction:column;gap:8px;font-size:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b>계약 기간 선택</b>
+          <div style="display:flex;gap:5px;">
+            ${[1, 2, 3].map(y => `<button onclick="window._app.setStoveBidYears(${y})" class="btn btn-sm ${d.years === y ? 'btn-primary' : 'btn-sec'}">${y}년</button>`).join('')}
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <div>
+            <b>입찰 금액</b>
+            <span class="muted mono" style="margin-left:5px;">(적정 시장가 ~${fair}억)</span>
+          </div>
+          <span class="mono c-warn" style="font-size:16px;font-weight:900;">${d.amount}억</span>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;">
+          ${[-5, -2, -1, 1, 2, 5].map(delta => `<button onclick="window._app.adjStoveBidAmount(${delta})" class="btn btn-sec btn-sm">${delta > 0 ? `+${delta}` : delta}억</button>`).join('')}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;">
+          <span class="muted">가용 예산: <b class="mono c-warn">${availBudget}억</b></span>
+          <span class="muted">낙찰 실패·유찰 시 100% 환불</span>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:6px;">
+        <button onclick="window._app.closeModal()" class="btn btn-sec">닫기</button>
+        <button onclick="window._app.submitStoveBid()" ${availBudget < d.amount ? 'disabled' : ''} class="btn btn-primary">📨 ${d.existingBidId ? '입찰서 수정 제출' : '입찰서 제출'} (${d.amount}억 예약)</button>
+      </div>
+    `);
+  }
 
   // ---------- Public Controller ----------
   window._app = {
@@ -5334,6 +5931,7 @@
     startWorlds() { startWorlds(); },
     showWorldsPatch() { showWorldsPatchModal(); },
     enterOffseason() { enterOffseason(); },
+    advanceStoveDay() { advanceStoveDay(); },
     startNextSeason() { startNextSeason(); },
 
     // Contracts
@@ -5424,6 +6022,117 @@
     setMarketSubTab(sub) { marketSubTab = sub; render(); },
     setMarketRole(r) { marketRoleFilter = r; render(); },
     setTradeTeam(tid) { tradeTargetTeamId = tid; render(); },
+    openStoveBidModal(pid) {
+      if (!G || G.phase !== 'OFFSEASON' || !G.stove || G.stove.day < 1 || G.stove.day > 3) {
+        showToast('입찰은 스토브리그 Day 1~3 기간에만 제출할 수 있습니다.', 'error'); return;
+      }
+      const mg = getActiveManager(), team = getTeam(mg.teamId);
+      const p = G.freeAgents.find(x => x.id === pid);
+      if (!p) { showToast('이미 계약이 완료된 선수입니다.', 'error'); return; }
+      const myBids = (G.stove.bids || []).filter(b => b.teamId === team.id);
+      const existing = myBids.find(b => b.playerId === pid);
+      if (!existing && myBids.length >= 3) {
+        showToast('하루 최대 3건까지만 동시 입찰할 수 있습니다! 기존 입찰을 취소한 뒤 진행하세요.', 'error'); return;
+      }
+      const avail = Math.round((team.budget + (existing ? existing.amount : 0)) * 10) / 10;
+      if (avail < 2) { showToast('입찰에 필요한 최소 예산(2억)이 부족합니다.', 'error'); return; }
+      const years = existing ? existing.years : 2;
+      const fair = getStoveBidFairPrice(p, years);
+      const defaultAmt = existing ? existing.amount : Math.min(Math.max(2, Math.floor(avail)), fair);
+      stoveBidDraft = {
+        pid, teamId: team.id, managerId: mg.id, years,
+        amount: Math.max(2, defaultAmt),
+        existingBidId: existing ? existing.id : null,
+        existingAmount: existing ? existing.amount : 0
+      };
+      renderStoveBidModal();
+    },
+    setStoveBidYears(y) {
+      if (!stoveBidDraft) return;
+      const team = getTeam(stoveBidDraft.teamId);
+      const p = G.freeAgents.find(x => x.id === stoveBidDraft.pid);
+      if (!team || !p) return;
+      stoveBidDraft.years = y;
+      const avail = Math.max(2, Math.floor(team.budget + (stoveBidDraft.existingAmount || 0)));
+      stoveBidDraft.amount = Math.max(2, Math.min(avail, getStoveBidFairPrice(p, y)));
+      renderStoveBidModal();
+    },
+    adjStoveBidAmount(delta) {
+      if (!stoveBidDraft) return;
+      const team = getTeam(stoveBidDraft.teamId); if (!team) return;
+      const maxAmt = Math.max(2, Math.floor(team.budget + (stoveBidDraft.existingAmount || 0)));
+      stoveBidDraft.amount = Math.max(2, Math.min(maxAmt, stoveBidDraft.amount + delta));
+      renderStoveBidModal();
+    },
+    submitStoveBid() {
+      if (!stoveBidDraft || !G || G.phase !== 'OFFSEASON' || !G.stove || G.stove.day < 1 || G.stove.day > 3) return;
+      const d = stoveBidDraft;
+      const team = getTeam(d.teamId);
+      const p = G.freeAgents.find(x => x.id === d.pid);
+      if (!team || !p) { stoveBidDraft = null; closeModal(); return; }
+      const existing = d.existingBidId ? G.stove.bids.find(b => b.id === d.existingBidId && b.teamId === team.id) : null;
+      const avail = Math.round((team.budget + (existing ? existing.amount : 0)) * 10) / 10;
+      if (avail < d.amount) { showToast('예산이 부족합니다.', 'error'); return; }
+      if (existing) {
+        team.budget = Math.round((team.budget + existing.amount) * 10) / 10;
+        G.stove.bids = G.stove.bids.filter(b => b.id !== existing.id);
+      }
+      const myBidsNow = G.stove.bids.filter(b => b.teamId === team.id);
+      if (myBidsNow.length >= 3) { showToast('하루 최대 3건까지만 입찰할 수 있습니다.', 'error'); return; }
+      team.budget = Math.round((team.budget - d.amount) * 10) / 10;
+      G.stove.bids.push({
+        id: 'BID_' + (nextBidUid++),
+        teamId: team.id, managerId: d.managerId,
+        playerId: p.id, playerName: p.name, role: p.role, ovr: getOvr(p),
+        amount: d.amount, years: d.years
+      });
+      if (G.mode === '2P') {
+        const rivalSame = G.stove.bids.some(b => b.teamId !== team.id && b.playerId === p.id);
+        const alreadyTipped = (G.stove.rumors || []).some(r => r._twoPKey === p.id);
+        if (rivalSame && !alreadyTipped) {
+          G.stove.rumors.unshift({
+            tag: '🔥 2P 찌라시',
+            text: '두 감독 구단이 동일한 FA 대어를 두고 물밑 경쟁 중이라는 첩보 포착?!',
+            hot: true,
+            _twoPKey: p.id
+          });
+        }
+      }
+      stoveBidDraft = null;
+      closeModal(); saveGame(); render();
+      showToast(`${p.name}에게 ${d.years}년 ${d.amount}억 입찰서 제출 완료! (예약금 차감)`, 'success');
+    },
+    cancelStoveBid(bidId) {
+      if (!G || G.phase !== 'OFFSEASON' || !G.stove) return;
+      const team = getTeam(getActiveManager().teamId);
+      const bid = (G.stove.bids || []).find(b => b.id === bidId && b.teamId === team.id);
+      if (!bid) return;
+      G.stove.bids = G.stove.bids.filter(b => b.id !== bidId);
+      team.budget = Math.round((team.budget + bid.amount) * 10) / 10;
+      saveGame(); render();
+      showToast(`${bid.playerName} 입찰 취소 — 예약금 ${bid.amount}억 전액 환불!`, 'info');
+    },
+    quickSignDeadlineFa(pid) {
+      if (!G || G.phase !== 'OFFSEASON' || !G.stove || G.stove.day < 4) {
+        showToast('막차 세일 즉시 영입은 스토브리그 Day 4 마감일에만 가능합니다.', 'error'); return;
+      }
+      const team = getTeam(getActiveManager().teamId);
+      const p = G.freeAgents.find(x => x.id === pid); if (!p) return;
+      const fee = getDeadlineFaPrice(p);
+      if (team.budget < fee) { showToast('예산이 부족합니다.', 'error'); return; }
+      team.budget = Math.round((team.budget - fee) * 10) / 10;
+      G.freeAgents = G.freeAgents.filter(x => x.id !== pid);
+      p.contract = 2;
+      p.tenure = p.loyaltyTeamId === team.id ? (p.tenure || 3) : 1;
+      const cur = team.roster.find(x => x.role === p.role && x.isStarter);
+      if (!cur || getOvr(p) > getOvr(cur)) { if (cur) cur.isStarter = false; p.isStarter = true; } else p.isStarter = false;
+      team.roster.push(p);
+      const txt = `${team.short}, 마감일 막차 세일로 FA ${p.name}(${p.role}·OVR ${getOvr(p)}) 2년 ${fee}억 영입! (-20%)`;
+      G.stove.officials.unshift({ tag: '🏷️ 마감영입', text: txt, mine: true });
+      addNews('마감영입', txt);
+      saveGame(); render();
+      showToast(`${p.name} 마감일 특가(${fee}억) 영입 완료!`, 'success');
+    },
     signFa(pid) {
       const team = getTeam(getActiveManager().teamId);
       const p = G.freeAgents.find(x => x.id === pid); if (!p) return;
