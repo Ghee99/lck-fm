@@ -289,7 +289,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v3.2.6';
+  const APP_VERSION = 'v3.3';
   const SAVE_KEY = 'lck_2027_fm_landscape_v2';
   const SLOTS_KEY = 'lck_2027_fm_slots_v2';
   const SESSION_KEY = 'lck_2027_fm_session_v2';
@@ -298,9 +298,20 @@
 
   const PATCH_NOTES = [
     {
+      ver: 'v3.3',
+      date: '100% 메타 내 소수 정예 OP · 제7 비원딜 메타 · AD/AP 딜 밸런싱 & Bo5 조커 픽 업데이트',
+      badge: 'NEW',
+      items: [
+        '⚖️ 150챔프 AD/AP 딜 밸런스 시스템 도입: 전 챔피언에 AD·AP·혼합(카이사·코르키·바루스·요네·스몰더 등) 속성과 탱커/유틸 서폿 가중치 적용! 올AD(AP 부족) / 올AP(AD 부족) 조합 시 경고 배지 및 18분+ 중후반 전투력 페널티(상대 탱커 많을수록 가중) · AI도 자동으로 딜 밸런스 보정!',
+        '🔮 제7 시즌 메타 [비원딜·메이지 바텀 메타] 신설: 직스·세라핀·흐웨이·스웨인에 더해 신드라·빅토르·멜·카시오페아·브랜드·하이머딩거·블라디미르 바텀 플렉스 확장! 비원딜 바텀 + AD 미드/정글 캐리(트리스타나·코르키·요네·킨드레드·비에고) 조합이 빛나는 진짜 LCK 메타 구현',
+        '🎯 100% 메타 내 소수 정예 OP (보통 1~2명, 최대 3명) + 18% 특별 플렉스: 스플릿 OP를 5명→1~3명(롤드컵 2~3명), 너프를 1~2명으로 압축하고 100% 현재 메타 안에서만 선정해 메타 정체성과 필밴급 OP 존재감을 극대화!',
+        '🃏 LCK 주류 픽 가중치 & Bo5 다전제 조커 픽 활성화: 일반 1~2세트에서는 LCK 주요 프로 픽 위주로 정석 밴픽을 펼치고, Bo5 4~5세트(특히 피어리스!)에서는 상성·시너지가 맞는 비주류/조커 픽에 가중치가 붙어 5세트 명경기 조커 픽 자연 연출!'
+      ]
+    },
+    {
       ver: 'v3.2.6',
       date: 'LCK·롤드컵 프로 주류 중심 OP 패치 가중치 & 특별 플렉스 정상화',
-      badge: 'NEW',
+      badge: '',
       items: [
         '🎯 프로 주류 중심 OP 가중치 추첨 도입: 아지르·바이·크산테·카이사·라칸 등 LCK 프로 핵심 챔프가 스플릿/월즈 OP 5자리 중 3~4자리를 자연스럽게 차지하며, 나서스·가렌·이블린·말자하·트위치 같은 비주류/솔랭 챔프는 0~1명꼴로 가끔 깜짝 변수로만 등장!',
         '⚖️ 현재 메타 강제 배제 완화 (85%→45%, 롤드컵 60%): 시즌 메타 핵심 챔프도 패치 OP를 받아 "절대 1티어"로 군림할 수 있도록 교정',
@@ -481,7 +492,7 @@
     { id: 'mordekaiser', name: '모데카이저', role: 'TOP', tag: '교전·격리', early: 7, mid: 9, late: 8, tf: 8, counters: ['ksante', 'ornn', 'malphite', 'shen', 'yorick'], lateCounters: ['malphite', 'sion', 'yorick'] },
     { id: 'malphite', name: '말파이트', role: 'TOP', flex: ['MID', 'SUP'], tag: '탱커·광역이니시', early: 6, mid: 8, late: 9, tf: 10, counters: ['jayce', 'jax', 'fiora', 'irelia'], lateCounters: ['jayce', 'jax', 'irelia', 'fiora'] },
     { id: 'gangplank', name: '갱플랭크', role: 'TOP', tag: '후반·광역딜', early: 6, mid: 8, late: 10, tf: 9, counters: ['gragas', 'sion', 'shen'], lateCounters: ['ornn', 'sion', 'renekton'] },
-    { id: 'vladimir', name: '블라디미르', role: 'TOP', flex: ['MID'], tag: '극후반·한타', early: 5, mid: 8, late: 10, tf: 10, counters: ['shen'], lateCounters: ['kennen', 'gragas', 'malphite', 'gnar'] },
+    { id: 'vladimir', name: '블라디미르', role: 'TOP', flex: ['MID', 'BOT'], tag: '극후반·한타', early: 5, mid: 8, late: 10, tf: 10, counters: ['shen'], lateCounters: ['kennen', 'gragas', 'malphite', 'gnar'] },
     { id: 'olaf', name: '올라프', role: 'TOP', flex: ['JGL'], tag: '초반·돌진', early: 9, mid: 8, late: 6, tf: 7, counters: ['mordekaiser', 'sion', 'irelia', 'darius', 'garen', 'nasus', 'poppy'], lateCounters: [] },
     { id: 'darius', name: '다리우스', role: 'TOP', tag: '초반·라인전', early: 9, mid: 8, late: 6, tf: 7, counters: ['sion', 'ornn', 'shen', 'chogath', 'nasus', 'poppy'], lateCounters: [] },
     { id: 'irelia', name: '이렐리아', role: 'TOP', flex: ['MID'], tag: '돌진·라인전', early: 8, mid: 9, late: 7, tf: 7, counters: ['gnar', 'jayce', 'kennen', 'gangplank', 'kayle', 'yorick'], lateCounters: ['jayce', 'gnar', 'yorick'] },
@@ -516,7 +527,7 @@
     { id: 'pantheon', name: '판테온', role: 'JGL', flex: ['TOP', 'SUP'], tag: '초반·글로벌', early: 9, mid: 9, late: 6, tf: 7, counters: ['kindred', 'lillia', 'khazix', 'talon', 'locke'], lateCounters: [] },
     { id: 'elise', name: '엘리스', role: 'JGL', flex: ['SUP'], tag: '초반·다이브', early: 10, mid: 7, late: 5, tf: 6, counters: ['lillia', 'viego', 'amumu', 'hecarim', 'graves'], lateCounters: [] },
     { id: 'ivern', name: '아이번', role: 'JGL', tag: '유틸·보호', early: 7, mid: 9, late: 9, tf: 9, counters: ['vi', 'jarvan'], lateCounters: ['vi', 'nocturne', 'khazix'] },
-    { id: 'brand', name: '브랜드', role: 'JGL', flex: ['SUP'], tag: '광역딜·한타', early: 7, mid: 9, late: 9, tf: 10, counters: ['sejuani', 'skarner'], lateCounters: ['sejuani', 'skarner', 'zac', 'amumu'] },
+    { id: 'brand', name: '브랜드', role: 'JGL', flex: ['SUP', 'BOT'], tag: '광역딜·한타', early: 7, mid: 9, late: 9, tf: 10, counters: ['sejuani', 'skarner'], lateCounters: ['sejuani', 'skarner', 'zac', 'amumu'] },
     { id: 'trundle', name: '트런들', role: 'JGL', flex: ['TOP'], tag: '안티탱·소규모', early: 8, mid: 8, late: 8, tf: 7, counters: ['sejuani', 'skarner', 'zac', 'amumu', 'poppy', 'udyr'], lateCounters: ['sejuani', 'skarner', 'maokai', 'zac', 'ornn', 'ksante', 'mundo', 'udyr', 'poppy'] },
     { id: 'graves', name: '그레이브즈', role: 'JGL', tag: '성장·캐리', early: 8, mid: 9, late: 9, tf: 8, counters: ['trundle', 'xinzhao', 'khazix', 'kayn'], lateCounters: ['leesin', 'reksai', 'kayn'] },
     { id: 'naafiri', name: '나피리', role: 'JGL', flex: ['MID'], tag: '암살·돌진', early: 8, mid: 9, late: 7, tf: 7, counters: ['zyra', 'brand', 'lillia'], lateCounters: [] },
@@ -541,16 +552,16 @@
     { id: 'yone', name: '요네', role: 'MID', flex: ['TOP'], tag: '사이드·후반', early: 6, mid: 9, late: 10, tf: 9, counters: ['aurelion', 'veigar'], lateCounters: ['orianna', 'syndra', 'viktor', 'hwei', 'xerath'] },
     { id: 'taliyah', name: '탈리야', role: 'MID', flex: ['JGL'], tag: '운영·합류', early: 8, mid: 9, late: 8, tf: 9, counters: ['sylas', 'yone', 'yasuo', 'akali'], lateCounters: ['sylas', 'akali', 'yasuo'] },
     { id: 'leblanc', name: '르블랑', role: 'MID', tag: '초반·암살', early: 10, mid: 9, late: 6, tf: 6, counters: ['azir', 'taliyah', 'veigar', 'xerath'], lateCounters: [] },
-    { id: 'viktor', name: '빅토르', role: 'MID', tag: '후반·지속딜', early: 7, mid: 8, late: 10, tf: 9, counters: ['sylas', 'leblanc', 'malzahar'], lateCounters: ['leblanc', 'ahri', 'annie'] },
+    { id: 'viktor', name: '빅토르', role: 'MID', flex: ['BOT'], tag: '후반·지속딜', early: 7, mid: 8, late: 10, tf: 9, counters: ['sylas', 'leblanc', 'malzahar'], lateCounters: ['leblanc', 'ahri', 'annie'] },
     { id: 'akali', name: '아칼리', role: 'MID', flex: ['TOP'], tag: '암살·교전', early: 7, mid: 10, late: 8, tf: 8, counters: ['yone', 'yasuo', 'irelia'], lateCounters: ['xerath', 'zoe'] },
     { id: 'galio', name: '갈리오', role: 'MID', flex: ['SUP'], tag: '합류·받아치기', early: 7, mid: 9, late: 8, tf: 10, counters: ['akali', 'leblanc', 'ekko', 'sylas', 'aurora', 'qiyana', 'talon', 'locke'], lateCounters: ['akali', 'leblanc', 'ekko', 'ahri', 'sylas', 'aurora', 'qiyana', 'talon', 'locke'] },
-    { id: 'syndra', name: '신드라', role: 'MID', tag: '라인전·폭딜', early: 9, mid: 9, late: 8, tf: 8, counters: ['orianna', 'hwei', 'ahri', 'ryze', 'aurora', 'tristana', 'anivia'], lateCounters: ['annie', 'anivia'] },
+    { id: 'syndra', name: '신드라', role: 'MID', flex: ['BOT'], tag: '라인전·폭딜', early: 9, mid: 9, late: 8, tf: 8, counters: ['orianna', 'hwei', 'ahri', 'ryze', 'aurora', 'tristana', 'anivia'], lateCounters: ['annie', 'anivia'] },
     { id: 'hwei', name: '흐웨이', role: 'MID', flex: ['BOT'], tag: '장악·포킹', early: 8, mid: 9, late: 9, tf: 9, counters: ['galio', 'viktor', 'malzahar'], lateCounters: ['galio', 'lissandra'] },
     { id: 'tristana', name: '트리스타나', role: 'MID', flex: ['BOT'], tag: '초반·포탑', early: 9, mid: 9, late: 8, tf: 7, counters: ['azir', 'hwei', 'aurelion', 'veigar'], lateCounters: ['aurelion'] },
     { id: 'ryze', name: '라이즈', role: 'MID', flex: ['TOP'], tag: '운영·후반', early: 6, mid: 9, late: 10, tf: 8, counters: ['akali', 'zed'], lateCounters: ['leblanc', 'twistedfate'] },
-    { id: 'cassiopeia', name: '카시오페아', role: 'MID', flex: ['TOP'], tag: '후반·지속딜', early: 7, mid: 8, late: 10, tf: 9, counters: ['ryze', 'sylas', 'yasuo', 'yone', 'irelia', 'mel'], lateCounters: ['ryze', 'sylas', 'yone', 'yasuo', 'kalista', 'mel'] },
+    { id: 'cassiopeia', name: '카시오페아', role: 'MID', flex: ['TOP', 'BOT'], tag: '후반·지속딜', early: 7, mid: 8, late: 10, tf: 9, counters: ['ryze', 'sylas', 'yasuo', 'yone', 'irelia', 'mel'], lateCounters: ['ryze', 'sylas', 'yone', 'yasuo', 'kalista', 'mel'] },
     { id: 'annie', name: '애니', role: 'MID', tag: '이니시·폭딜', early: 8, mid: 9, late: 8, tf: 9, counters: ['ahri', 'leblanc', 'yasuo'], lateCounters: ['yasuo', 'akali'] },
-    { id: 'mel', name: '멜', role: 'MID', tag: '반사·포킹', early: 8, mid: 9, late: 9, tf: 9, counters: ['syndra', 'ahri', 'zoe', 'xerath'], lateCounters: ['zoe', 'syndra'] },
+    { id: 'mel', name: '멜', role: 'MID', flex: ['BOT'], tag: '반사·포킹', early: 8, mid: 9, late: 9, tf: 9, counters: ['syndra', 'ahri', 'zoe', 'xerath'], lateCounters: ['zoe', 'syndra'] },
     { id: 'zoe', name: '조이', role: 'MID', tag: '초반·포킹변수', early: 9, mid: 9, late: 7, tf: 7, counters: ['orianna', 'viktor', 'veigar', 'anivia'], lateCounters: [] },
     { id: 'lissandra', name: '리산드라', role: 'MID', tag: '확정CC·한타', early: 7, mid: 9, late: 8, tf: 10, counters: ['akali', 'yone', 'yasuo', 'zed', 'ekko', 'qiyana', 'talon', 'locke'], lateCounters: ['akali', 'yone', 'yasuo', 'zed', 'ekko', 'qiyana', 'talon', 'locke'] },
     { id: 'aurelion', name: '아우렐리온 솔', role: 'MID', tag: '극후반·한타', early: 5, mid: 8, late: 10, tf: 10, counters: ['galio', 'lissandra'], lateCounters: ['galio', 'lissandra', 'orianna', 'malzahar'] },
@@ -619,12 +630,50 @@
     { id: 'taric', name: '타릭', role: 'SUP', tag: '무적·받아치기', early: 6, mid: 9, late: 10, tf: 10, counters: ['nautilus', 'leona', 'alistar', 'rell'], lateCounters: ['nautilus', 'leona', 'rell', 'rakan', 'alistar'] },
     { id: 'soraka', name: '소라카', role: 'SUP', tag: '힐·유지력', early: 8, mid: 8, late: 10, tf: 9, counters: ['karma', 'braum'], lateCounters: ['karma', 'lux', 'pyke'] },
     { id: 'sona', name: '소나', role: 'SUP', tag: '극후반·광역버프', early: 5, mid: 8, late: 10, tf: 10, counters: [], lateCounters: ['karma', 'lux', 'braum', 'tahmkench'] },
-    { id: 'heimerdinger', name: '하이머딩거', role: 'SUP', flex: ['TOP'], tag: '포탑·라인압박', early: 10, mid: 8, late: 7, tf: 8, counters: ['nautilus', 'thresh', 'blitzcrank', 'alistar'], lateCounters: [] }
+    { id: 'heimerdinger', name: '하이머딩거', role: 'SUP', flex: ['TOP', 'BOT'], tag: '포탑·라인압박', early: 10, mid: 8, late: 7, tf: 8, counters: ['nautilus', 'thresh', 'blitzcrank', 'alistar'], lateCounters: [] }
   ];
   const CHAMP_MAP = Object.fromEntries(CHAMPIONS.map(c => [c.id, c]));
   function getChampRoles(c) { return c.flex ? [c.role, ...c.flex] : [c.role]; }
 
-  // ---------- 6 Season Metas + Authentic Meta Flex Roles (Niche Flex = Joker Swap Only) ----------
+  // ---------- 150-Champ AD / AP / HYB Damage Balance Engine ----------
+  const AP_CHAMPS = new Set([
+    'rumble', 'gwen', 'gragas', 'kennen', 'aurora', 'mordekaiser', 'malphite', 'vladimir', 'chogath', 'ornn', 'shen',
+    'nidalee', 'zyra', 'lillia', 'elise', 'brand', 'diana', 'evelynn', 'maokai', 'amumu', 'zac', 'sejuani', 'ivern',
+    'azir', 'orianna', 'ahri', 'sylas', 'taliyah', 'leblanc', 'viktor', 'akali', 'galio', 'syndra', 'hwei', 'ryze', 'cassiopeia', 'annie', 'mel', 'zoe', 'lissandra', 'aurelion', 'twistedfate', 'swain', 'ekko', 'xerath', 'malzahar', 'veigar', 'locke', 'anivia',
+    'ziggs',
+    'nautilus', 'rakan', 'leona', 'alistar', 'rell', 'bard', 'renata', 'lulu', 'thresh', 'braum', 'tahmkench', 'nami', 'karma', 'blitzcrank', 'neeko', 'seraphine', 'milio', 'morgana', 'lux', 'yuumi', 'janna', 'zilean', 'taric', 'soraka', 'sona', 'heimerdinger'
+  ]);
+  const HYB_CHAMPS = new Set(['jax', 'kayle', 'volibear', 'udyr', 'yone', 'kaisa', 'varus', 'corki', 'smolder', 'kogmaw']);
+  const LOW_DMG_TANKS = new Set(['ksante', 'ornn', 'sion', 'shen', 'mundo', 'malphite', 'sejuani', 'maokai', 'skarner', 'poppy', 'zac', 'amumu', 'ivern']);
+  const DMG_SUPS = new Set(['neeko', 'seraphine', 'karma', 'lux', 'morgana', 'heimerdinger', 'zyra', 'brand', 'xerath', 'pyke', 'bard']);
+  const NON_ADC_BOT_FLEX = new Set(['hwei', 'swain', 'seraphine', 'yasuo', 'syndra', 'viktor', 'mel', 'cassiopeia', 'brand', 'heimerdinger', 'vladimir']);
+
+  function getChampDmgType(cid) {
+    if (HYB_CHAMPS.has(cid)) return 'HYB';
+    if (AP_CHAMPS.has(cid)) return 'AP';
+    return 'AD';
+  }
+  function getChampDmgContrib(cid, role) {
+    const type = getChampDmgType(cid);
+    let w = 1.0;
+    if (role === 'SUP') w = DMG_SUPS.has(cid) ? 0.58 : 0.2;
+    else if (LOW_DMG_TANKS.has(cid)) w = 0.42;
+    if (type === 'HYB') return { ad: 0.55 * w, ap: 0.55 * w };
+    if (type === 'AP') return { ad: 0, ap: w };
+    return { ad: w, ap: 0 };
+  }
+  function calcCompDmgProfile(picksObj) {
+    let ad = 0, ap = 0;
+    for (const r of ROLES) {
+      const cid = picksObj?.[r];
+      if (!cid || !CHAMP_MAP[cid]) continue;
+      const d = getChampDmgContrib(cid, r);
+      ad += d.ad; ap += d.ap;
+    }
+    return { ad, ap };
+  }
+
+  // ---------- 7 Season Metas + Authentic Meta Flex Roles (Niche Flex = Joker Swap Only) ----------
   const META_FLEX_ROLES = {
     rumble: ['MID'], jayce: ['MID'], gragas: ['JGL', 'MID', 'SUP'], aurora: ['MID'],
     vladimir: ['MID'], irelia: ['MID'], shen: ['SUP'], volibear: ['JGL'], olaf: ['JGL'],
@@ -670,6 +719,11 @@
       id: 'ASSASSIN', name: '🗡️ 정글 캐리·암살 메타', short: '정글·암살', tactic: 'AGGRESSIVE',
       desc: '키아나·탈론·카직스 등 정글 캐리·암살자 화력 및 초중반 스노우볼 급상승',
       champs: ['qiyana', 'talon', 'khazix', 'rengar', 'kayn', 'evelynn', 'zed', 'ekko', 'naafiri', 'nidalee', 'kindred', 'graves', 'viego', 'belveth', 'leesin', 'diana', 'akali', 'leblanc', 'locke', 'sylas', 'ahri', 'yone', 'ambessa', 'camille', 'jayce', 'kaisa', 'lucian', 'draven', 'samira', 'pyke', 'rakan', 'yuumi', 'bard', 'nautilus']
+    },
+    {
+      id: 'NON_ADC', name: '🔮 비원딜·메이지 바텀 메타', short: '비원딜·메이지', tactic: 'OBJECTIVE',
+      desc: '직스·세라핀·흐웨이·신드라 등 비원딜 바텀 + AD 미드·정글 캐리 조합 보너스',
+      champs: ['ziggs', 'seraphine', 'hwei', 'swain', 'syndra', 'viktor', 'mel', 'cassiopeia', 'brand', 'heimerdinger', 'vladimir', 'yasuo', 'nilah', 'senna', 'tristana', 'corki', 'yone', 'jayce', 'ambessa', 'ksante', 'gnar', 'renekton', 'ornn', 'zaahen', 'kindred', 'graves', 'viego', 'leesin', 'vi', 'sejuani', 'maokai', 'nautilus', 'leona', 'rell', 'tahmkench', 'bard', 'karma', 'neeko', 'alistar']
     }
   ];
   const META_MAP = Object.fromEntries(SEASON_METAS.map(m => [m.id, m]));
@@ -1681,21 +1735,24 @@
   function isDerbyMatch(m) { return G.managers.length === 2 && isHumanTeam(m.teamA) && isHumanTeam(m.teamB); }
   function getCurrentMeta() { return META_MAP[G?.seasonMeta] || SEASON_METAS[0]; }
   function isMetaChamp(cid, role = null) {
-    if (!cid || !getCurrentMeta().champs.includes(cid)) return false;
+    const meta = getCurrentMeta();
+    if (!cid || !meta.champs.includes(cid)) return false;
     if (!role) return true;
     const c = CHAMP_MAP[cid];
     if (!c) return false;
+    if (meta.id === 'NON_ADC' && role === 'BOT' && NON_ADC_BOT_FLEX.has(cid)) return true;
     return c.role === role || (META_FLEX_ROLES[cid] || []).includes(role);
   }
   function isJokerFlexRole(cid, role) {
     if (!cid || !role) return false;
     const c = CHAMP_MAP[cid];
     if (!c || c.role === role || !getChampRoles(c).includes(role)) return false;
+    if (getCurrentMeta().id === 'NON_ADC' && role === 'BOT' && NON_ADC_BOT_FLEX.has(cid)) return false;
     return !(META_FLEX_ROLES[cid] || []).includes(role);
   }
   // Partner-dependent niche supports (excluded from standalone SUP OP buffs & P1 blind bans; shine when paired!)
   const COMBO_DEP_SUPS = new Set(['lux', 'sona', 'soraka', 'taric', 'morgana', 'janna']);
-  // Authentic LCK/Worlds OP weighting: Pro Core staples dominate 3~4/5 OP slots; niche soloQ picks appear only occasionally!
+  // Authentic LCK/Worlds OP weighting: Pro Core staples dominate OP picks & Game 1~2 AI drafts; niche soloQ picks shine as Bo5 Game 4~5 Jokers!
   const PRO_CORE_OP = new Set([
     'ksante', 'rumble', 'gnar', 'renekton', 'jayce', 'aatrox', 'jax', 'camille', 'ornn', 'ambessa', 'gwen', 'kennen', 'gragas', 'sion', 'aurora', 'zaahen',
     'vi', 'xinzhao', 'leesin', 'sejuani', 'skarner', 'maokai', 'wukong', 'viego', 'nidalee', 'poppy', 'nocturne', 'jarvan', 'lillia', 'kindred', 'pantheon', 'zyra', 'qiyana',
@@ -1731,25 +1788,36 @@
     const meta = metaObj || getCurrentMeta();
     const curMetaChamps = meta.champs || [];
     const buffs = [];
-    // 18% total chance PER PATCH (not per role!) to spotlight 1 authentic pro-famous Special Flex OP!
+    // Elite 1~3 OP count (Regular: 1 [35%], 2 [45%], 3 [20%]; Worlds: 2 [50%], 3 [50%]) — 100% inside current meta!
+    const rollN = Math.random();
+    const targetCount = isWorlds ? (rollN < 0.50 ? 2 : 3) : (rollN < 0.35 ? 1 : (rollN < 0.80 ? 2 : 3));
+    const chosenRoles = shuffle(ROLES).slice(0, targetCount);
+    // 18% total chance PER PATCH to replace 1 slot with a curated Pro Special Flex OP!
     const flexSlot = Math.random() < 0.18 ? PRO_SPECIAL_FLEX_OPS[Math.floor(Math.random() * PRO_SPECIAL_FLEX_OPS.length)] : null;
-    const offMetaProb = isWorlds ? 0.60 : 0.45;
-    for (const r of ROLES) {
+    let flexInjected = false;
+    if (flexSlot && CHAMP_MAP[flexSlot.id]) {
+      buffs.push({ id: flexSlot.id, role: flexSlot.role, isSpecialFlex: true });
+      flexInjected = true;
+    }
+    for (const r of chosenRoles) {
+      if (buffs.length >= targetCount) break;
+      if (flexInjected && buffs.some(b => b.role === r)) continue;
       const takenIds = new Set(buffs.map(b => b.id));
-      if (flexSlot && flexSlot.role === r && CHAMP_MAP[flexSlot.id] && !takenIds.has(flexSlot.id)) {
-        buffs.push({ id: flexSlot.id, role: r, isSpecialFlex: true });
-        continue;
-      }
       const isExcludedSupOp = (c) => r === 'SUP' && COMBO_DEP_SUPS.has(c.id);
-      const offMeta = CHAMPIONS.filter(c => c.role === r && !curMetaChamps.includes(c.id) && !takenIds.has(c.id) && !isExcludedSupOp(c));
-      const anyRole = CHAMPIONS.filter(c => c.role === r && !takenIds.has(c.id) && !isExcludedSupOp(c));
-      const pool = (offMeta.length && Math.random() < offMetaProb) ? offMeta : anyRole;
-      const pick = pickWeightedChamp(pool);
+      const inMetaPool = CHAMPIONS.filter(c =>
+        curMetaChamps.includes(c.id) &&
+        !takenIds.has(c.id) &&
+        !isExcludedSupOp(c) &&
+        (c.role === r || (r === 'BOT' && meta.id === 'NON_ADC' && NON_ADC_BOT_FLEX.has(c.id)) || (META_FLEX_ROLES[c.id] || []).includes(r))
+      );
+      const primaryMeta = inMetaPool.filter(c => c.role === r || (r === 'BOT' && meta.id === 'NON_ADC' && NON_ADC_BOT_FLEX.has(c.id)));
+      const pick = pickWeightedChamp(primaryMeta.length ? primaryMeta : inMetaPool);
       if (pick) buffs.push({ id: pick.id, role: r, isSpecialFlex: false });
     }
     const buffIdSet = new Set(buffs.map(b => b.id));
     const nerfPool = shuffle(curMetaChamps.filter(id => CHAMP_MAP[id] && !buffIdSet.has(id)));
-    const nerfs = nerfPool.slice(0, 3).map(id => ({ id, role: CHAMP_MAP[id].role }));
+    const nerfCount = Math.random() < 0.55 ? 2 : 1;
+    const nerfs = nerfPool.slice(0, nerfCount).map(id => ({ id, role: CHAMP_MAP[id].role }));
     return { label, isWorlds: !!isWorlds, buffs, nerfs };
   }
   function isPatchBuff(cid, role = null) {
@@ -1833,7 +1901,7 @@
 
   // ---------- Draft Analysis: Role-Aware Meta/Patch, 2-Stage Counters, Role-Aware BotDuo Synergies, Frontline ----------
   function analyzeDraft(side) {
-    if (!M || !M.draft) return { early: 0, tf: 0, late: 0, label: '구성 중', metaCount: 0, worldsBuffCount: 0, worldsNerfCount: 0, counters: [], lateCounters: [], synergies: [], frontlineOk: true, compStyle: 'BALANCED', totalBonus: 0 };
+    if (!M || !M.draft) return { early: 0, tf: 0, late: 0, label: '구성 중', metaCount: 0, worldsBuffCount: 0, worldsNerfCount: 0, counters: [], lateCounters: [], synergies: [], frontlineOk: true, tankCount: 0, dmgStatus: 'NONE', adScore: 0, apScore: 0, compStyle: 'BALANCED', totalBonus: 0 };
     const picks = M.draft.picks[side];
     const oppPicks = M.draft.picks[side === 'blue' ? 'red' : 'blue'];
     const pickedIds = Object.values(picks).filter(Boolean);
@@ -1856,9 +1924,10 @@
       lateHits.forEach(oid => lateCounters.push({ role: r, champ: c.name, vs: CHAMP_MAP[oid].name }));
     }
 
+    const dmg = calcCompDmgProfile(picks);
     const synergies = SYNERGIES.filter(syn => isSynergyActive(syn, picks));
     const cnt = pickedIds.length;
-    if (!cnt) return { early: 0, tf: 0, late: 0, label: '구성 중', metaCount: 0, worldsBuffCount: 0, worldsNerfCount: 0, counters: [], lateCounters: [], synergies: [], frontlineOk: true, compStyle: 'BALANCED', totalBonus: 0 };
+    if (!cnt) return { early: 0, tf: 0, late: 0, label: '구성 중', metaCount: 0, worldsBuffCount: 0, worldsNerfCount: 0, counters: [], lateCounters: [], synergies: [], frontlineOk: true, tankCount: 0, dmgStatus: 'NONE', adScore: 0, apScore: 0, compStyle: 'BALANCED', totalBonus: 0 };
 
     const eA = early / cnt, lA = late / cnt, tfA = tf / cnt;
     let label = '밸런스', compStyle = 'BALANCED';
@@ -1869,16 +1938,30 @@
 
     const frontlineOk = cnt < 5 ? true : tankCount >= 1;
     const balancedOk = cnt === 5 && tankCount >= 1 && tankCount <= 3;
+    let dmgStatus = 'NONE';
+    if (cnt === 5) {
+      if (dmg.ap < 0.85) dmgStatus = 'ALL_AD';
+      else if (dmg.ad < 0.85) dmgStatus = 'ALL_AP';
+      else dmgStatus = 'BALANCED';
+    } else if (cnt >= 4) {
+      if (dmg.ap < 0.5 && dmg.ad >= 2.2) dmgStatus = 'ALL_AD';
+      else if (dmg.ad < 0.5 && dmg.ap >= 2.2) dmgStatus = 'ALL_AP';
+    }
 
     let totalBonus = metaCount * 1.1 + (metaCount >= 3 ? 2.8 : 0);
     totalBonus += worldsBuffCount * 2.4 - worldsNerfCount * 1.8;
     totalBonus += counters.length * 2.2 + lateCounters.length * 2.0;
     totalBonus += synergies.reduce((a, s) => a + s.bonus, 0);
-    if (cnt === 5) totalBonus += balancedOk ? 2.2 : (!frontlineOk ? -3.8 : 0);
+    if (cnt === 5) {
+      totalBonus += balancedOk ? 2.2 : (!frontlineOk ? -3.8 : 0);
+      totalBonus += dmgStatus === 'BALANCED' ? 2.2 : ((dmgStatus === 'ALL_AD' || dmgStatus === 'ALL_AP') ? -4.2 : 0);
+    }
 
     return {
       early: Math.round(eA * 10), tf: Math.round(tfA * 10), late: Math.round(lA * 10),
-      label, compStyle, metaCount, worldsBuffCount, worldsNerfCount, counters, lateCounters, synergies, frontlineOk, balancedOk,
+      label, compStyle, metaCount, worldsBuffCount, worldsNerfCount, counters, lateCounters, synergies,
+      frontlineOk, balancedOk, tankCount, dmgStatus,
+      adScore: Math.round(dmg.ad * 10) / 10, apScore: Math.round(dmg.ap * 10) / 10,
       totalBonus: Math.round(totalBonus * 10) / 10
     };
   }
@@ -3455,6 +3538,12 @@
 
     const oppLaneCid = oppP[role] || null;
     const oppLaneC = oppLaneCid ? CHAMP_MAP[oppLaneCid] : null;
+    const isBo5Deep = M.bestOf >= 5 && M.gameNum >= 4;
+    const isFullSet = (M.bestOf === 3 && M.gameNum === 3) || isBo5Deep;
+    // Compute current allied AD/AP damage totals so AI avoids ALL-AD / ALL-AP!
+    const curDmg = calcCompDmgProfile(myP);
+    const needAp = myPickedIds.length >= 2 && curDmg.ad >= 1.8 && curDmg.ap < 0.75;
+    const needAd = myPickedIds.length >= 2 && curDmg.ap >= 1.8 && curDmg.ad < 0.75;
     let best = pool[0], bestV = -999;
 
     for (const c of pool) {
@@ -3463,6 +3552,8 @@
       const wNerf = isPatchNerf(c.id, role);
       const isJoker = isJokerFlexRole(c.id, role);
       const isMain = player.champs.includes(c.id);
+      const isProCore = PRO_CORE_OP.has(c.id);
+      const isNiche = NICHE_LOW_OP.has(c.id);
       let v = (c.early + c.mid + c.late + c.tf) * 0.42 + Math.random() * 3.2;
       if (c.role === role) v += 1.5;
       if (isMain) v += 6.5;
@@ -3470,12 +3561,21 @@
       if (isMain && isMeta) v += 1.8;
       if (wBuff) v += 7.5;
       if (wNerf) v -= 7.0;
-      if (isJoker && !wBuff && !isMain && !(M.fearless && M.gameNum >= 4)) v -= 4.2;
+      if (isJoker && !wBuff && !isMain && !isBo5Deep) v -= 4.2;
+
+      // LCK Pro Staple preference in Game 1~2; Bo5 Game 4~5 unlocks tactical Joker Picks!
+      if (!isBo5Deep) {
+        if (isProCore) v += 2.4;
+        else if (isNiche && !isMain && !wBuff) v -= (isFullSet ? 1.0 : 2.6);
+      } else {
+        if (isProCore) v += 0.8;
+      }
 
       // 2-stage matchup evaluation against direct lane opponent (early + late + anti-self-counter)
+      let hasCounterEdge = false;
       if (oppLaneCid) {
-        if (c.counters && c.counters.includes(oppLaneCid)) v += 5.2;
-        if (c.lateCounters && c.lateCounters.includes(oppLaneCid)) v += 3.8 * lateWeight;
+        if (c.counters && c.counters.includes(oppLaneCid)) { v += 5.2; hasCounterEdge = true; }
+        if (c.lateCounters && c.lateCounters.includes(oppLaneCid)) { v += 3.8 * lateWeight; hasCounterEdge = true; }
         if (oppLaneC) {
           if (oppLaneC.counters && oppLaneC.counters.includes(c.id)) v -= 4.2;
           if (oppLaneC.lateCounters && oppLaneC.lateCounters.includes(c.id)) v -= 2.8 * lateWeight;
@@ -3500,9 +3600,27 @@
       }
       v += synBonus;
 
+      // Bo5 Game 4~5 Joker Pick surge: niche/joker pick with real counter or synergy shines in decisive games!
+      if (isBo5Deep && (isNiche || isJoker) && (hasCounterEdge || synCount > 0)) {
+        v += 3.2;
+      }
+
+      // Smart AD / AP damage balancing (especially crucial in NON_ADC meta & 3rd~5th pick!)
+      const cDmg = getChampDmgContrib(c.id, role);
+      if (needAp) {
+        if (cDmg.ap >= 0.85) v += 5.2;
+        else if (cDmg.ap >= 0.5) v += 3.0;
+        else if (cDmg.ad >= 0.85 && openRoles.length <= 2) v -= 4.0;
+      }
+      if (needAd) {
+        if (cDmg.ad >= 0.85) v += 5.2;
+        else if (cDmg.ad >= 0.5) v += 3.0;
+        else if (cDmg.ap >= 0.85 && openRoles.length <= 2) v -= 4.0;
+      }
+
       // Combo-dependent niche supports (Lux, Taric, Sona, Soraka, Morgana, Janna): avoid partnerless blind picks, reward authentic pair!
       if (role === 'SUP' && COMBO_DEP_SUPS.has(c.id)) {
-        if (synCount === 0) v -= (M.fearless && M.gameNum >= 4) ? 2.0 : 5.8;
+        if (synCount === 0) v -= isBo5Deep ? 2.0 : 5.8;
         else v += 2.8;
       }
 
@@ -3700,6 +3818,12 @@
     if (evalD.metaCount >= 3) score += 4.8;
     if (evalD.balancedOk) score += 3.2;
     else if (!evalD.frontlineOk && min >= 18) score -= 5.8;
+    // AD / AP Damage Balance impact (18m+ armor/MR stacking punishes ALL-AD / ALL-AP, especially vs enemy tanks!)
+    const oppEval = L.draftEval?.[side === 'blue' ? 'red' : 'blue'];
+    const oppTanks = oppEval?.tankCount || 0;
+    if (evalD.dmgStatus === 'BALANCED') score += 3.0;
+    else if (evalD.dmgStatus === 'ALL_AD' && min >= 18) score -= (5.2 + oppTanks * 2.2);
+    else if (evalD.dmgStatus === 'ALL_AP' && min >= 18) score -= (4.8 + oppTanks * 2.0);
 
     // Comp × Tactic synergy match!
     if ((evalD.compStyle === 'EARLY' && tac === 'AGGRESSIVE') || (evalD.compStyle === 'TF' && tac === 'OBJECTIVE') || (evalD.compStyle === 'LATE' && tac === 'SCALE')) {
@@ -4248,7 +4372,7 @@
           <div style="display:flex;flex-direction:column;gap:4px;">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <span class="badge badge-p1">LCK 2027 FM ${APP_VERSION}</span>
-              <span class="badge badge-p2">6대 시즌 메타 · 역할별 OP 패치</span>
+              <span class="badge badge-p2">7대 시즌 메타 · AD/AP 밸런스</span>
               <span class="badge badge-syn">${SYNERGIES.length}종 시너지 · 협상 · 아카데미</span>
             </div>
             <h1 style="margin:2px 0 0;font-size:18px;font-weight:900;">롤 프로게이머 FM — 감독 부임</h1>
@@ -5680,11 +5804,15 @@
             ${an.metaCount >= 2 ? `<span class="badge badge-meta" style="padding:1px 5px;">🔥 메타 ${an.metaCount}</span>` : ''}
             ${an.counters.length ? `<span class="badge badge-syn" style="padding:1px 5px;">⚡ 초반 ${an.counters.length}</span>` : ''}
             ${(an.lateCounters || []).length ? `<span class="badge badge-p1" style="padding:1px 5px;">⏳ 후반역전 ${an.lateCounters.length}</span>` : ''}
-            ${an.balancedOk ? `<span class="badge badge-sec" style="padding:1px 5px;">✅ 균형조합</span>` : (!an.frontlineOk ? `<span class="badge badge-exp" style="padding:1px 5px;">⚠️ 앞라인 부족</span>` : '')}
+            ${an.dmgStatus === 'ALL_AD' ? `<span class="badge badge-exp" style="padding:1px 5px;">⚠️ 올AD (AP부족)</span>`
+              : (an.dmgStatus === 'ALL_AP' ? `<span class="badge badge-exp" style="padding:1px 5px;">⚠️ 올AP (AD부족)</span>`
+                : (an.dmgStatus === 'BALANCED' ? `<span class="badge badge-syn" style="padding:1px 5px;">⚖️ AD/AP균형</span>` : ''))}
+            ${an.balancedOk ? `<span class="badge badge-sec" style="padding:1px 5px;">✅ 앞라인OK</span>` : (!an.frontlineOk ? `<span class="badge badge-exp" style="padding:1px 5px;">⚠️ 앞라인 부족</span>` : '')}
           </div>
 
           <div class="mono" style="display:flex;justify-content:space-around;font-size:12px;border-top:1px solid var(--sub-brd,#222c3c);padding-top:4px;">
             <span>초<b>${an.early}</b></span><span>한<b>${an.tf}</b></span><span>후<b>${an.late}</b></span>
+            <span class="muted" style="font-size:11px;">AD<b>${an.adScore ?? 0}</b>·AP<b>${an.apScore ?? 0}</b></span>
             <span class="${an.totalBonus >= 0 ? 'c-success' : 'c-err'}"><b>${an.totalBonus >= 0 ? '+' : ''}${an.totalBonus}</b></span>
           </div>
         </div>
@@ -5713,6 +5841,7 @@
             <span class="badge badge-sec mono">${ctxLabel} Bo${M.bestOf} · ${M.gameNum}세트 (${getTeam(M.teamAId).short} ${M.scoreA}:${M.scoreB} ${getTeam(M.teamBId).short})</span>
             <button onclick="window._app.showBalancePatch()" class="badge badge-meta" style="cursor:pointer;border:1px solid rgba(168,85,247,0.45);">${meta.name} 📋</button>
             ${M.fearless ? `<span class="badge badge-sec">피어리스 (${M.fearlessLocked.length}잠금)</span>` : ''}
+            ${M.bestOf >= 5 && M.gameNum >= 4 ? `<span class="badge badge-derby">🃏 다전제 조커 활성화</span>` : ''}
             ${!done ? `<span class="badge badge-sec mono">${step.phase}P · ${M.draft.stepIdx + 1}/20</span>` : ''}
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -5730,7 +5859,7 @@
 
         ${ap ? `
           <div class="card" style="padding:5px 10px;border-color:${ap.isWorlds ? 'rgba(245,158,11,0.55)' : 'rgba(59,130,246,0.35)'};display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;font-size:11px;">
-            <div><b class="c-warn">🌟 ${ap.isWorlds ? '월즈' : '패치'} OP:</b> ${ap.buffs.map(b => `<b>${fmtPatchItem(b)}</b>`).join(' · ')}</div>
+            <div><b class="c-warn">🌟 ${ap.isWorlds ? '월즈' : '메타'} OP (${ap.buffs.length}):</b> ${ap.buffs.map(b => `<b>${fmtPatchItem(b)}</b>`).join(' · ')}</div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <div><b class="c-primary">❄️ 너프:</b> <span class="muted">${ap.nerfs.map(n => fmtPatchItem(n)).join(' · ')}</span></div>
               <button onclick="window._app.showBalancePatch()" class="btn btn-sec btn-sm" style="padding:1px 6px;font-size:10px;">상세</button>
@@ -5790,6 +5919,8 @@
                 const synMatches = (!done && step.type === 'PICK') ? getSynergyPartners(c.id, myPicksForCur, effRole) : [];
                 const isSyn = synMatches.length > 0;
                 const roleTag = roles.map(r => ROLE_SHORT[r]).join('/');
+                const dmgType = getChampDmgType(c.id);
+                const dmgBadge = dmgType === 'AP' ? `<span style="color:#a78bfa;font-weight:800;">AP</span>` : (dmgType === 'HYB' ? `<span style="color:#2dd4bf;font-weight:800;">혼합</span>` : `<span style="color:#fb923c;font-weight:800;">AD</span>`);
                 const bStyle = disabled ? ''
                   : wBuff ? 'border-color:#f59e0b;background:rgba(245,158,11,0.16);'
                   : isBanRisk ? 'border-color:var(--wrn,#f59e0b);background:rgba(245,158,11,0.12);'
@@ -5797,7 +5928,7 @@
                   : isLateGood ? 'border-color:var(--pri,#3b82f6);'
                   : isCounterBad ? 'border-color:rgba(239,68,68,0.65);background:rgba(239,68,68,0.08);'
                   : wNerf ? 'opacity:0.72;' : '';
-                const subLine = wBuff ? (ap?.isWorlds ? '🌟월즈 OP 버프!' : '🌟패치 OP 버프!')
+                const subLine = wBuff ? (ap?.isWorlds ? '🌟월즈 OP 버프!' : '🌟메타 OP 버프!')
                   : wNerf ? '❄️패치 너프'
                   : isBanRisk ? '🛡️내 픽 카운터!'
                   : isSyn ? `✨${synMatches[0].name}`
@@ -5814,7 +5945,7 @@
                     </div>
                     <div class="muted truncate" style="font-size:11px;${wBuff || isBanRisk ? 'color:var(--wrn,#f59e0b);font-weight:700;' : (isCounterBad && !isLateGood ? 'color:var(--err,#ef4444);' : (isSyn ? 'color:var(--ok,#22c55e);font-weight:700;' : (isLateGood || isJoker ? 'color:var(--pri,#3b82f6);font-weight:700;' : '')))}">${subLine}</div>
                     <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;" class="mono">
-                      <span class="muted">초${c.early}·후${c.late}</span>
+                      <span class="muted">${dmgBadge} 초${c.early}·후${c.late}</span>
                       <span>${wBuff ? '🌟' : (wNerf ? '❄️' : (isMeta ? '🔥' : (isJoker ? '🔀' : '')))}${isBanRisk ? '🛡️' : ''}${isCounterGood ? '⚡' : ''}${isLateGood ? '⏳' : ''}${isCounterBad ? '🔻' : ''}${isSyn ? '✨' : ''}${isSig ? '<span class="c-warn">★</span>' : ''}</span>
                     </div>
                   </button>
@@ -5822,7 +5953,7 @@
               }).join('') : `<div class="muted" style="grid-column:1/-1;text-align:center;padding:18px;font-size:12px;">현재 필터 조건에 해당하는 챔피언이 없습니다.</div>`}
             </div>
             <div class="muted" style="font-size:11px;display:flex;gap:8px;flex-wrap:wrap;">
-              <span>🌟패치OP</span><span>❄️너프</span><span>🔥메타</span><span>🔀조커</span><span>⚡초반유리</span><span>⏳후반역전</span><span>🔻초반불리</span><span>🛡️카운터밴</span><span>✨시너지</span><span>★주력</span>
+              <span>🌟메타OP</span><span>❄️너프</span><span>🔥메타</span><span>🔀조커</span><span>⚖️AD/AP균형</span><span>⚡초반유리</span><span>⏳후반역전</span><span>✨시너지</span><span>★주력</span>
             </div>
           </div>
 
