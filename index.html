@@ -289,7 +289,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v3.2.4';
+  const APP_VERSION = 'v3.2.5';
   const SAVE_KEY = 'lck_2027_fm_landscape_v2';
   const SLOTS_KEY = 'lck_2027_fm_slots_v2';
   const SESSION_KEY = 'lck_2027_fm_session_v2';
@@ -298,9 +298,19 @@
 
   const PATCH_NOTES = [
     {
+      ver: 'v3.2.5',
+      date: '서폿 OP 로테이션 & 조합 의존형 서폿 LCK 밴픽 고증 핫픽스',
+      badge: 'NEW',
+      items: [
+        '🎯 스플릿·롤드컵 SUP OP 버프 풀 정제: 럭스·소나·소라카·타릭·모르가나(SUP)·잔나처럼 짝꿍 의존도가 극단적으로 높은 서폿은 단독 SUP OP 버프 대상에서 제외! 실제 LCK·월즈처럼 단독 OP 가치가 확실한 서폿 위주로 패치 로테이션',
+        '🧠 조합 의존형 서폿 AI 밴픽 고증: AI가 1페이즈에 럭스·소나·소라카·타릭을 어색하게 단독 선밴하거나 짝꿍 없이 생뚱맞게 픽하지 않도록 교정! 반대로 케이틀린·닐라·칼리스타 등 핵심 짝꿍이 등장하면 2페이즈 저격 밴 및 세트 픽이 정확히 작동',
+        '✨ 프로 바텀듀오 시너지 6종 보강 (187→193종): 바루스·레나타, 드레이븐·레나타, 세나·세라핀, 세라핀·소나, 드레이븐·잔나, 진·모르가나 추가 (럭스는 LCK 고증대로 케이틀린 전용 시너지 유지!)'
+      ]
+    },
+    {
       ver: 'v3.2.4',
       date: '구단 소모품 상점 · 4대 시설 Lv.4 · 아카데미 센터 · 메타 적응도 · 토너먼트 스케줄 & D-1 워크숍',
-      badge: 'NEW',
+      badge: '',
       items: [
         '🛒 구단 소모품 상점 오픈 (라운드/스테이지 횟수 제한 · AI 동일 사용): 개인 소모품(최대 2회) [🔥 손난로 1억/+7], [🥤 에너지 드링크 2.5억/+13], [📘 개인 상대 분석 리포트 3억/다음 경기 1명 전투력 +3.2, 경기당 1명] & 팀 소모품(최대 1회) [🍱 팀 보양식 회식 6억/주전 +10], [♨️ 특급 온천·마사지 케어 12억/전원 +16]!',
         '🗓️ 토너먼트(LCK 컵·RTM·MSI·PO·롤드컵) 경기 준비 스케줄 개방: 포스트시즌·국제전 연전 중에도 [🏋️ 팀 훈련] 또는 [📋 개인 휴식·특훈] 선택 가능! (토너먼트 집중을 위해 팬미팅은 제외되며, 스테이지 진행 시 자동 초기화)',
@@ -706,6 +716,12 @@
     { id: 'nilah_taric', name: '무적(닐라·타릭)', req: ['nilah', 'taric'], bonus: 4.5, stage: 'tf', botDuo: true },
     { id: 'nilah_sona', name: '유지력(닐라·소나)', req: ['nilah', 'sona'], bonus: 4.1, stage: 'late', botDuo: true },
     { id: 'nilah_soraka', name: '유지력(닐라·소라카)', req: ['nilah', 'soraka'], bonus: 4.0, stage: 'late', botDuo: true },
+    { id: 'varus_renata', name: '부활압박(바루스·레나타)', req: ['varus', 'renata'], bonus: 4.1, stage: 'all', botDuo: true },
+    { id: 'draven_renata', name: '폭딜부활(드레이븐·레나타)', req: ['draven', 'renata'], bonus: 4.2, stage: 'early', botDuo: true },
+    { id: 'senna_sera', name: '쌍포유틸(세나·세라핀)', req: ['senna', 'seraphine'], bonus: 4.2, stage: 'tf', botDuo: true },
+    { id: 'sera_sona', name: '무한힐(세라핀·소나)', req: ['seraphine', 'sona'], bonus: 4.1, stage: 'late', botDuo: true },
+    { id: 'draven_janna', name: '폭풍공격력(드레이븐·잔나)', req: ['draven', 'janna'], bonus: 4.1, stage: 'early', botDuo: true },
+    { id: 'jhin_morg', name: '무한속박(진·모르가나)', req: ['jhin', 'morgana'], bonus: 3.9, stage: 'early', botDuo: true },
     { id: 'twitch_lulu', name: '은신(트위치·룰루)', req: ['twitch', 'lulu'], bonus: 4.4, stage: 'late', botDuo: true },
     { id: 'twitch_yuumi', name: '은신(트위치·유미)', req: ['twitch', 'yuumi'], bonus: 4.3, stage: 'late', botDuo: true },
     { id: 'senna_tk', name: '단식(세나·탐켄치)', req: ['senna', 'tahmkench'], bonus: 4.4, stage: 'late', botDuo: true },
@@ -1667,6 +1683,8 @@
     if (!c || c.role === role || !getChampRoles(c).includes(role)) return false;
     return !(META_FLEX_ROLES[cid] || []).includes(role);
   }
+  // Partner-dependent niche supports (excluded from standalone SUP OP buffs & P1 blind bans; shine when paired!)
+  const COMBO_DEP_SUPS = new Set(['lux', 'sona', 'soraka', 'taric', 'morgana', 'janna']);
   function generateBalancePatch(label = '시즌 밸런스 패치', isWorlds = false, metaObj = null) {
     const meta = metaObj || getCurrentMeta();
     const curMetaChamps = meta.champs || [];
@@ -1684,8 +1702,9 @@
         flexUsed = true;
         continue;
       }
-      const offMeta = CHAMPIONS.filter(c => c.role === r && !curMetaChamps.includes(c.id) && !takenIds.has(c.id));
-      const anyRole = CHAMPIONS.filter(c => c.role === r && !takenIds.has(c.id));
+      const isExcludedSupOp = (c) => r === 'SUP' && COMBO_DEP_SUPS.has(c.id);
+      const offMeta = CHAMPIONS.filter(c => c.role === r && !curMetaChamps.includes(c.id) && !takenIds.has(c.id) && !isExcludedSupOp(c));
+      const anyRole = CHAMPIONS.filter(c => c.role === r && !takenIds.has(c.id) && !isExcludedSupOp(c));
       const pool = (offMeta.length && Math.random() < 0.85) ? offMeta : anyRole;
       if (pool.length) {
         const pick = pool[Math.floor(Math.random() * pool.length)];
@@ -3269,6 +3288,7 @@
       const isMeta = matchingOppRoles.some(r => isMetaChamp(c.id, r));
       const wBuff = matchingOppRoles.some(r => isPatchBuff(c.id, r));
       const wNerf = matchingOppRoles.length > 0 && matchingOppRoles.every(r => isPatchNerf(c.id, r));
+      const isComboDepSup = matchingOppRoles.length > 0 && matchingOppRoles.every(r => r === 'SUP') && COMBO_DEP_SUPS.has(c.id);
       const power = c.early + c.mid + c.late + c.tf;
       const powerAbove = Math.max(0, power - 29);
 
@@ -3303,6 +3323,7 @@
           // (Future v3.3 Signature Picks will inject high-priority threat score here)
           score += 6.2 + aceFactor(bestOppHolder) * 1.05 + (flexBonus * 0.5);
         }
+        if (isComboDepSup) score -= 12.0;
         if (wNerf) score -= 8.0;
       } else {
         // Phase 2 (Bans 4~5): 1) Enemy Synergy Partner Denial (botDuo-aware!), 2) Protect Own Picks from Counters, 3) Pinpoint Open Roles
@@ -3344,6 +3365,7 @@
         } else if (isMeta) {
           score += 9.5 + powerAbove * 1.1;
         }
+        if (isComboDepSup && synThreat === 0) score -= 8.0;
         if (wNerf) score -= 7.0;
 
         // Avoid needlessly banning AI's own open comfort pick unless it's a major enemy synergy/counter threat
@@ -3441,6 +3463,12 @@
         if (synCount >= 2) break;
       }
       v += synBonus;
+
+      // Combo-dependent niche supports (Lux, Taric, Sona, Soraka, Morgana, Janna): avoid partnerless blind picks, reward authentic pair!
+      if (role === 'SUP' && COMBO_DEP_SUPS.has(c.id)) {
+        if (synCount === 0) v -= (M.fearless && M.gameNum >= 4) ? 2.0 : 5.8;
+        else v += 2.8;
+      }
 
       if (v > bestV) { bestV = v; best = c; }
     }
