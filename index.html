@@ -289,7 +289,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v3.2.3';
+  const APP_VERSION = 'v3.2.4';
   const SAVE_KEY = 'lck_2027_fm_landscape_v2';
   const SLOTS_KEY = 'lck_2027_fm_slots_v2';
   const SESSION_KEY = 'lck_2027_fm_session_v2';
@@ -298,9 +298,21 @@
 
   const PATCH_NOTES = [
     {
+      ver: 'v3.2.4',
+      date: '구단 소모품 상점 · 4대 시설 Lv.4 · 아카데미 센터 · 메타 적응도 · 토너먼트 스케줄 & D-1 워크숍',
+      badge: 'NEW',
+      items: [
+        '🛒 구단 소모품 상점 오픈 (라운드/스테이지 횟수 제한 · AI 동일 사용): 개인 소모품(최대 2회) [🔥 손난로 1억/+7], [🥤 에너지 드링크 2.5억/+13], [📘 개인 상대 분석 리포트 3억/다음 경기 1명 전투력 +3.2, 경기당 1명] & 팀 소모품(최대 1회) [🍱 팀 보양식 회식 6억/주전 +10], [♨️ 특급 온천·마사지 케어 12억/전원 +16]!',
+        '🗓️ 토너먼트(LCK 컵·RTM·MSI·PO·롤드컵) 경기 준비 스케줄 개방: 포스트시즌·국제전 연전 중에도 [🏋️ 팀 훈련] 또는 [📋 개인 휴식·특훈] 선택 가능! (토너먼트 집중을 위해 팬미팅은 제외되며, 스테이지 진행 시 자동 초기화)',
+        '🏟️ 4번째 시설 [🎓 아카데미·스카우팅 센터] 신설 & 4대 시설 Lv.4 확장: 연습실·숙소·마케팅·아카데미 모두 Lv.4(45~50억)까지 확장! 아카데미 센터 레벨업 시 정원 확장(3→4→5→6명) 및 S·A급 유망주 등장 확률 상승(일반 S 2%→6.5% / 집중 S 10%→22%, 2군 OVR 79 상한 유지)',
+        '🧠 스플릿별 [메타 적응도 연구] (Lv.0→3, 8억/14억/22억): 현재 메타 티어 정리에 투자해 메타 챔프·패치 OP·전술 보너스 획득! 미드시즌·새 시즌 메타 변경 시 Lv.0으로 초기화되어 후반 시즌에도 꾸준한 예산 투자처 제공',
+        '🏕️ 스토브리그 D-1 한정 [구단 단합 워크숍] (10억, 1회 한정): D-1 재계약 협상 시 희망 계약금 -10% 할인 + 인내심 +1 + 2년 이상 근속 주전 프랜차이즈 충성도 획득 확률(55%) + 팬덤 +2! AI 구단도 예산에 맞춰 상점·시설 Lv.4·메타 연구·D-1 워크숍을 동일하게 활용합니다.'
+      ]
+    },
+    {
       ver: 'v3.2.3',
       date: '150챔프·6대 메타·역할별 패치OP·조커 스왑 & 바텀듀오 시너지 정밀화',
-      badge: 'NEW',
+      badge: '',
       items: [
         '🆕 신규 챔피언 15명 합류 (135→150명): 자헨(TOP/JGL), 로크(MID), 문도 박사, 요릭, 가렌, 세트, 우디르, 나서스, 벨베스, 키아나, 탈론, 렝가, 케인, 이블린, 애니비아! 기존 23명 멀티포지션 확장(정글 사일러스/그웬/올라프/니코/모르가나, 미드 그라가스/암베사/레넥톤/루시안/노틸러스, 탑 바루스/베인/카르마/탐 켄치 등)',
         '🗡️ 제6 시즌 메타 [정글 캐리·암살 메타] & 스플릿별 OP 패치 로테이션: 매 시즌 전반기·미드시즌·롤드컵마다 포지션별 OP 버프 5명(18% 확률로 [MID 루시안] 같은 특별 플렉스 OP 포함!) & 너프 3명이 자동 갱신! 사이드바 메타 버튼으로 언제든 패치 상세 확인 가능',
@@ -887,11 +899,28 @@
   ];
   const SPONSOR_MAP = Object.fromEntries(SPONSORS.map(s => [s.id, s]));
 
-  // Facilities
+  // 4 Club Facilities (Lv.1~4) + Meta Adaptation + Consumable Shop
+  const FACILITY_MAX_LV = 4;
   const FACILITIES = [
-    { key: 'gym', name: '🏋️ 연습실 · 아카데미', desc: '1군·2군 EXP 획득 +25%/Lv · 아카데미 정원 3→4→5명' },
-    { key: 'dorm', name: '🛏️ 선수단 숙소', desc: '휴식 회복 +3/Lv · 훈련/경기 피로도 감소' },
-    { key: 'marketing', name: '📣 마케팅 · 팬덤팀', desc: '팬미팅 수익 +25%/Lv · 경기 승리 굿즈 수익↑' }
+    { key: 'gym', name: '🏋️ 연습실 · 트레이닝', costs: [0, 12, 24, 45], desc: '1군·2군 EXP 획득 +25%/Lv · Lv.3~4 베테랑 에이징 방어 강화' },
+    { key: 'dorm', name: '🛏️ 선수단 숙소', costs: [0, 12, 24, 45], desc: '휴식 회복 +3/Lv · 훈련/경기 피로도 감소' },
+    { key: 'marketing', name: '📣 마케팅 · 팬덤팀', costs: [0, 12, 24, 45], desc: '팬미팅 수익 +25%/Lv · 경기 승리 굿즈 수익↑' },
+    { key: 'academy', name: '🎓 아카데미 · 스카우팅', costs: [0, 15, 30, 50], desc: '정원 3→4→5→6명 · S·A급 유망주 확률↑ · Lv.3+ 초기 OVR 보정' }
+  ];
+  function getFacilityCost(key, curLv) {
+    const f = FACILITIES.find(x => x.key === key);
+    return (f && curLv >= 1 && curLv < FACILITY_MAX_LV) ? f.costs[curLv] : 0;
+  }
+  function getMaxAcademySlots(team) {
+    return 2 + (team?.facilities?.academy || 1); // Lv1:3, Lv2:4, Lv3:5, Lv4:6
+  }
+  const META_ADAPT_COSTS = [8, 14, 22]; // Lv.0->1, 1->2, 2->3 (resets on meta rotation!)
+  const SHOP_ITEMS = [
+    { id: 'hotpack', type: 'INDIV', name: '🔥 손난로 (핫팩)', cost: 1, cond: 7, desc: '선수 1명 컨디션 +7 (경기 전 손 풀기)' },
+    { id: 'drink', type: 'INDIV', name: '🥤 에너지 드링크', cost: 2.5, cond: 13, desc: '선수 1명 컨디션 +13 (집중력 회복)' },
+    { id: 'scout_note', type: 'INDIV', name: '📘 개인 상대 분석 리포트', cost: 3, buff: 3.2, desc: '선수 1명 다음 1경기 전투력 +3.2 (경기당 1명)' },
+    { id: 'team_meal', type: 'TEAM', name: '🍱 팀 보양식 회식', cost: 6, cond: 10, scope: 'STARTERS', desc: '1군 주전 5명 전원 컨디션 +10' },
+    { id: 'team_spa', type: 'TEAM', name: '♨️ 특급 온천·마사지 케어', cost: 12, cond: 16, scope: 'ALL', desc: '로스터 전원 컨디션 +16' }
   ];
 
   let nextPlayerUid = 1;
@@ -904,6 +933,7 @@
       tenure: loyaltyTeamId ? 4 : 1,
       negBlockedKey: null,
       condition: 80 + Math.floor(Math.random() * 9), // 0~100 scale!
+      matchBuff: 0,
       exp: 0, // 0~99 real-time growth gauge
       isStarter: true,
       stats: { games: 0, wins: 0, kills: 0, deaths: 0, assists: 0, cs: 0, pog: 0 }
@@ -1026,8 +1056,9 @@
     ];
     teams.forEach(t => {
       t.sponsor = null;
-      t.facilities = { gym: 1, dorm: 1, marketing: 1 };
-      t.academy = [generateProspect(ROLES[Math.floor(Math.random() * 5)], 'normal', new Set()), generateProspect(ROLES[Math.floor(Math.random() * 5)], 'normal', new Set())];
+      t.facilities = { gym: 1, dorm: 1, marketing: 1, academy: 1 };
+      t.metaAdapt = 0;
+      t.academy = [generateProspect(ROLES[Math.floor(Math.random() * 5)], 'normal', new Set(), 1), generateProspect(ROLES[Math.floor(Math.random() * 5)], 'normal', new Set(), 1)];
     });
     return teams;
   }
@@ -1146,7 +1177,7 @@
     clubs.forEach(t => {
       t.isIntl = true;
       t.wins = 0; t.losses = 0; t.setWins = 0; t.setLosses = 0; t.form = [];
-      t.sponsor = null; t.facilities = { gym: 2, dorm: 2, marketing: 2 }; t.academy = [];
+      t.sponsor = null; t.facilities = { gym: 2, dorm: 2, marketing: 2, academy: 2 }; t.metaAdapt = 1; t.academy = [];
     });
     return clubs;
   }
@@ -1176,22 +1207,29 @@
 
   const ACADEMY_OVR_CAP = 79;
 
-  function generateProspect(role, tier = 'normal', usedNames = null) {
+  function generateProspect(role, tier = 'normal', usedNames = null, academyLv = 1) {
     const used = usedNames || (G ? new Set([...G.teams.flatMap(t => [...t.roster, ...(t.academy || [])].map(p => p.name)), ...(G.intlTeams || []).flatMap(t => t.roster.map(p => p.name)), ...G.freeAgents.map(p => p.name)]) : new Set());
     let name = ROOKIE_NAMES[Math.floor(Math.random() * ROOKIE_NAMES.length)];
     if (used.has(name)) name = name + (Math.floor(Math.random() * 89) + 10);
     used.add(name);
+    const aLv = Math.max(1, Math.min(4, academyLv || 1));
+    const baseBoost = aLv >= 3 ? 1 : 0;
     const age = 17 + Math.floor(Math.random() * 3); // 17~19
     const roll = Math.random();
-    let potGrade = 'C', pot = 74 + Math.floor(Math.random() * 5), base = 64 + Math.floor(Math.random() * 4);
+    let potGrade = 'C', pot = 74 + Math.floor(Math.random() * 5), base = 64 + baseBoost + Math.floor(Math.random() * 4);
     if (tier === 'elite') {
-      if (roll < 0.10) { potGrade = 'S'; pot = 89 + Math.floor(Math.random() * 6); base = 71 + Math.floor(Math.random() * 5); }
-      else if (roll < 0.48) { potGrade = 'A'; pot = 84 + Math.floor(Math.random() * 5); base = 69 + Math.floor(Math.random() * 5); }
-      else { potGrade = 'B'; pot = 79 + Math.floor(Math.random() * 5); base = 67 + Math.floor(Math.random() * 5); }
+      const sCut = [0.10, 0.14, 0.18, 0.22][aLv - 1];
+      const aCut = [0.48, 0.56, 0.64, 0.72][aLv - 1];
+      if (roll < sCut) { potGrade = 'S'; pot = 89 + Math.floor(Math.random() * 6); base = 71 + baseBoost + Math.floor(Math.random() * 5); }
+      else if (roll < aCut) { potGrade = 'A'; pot = 84 + Math.floor(Math.random() * 5); base = 69 + baseBoost + Math.floor(Math.random() * 5); }
+      else { potGrade = 'B'; pot = 79 + Math.floor(Math.random() * 5); base = 67 + baseBoost + Math.floor(Math.random() * 5); }
     } else {
-      if (roll < 0.02) { potGrade = 'S'; pot = 89 + Math.floor(Math.random() * 5); base = 70 + Math.floor(Math.random() * 4); }
-      else if (roll < 0.15) { potGrade = 'A'; pot = 84 + Math.floor(Math.random() * 5); base = 68 + Math.floor(Math.random() * 4); }
-      else if (roll < 0.60) { potGrade = 'B'; pot = 79 + Math.floor(Math.random() * 5); base = 66 + Math.floor(Math.random() * 4); }
+      const sCut = [0.02, 0.035, 0.05, 0.065][aLv - 1];
+      const aCut = [0.15, 0.21, 0.28, 0.36][aLv - 1];
+      const bCut = [0.60, 0.68, 0.76, 0.84][aLv - 1];
+      if (roll < sCut) { potGrade = 'S'; pot = 89 + Math.floor(Math.random() * 5); base = 70 + baseBoost + Math.floor(Math.random() * 4); }
+      else if (roll < aCut) { potGrade = 'A'; pot = 84 + Math.floor(Math.random() * 5); base = 68 + baseBoost + Math.floor(Math.random() * 4); }
+      else if (roll < bCut) { potGrade = 'B'; pot = 79 + Math.floor(Math.random() * 5); base = 66 + baseBoost + Math.floor(Math.random() * 4); }
     }
     const cl = v => Math.max(60, Math.min(82, v));
     const rc = shuffle(CHAMPIONS.filter(c => getChampRoles(c).includes(role))).slice(0, 4).map(c => c.id);
@@ -1346,6 +1384,7 @@
         else p.loyaltyTeamId = null;
       }
       if (typeof p.negBlockedKey === 'undefined') p.negBlockedKey = null;
+      if (typeof p.matchBuff !== 'number') p.matchBuff = 0;
       if (Array.isArray(p.champs)) {
         p.champs = [...new Set(p.champs.map(id => LEGACY_CHAMP_ALIAS[id] || id).filter(id => CHAMP_MAP[id]))];
       }
@@ -1353,7 +1392,9 @@
     st.teams.forEach(t => {
       t.roster.forEach((p, i) => fixPlayer(p, i, t.id));
       if (typeof t.fandom !== 'number') t.fandom = 58;
-      if (!t.facilities) t.facilities = { gym: 1, dorm: 1, marketing: 1 };
+      if (!t.facilities) t.facilities = { gym: 1, dorm: 1, marketing: 1, academy: 1 };
+      if (typeof t.facilities.academy !== 'number') t.facilities.academy = 1;
+      if (typeof t.metaAdapt !== 'number') t.metaAdapt = 0;
       if (!Array.isArray(t.academy)) t.academy = [generateProspect(ROLES[0], 'normal', new Set()), generateProspect(ROLES[3], 'normal', new Set())];
       t.academy.forEach((p, i) => {
         fixPlayer(p, i, t.id);
@@ -1364,7 +1405,7 @@
       if (typeof t.sponsor === 'undefined') t.sponsor = null;
     });
     if (!Array.isArray(st.intlTeams) || st.intlTeams.length < 8) st.intlTeams = createInitialIntlTeams();
-    else st.intlTeams.forEach(t => { t.isIntl = true; t.roster.forEach((p, i) => fixPlayer(p, i, t.id)); });
+    else st.intlTeams.forEach(t => { t.isIntl = true; if (typeof t.metaAdapt !== 'number') t.metaAdapt = 1; t.roster.forEach((p, i) => fixPlayer(p, i, t.id)); });
     if (st.freeAgents) st.freeAgents.forEach((p, i) => { fixPlayer(p, i, null); p.contract = 0; });
     if (!st.seasonMeta || !META_MAP[st.seasonMeta]) st.seasonMeta = SEASON_METAS[0].id;
     if (st.phase === 'REGULAR') st.phase = 'REGULAR_1';
@@ -1400,10 +1441,11 @@
     if (!Array.isArray(st.hallOfFame)) st.hallOfFame = [];
     if (typeof st.stove === 'undefined') {
       st.stove = st.phase === 'OFFSEASON'
-        ? { day: 4, bids: [], aiBids: [], pendingAiReleases: [], pendingRetirements: [], rumors: [{ tag: '마감일', text: '기존 세이브 불러오기 — 마감일(-20% 막차 세일) 상태로 전환되었습니다.', hot: false }], officials: [], preOvrs: Object.fromEntries(st.teams.map(t => [t.id, getTeamOvr(t)])) }
+        ? { day: 4, bids: [], aiBids: [], pendingAiReleases: [], pendingRetirements: [], workshops: {}, rumors: [{ tag: '마감일', text: '기존 세이브 불러오기 — 마감일(-20% 막차 세일) 상태로 전환되었습니다.', hot: false }], officials: [], preOvrs: Object.fromEntries(st.teams.map(t => [t.id, getTeamOvr(t)])) }
         : null;
-    } else if (st.stove && !Array.isArray(st.stove.pendingRetirements)) {
-      st.stove.pendingRetirements = [];
+    } else if (st.stove) {
+      if (!Array.isArray(st.stove.pendingRetirements)) st.stove.pendingRetirements = [];
+      if (!st.stove.workshops) st.stove.workshops = {};
     }
     if (st.managers) {
       st.managers.forEach(m => {
@@ -1412,6 +1454,9 @@
         if (!m.weekMode) m.weekMode = 'TEAM';
         if (!m.teamDrill) m.teamDrill = 'TEAMFIGHT';
         if (!m.indivPlan) m.indivPlan = {};
+        if (typeof m.shopIndivUsed !== 'number') m.shopIndivUsed = 0;
+        if (typeof m.shopTeamUsed !== 'boolean') m.shopTeamUsed = false;
+        if (typeof m.shopNoteUsed !== 'boolean') m.shopNoteUsed = false;
       });
     }
     return st;
@@ -1692,7 +1737,8 @@
     const teams = createInitialTeams();
     teams.forEach(t => {
       t.wins = 0; t.losses = 0; t.setWins = 0; t.setLosses = 0; t.form = [];
-      t.roster.forEach(p => { p.peakOvr = getOvr(p); });
+      t.metaAdapt = 0; t.aiShopTag = null;
+      t.roster.forEach(p => { p.peakOvr = getOvr(p); p.matchBuff = 0; });
     });
     const intlTeams = createInitialIntlTeams();
     const fa = createInitialFreeAgents();
@@ -1706,7 +1752,8 @@
       mode: managers.length === 2 ? '2P' : '1P',
       managers: managers.map((m, idx) => ({
         id: idx === 0 ? 'P1' : 'P2', label: m.label, teamId: m.teamId,
-        prep: 'NONE', weekDone: false, scoutDone: false, weekMode: 'TEAM', teamDrill: 'TEAMFIGHT', indivPlan: {}, weekSummary: ''
+        prep: 'NONE', weekDone: false, scoutDone: false, weekMode: 'TEAM', teamDrill: 'TEAMFIGHT', indivPlan: {}, weekSummary: '',
+        shopIndivUsed: 0, shopTeamUsed: false, shopNoteUsed: false
       })),
       h2h: { p1Wins: 0, p2Wins: 0, p1Sets: 0, p2Sets: 0 },
       phase: 'LCK_CUP', round: 1, fearlessDefault: true,
@@ -1781,15 +1828,67 @@
     };
   }
 
+  // ---------- Manager Turn Reset & AI Shop / Meta Adaptation Parity Helpers ----------
+  function resetManagerTurnState(resetScout = false) {
+    if (!G || !G.managers) return;
+    G.managers.forEach(m => {
+      m.prep = 'NONE'; m.weekDone = false; m.weekSummary = ''; m.indivPlan = {};
+      m.shopIndivUsed = 0; m.shopTeamUsed = false; m.shopNoteUsed = false;
+      if (resetScout) m.scoutDone = false;
+    });
+  }
+
+  function runAiMetaAdaptation() {
+    if (!G || !G.teams) return;
+    for (const t of G.teams) {
+      if (isHumanTeam(t.id)) continue;
+      const lv = t.metaAdapt || 0;
+      if (lv >= 3) continue;
+      const cost = META_ADAPT_COSTS[lv];
+      const reserve = lv === 0 ? 18 : (lv === 1 ? 28 : 44);
+      const prob = lv === 0 ? 0.28 : (lv === 1 ? 0.20 : 0.14);
+      if (t.budget >= cost + reserve && Math.random() < prob) {
+        t.budget = Math.round((t.budget - cost) * 10) / 10;
+        t.metaAdapt = lv + 1;
+      }
+    }
+  }
+
+  function runAiPreMatchShop(team, isTournament = false) {
+    if (!team || team.isIntl || isHumanTeam(team.id) || !G) return;
+    const stageKey = isTournament
+      ? `${G.season}_${G.phase}_${(G.lckCup?.stage || G.roadToMsi?.stage || G.msi?.stage || G.playoffs?.stage || G.worlds?.stage || 'T')}`
+      : `${G.season}_${G.phase}_R${G.round}`;
+    if (team.aiShopTag === stageKey) return;
+    team.aiShopTag = stageKey;
+    const starters = Object.values(getStarters(team)).filter(Boolean);
+    if (!starters.length) return;
+    const avgC = starters.reduce((a, p) => a + p.condition, 0) / starters.length;
+    const minP = starters.slice().sort((a, b) => a.condition - b.condition)[0];
+    if (avgC < (isTournament ? 66 : 60) && team.budget >= (isTournament ? 18 : 22)) {
+      team.budget = Math.round((team.budget - 6) * 10) / 10;
+      starters.forEach(p => { p.condition = clampCond(p.condition + 10); });
+    } else if (minP && minP.condition < (isTournament ? 64 : 58) && team.budget >= (isTournament ? 14 : 16)) {
+      team.budget = Math.round((team.budget - 2.5) * 10) / 10;
+      minP.condition = clampCond(minP.condition + 13);
+    }
+    if (isTournament && team.budget >= 18 && !starters.some(p => (p.matchBuff || 0) > 0) && Math.random() < 0.55) {
+      const ace = starters.slice().sort((a, b) => getOvr(b) - getOvr(a))[0];
+      if (ace) {
+        team.budget = Math.round((team.budget - 3) * 10) / 10;
+        ace.matchBuff = 3.2;
+      }
+    }
+  }
+
   // ---------- Quick Sim & Series Resolution (LCK Low-Kill Pacing!) ----------
   function quickSimulateGame(teamBlue, teamRed) {
     const sB = getStarters(teamBlue), sR = getStarters(teamRed);
-    let powerB = 0, powerR = 0;
-    const meta = getCurrentMeta();
+    let powerB = (teamBlue.metaAdapt || 0) * 1.4, powerR = (teamRed.metaAdapt || 0) * 1.4;
     for (const r of ROLES) {
       const pB = sB[r], pR = sR[r];
-      powerB += getOvr(pB) + (pB.condition - 70) * 0.14 + (pB.champs.some(c => isMetaChamp(c, r)) ? 1.2 : 0) + (pB.champs.some(c => isPatchBuff(c, r)) ? 1.6 : 0) - (pB.champs.some(c => isPatchNerf(c, r)) ? 0.8 : 0);
-      powerR += getOvr(pR) + (pR.condition - 70) * 0.14 + (pR.champs.some(c => isMetaChamp(c, r)) ? 1.2 : 0) + (pR.champs.some(c => isPatchBuff(c, r)) ? 1.6 : 0) - (pR.champs.some(c => isPatchNerf(c, r)) ? 0.8 : 0);
+      powerB += getOvr(pB) + (pB.condition - 70) * 0.14 + (pB.matchBuff || 0) + (pB.champs.some(c => isMetaChamp(c, r)) ? 1.2 : 0) + (pB.champs.some(c => isPatchBuff(c, r)) ? 1.6 : 0) - (pB.champs.some(c => isPatchNerf(c, r)) ? 0.8 : 0);
+      powerR += getOvr(pR) + (pR.condition - 70) * 0.14 + (pR.matchBuff || 0) + (pR.champs.some(c => isMetaChamp(c, r)) ? 1.2 : 0) + (pR.champs.some(c => isPatchBuff(c, r)) ? 1.6 : 0) - (pR.champs.some(c => isPatchNerf(c, r)) ? 0.8 : 0);
     }
     const mgB = getManagerByTeam(teamBlue.id), mgR = getManagerByTeam(teamRed.id);
     if (mgB && (mgB.prep === 'LANE' || mgB.prep === 'TEAMFIGHT')) powerB += 2.4;
@@ -1834,6 +1933,8 @@
     const isT = isTournament !== null ? isTournament : isTournamentPhase();
     const need = Math.ceil(bo / 2);
     const tA = getTeam(match.teamA), tB = getTeam(match.teamB);
+    runAiPreMatchShop(tA, isT);
+    runAiPreMatchShop(tB, isT);
     let sA = 0, sB = 0; const pogs = {};
     while (sA < need && sB < need) {
       const r = quickSimulateGame(tA, tB);
@@ -1875,6 +1976,7 @@
       const isW = t.id === winner.id;
       const dormReduce = (t.facilities?.dorm || 1) - 1;
       t.roster.forEach(p => {
+        p.matchBuff = 0;
         if (p.isStarter) {
           p.condition = clampCond(p.condition - Math.max(4, baseDrain - dormReduce) + (isW ? 2 : -2));
           gainPlayerExp(p, isW ? 14 : 9, t, true);
@@ -1977,6 +2079,7 @@
         }
       }
     }
+    runAiMetaAdaptation();
     generateAcademyOffers(false);
   }
 
@@ -1987,9 +2090,7 @@
     if (pendingHuman) { saveGame(); return; }
     for (const m of matches) { if (!m.played) quickSimulateSeries(m, 3, false); }
     processEndOfRoundEconomyAndAcademy();
-    G.managers.forEach(mg => {
-      mg.prep = 'NONE'; mg.weekDone = false; mg.scoutDone = false; mg.weekSummary = ''; mg.indivPlan = {};
-    });
+    resetManagerTurnState(true);
     if (G.phase === 'REGULAR_1') {
       if (G.round < 9) G.round++;
       else startRoadToMsi();
@@ -2025,14 +2126,16 @@
       championId: null
     };
     if (!silent) addNews('LCK 컵', `${G.season} LCK 컵 개막! 전 경기 피어리스 드래프트 적용.`);
+    resetManagerTurnState(false);
     saveGame();
   }
 
   function enterRegular1() {
     G.phase = 'REGULAR_1';
     G.round = 1;
-    G.managers.forEach(m => { m.prep = 'NONE'; m.weekDone = false; m.scoutDone = false; m.weekSummary = ''; m.indivPlan = {}; });
+    resetManagerTurnState(true);
     G.teams.forEach(t => { t.roster.forEach(p => { p.condition = clampCond(p.condition + 12); }); });
+    runAiMetaAdaptation();
     addNews('정규 개막', `${G.season} LCK 정규시즌 전반기(1R · 9경기) 개막! 상위 4팀이 Road to MSI에 진출합니다.`);
     activeTab = 'home';
     saveGame(); render();
@@ -2051,6 +2154,8 @@
       fin: mkTMatch('RTM_FIN', '2시드 최종 결정전', null, null, 5, false),
       seed1: null, seed2: null
     };
+    resetManagerTurnState(false);
+    runAiMetaAdaptation();
     addNews('Road to MSI', `전반기 종료! ${seeds.map((id, i) => `${i + 1}위 ${getTeam(id).short}`).join(' · ')} MSI 선발전 돌입!`);
     saveGame();
   }
@@ -2075,7 +2180,9 @@
       fin: mkTMatch('MSI_FIN', `${G.season} 🌍 MSI 결승전`, null, null, 5, false),
       championId: null
     };
+    resetManagerTurnState(false);
     G.teams.forEach(t => { if (t.id === lck1 || t.id === lck2) t.roster.forEach(p => { p.condition = clampCond(p.condition + 10); }); });
+    runAiMetaAdaptation();
     addNews('🌍 MSI', `${G.season} MSI 개막! LCK 대표 ${getTeam(lck1).short}·${getTeam(lck2).short} 출격! (해외: ${lpl[0].short}·${lpl[1].short}·${lec[0].short}·${lec[1].short}·${lcs[0].short}·${lcs[1].short})`);
     activeTab = 'home';
     saveGame(); render();
@@ -2090,10 +2197,13 @@
     G.activePatch = generateBalancePatch(`${G.season} 후반기 미드시즌 패치`, false, newMeta);
     G.phase = 'REGULAR_2';
     G.round = 10;
-    G.managers.forEach(m => { m.prep = 'NONE'; m.weekDone = false; m.scoutDone = false; m.weekSummary = ''; m.indivPlan = {}; });
-    G.teams.forEach(t => { t.roster.forEach(p => { p.condition = clampCond(p.condition + 12); }); });
+    resetManagerTurnState(true);
+    G.teams.forEach(t => {
+      t.metaAdapt = 0; t.aiShopTag = null;
+      t.roster.forEach(p => { p.condition = clampCond(p.condition + 12); p.matchBuff = 0; });
+    });
     const bTxt = G.activePatch.buffs.map(b => `${b.role} ${CHAMP_MAP[b.id]?.name}`).join('·');
-    addNews('🔄 미드시즌패치', `미드시즌 대격변! 메타 [${oldMeta.short}]→[${newMeta.name}] · 패치 OP: ${bTxt}`);
+    addNews('🔄 미드시즌패치', `미드시즌 대격변! 메타 [${oldMeta.short}]→[${newMeta.name}] (전 구단 메타 적응도 초기화) · 패치 OP: ${bTxt}`);
     activeTab = 'home';
     saveGame(); render();
     showBalancePatchModal(`🔄 ${G.season} 미드시즌 대격변 패치`, oldMeta, '후반기 출격! →');
@@ -2120,6 +2230,8 @@
       fin: mkTMatch('PO_FIN', `${G.season} LCK 결승전`, null, null, 5, false),
       championId: null, worldsSeeds: []
     };
+    resetManagerTurnState(false);
+    runAiMetaAdaptation();
     addNews('플레이오프', `정규 18라운드 종료! 1위 ${getTeam(seeds[0]).short} · 2위 ${getTeam(seeds[1]).short} 준결승 직행!`);
     saveGame();
   }
@@ -2197,7 +2309,9 @@
       fin: mkTMatch('WLD_FIN', `${G.season} 🏆 월드 챔피언십 결승전`, null, null, 5, false),
       championId: null
     };
+    resetManagerTurnState(false);
     G.teams.forEach(t => { if (wSeeds.includes(t.id)) t.roster.forEach(p => { p.condition = clampCond(p.condition + 12); }); });
+    runAiMetaAdaptation();
     const buffNames = G.activePatch.buffs.map(b => `[${b.role}]${CHAMP_MAP[b.id]?.name}`).join('·');
     const nerfNames = G.activePatch.nerfs.map(n => CHAMP_MAP[n.id]?.name).join('·');
     addNews('🔥 롤드컵패치', `${G.season} 롤드컵 패치! OP 버프: ${buffNames} / 너프: ${nerfNames}`);
@@ -2360,6 +2474,8 @@
         recordSeasonHistory();
       }
     }
+    resetManagerTurnState(false);
+    runAiMetaAdaptation();
     saveGame();
   }
 
@@ -2752,7 +2868,9 @@
         } else if (p.age >= 29) {
           const wonMajor = majorWinners.has(team.id);
           const inPo = poSeeds.has(team.id);
-          const topGym = (team.facilities?.gym || 1) >= 3;
+          const gymLv = team.facilities?.gym || 1;
+          const topGym = gymLv >= 3;
+          const eliteGym = gymLv >= 4;
           if (wonMajor) {
             // Major Trophy Winner: 100% aging decline immunity + veteran clutch/macro polish!
             if (Math.random() < 0.5) p.mac = cl(p.mac + 1);
@@ -2761,15 +2879,15 @@
               addNews('에이징방어', `🔥 [회춘!] ${team.short} ${p.name}(${p.age}세), 메이저 우승 기세로 에이징 커브 완벽 방어!`);
             }
           } else if (p.age <= 30) {
-            // Prime twilight (29~30): minimal decline, especially for contenders / Lv.3 gym
-            const decChance = (inPo || topGym) ? 0.35 : 0.65;
+            // Prime twilight (29~30): minimal decline, especially for contenders / Lv.3~4 gym
+            const decChance = eliteGym ? 0.22 : ((inPo || topGym) ? 0.35 : 0.65);
             if (Math.random() < decChance) p.mec = cl(p.mec - 1);
             if (!(inPo || topGym) && Math.random() < 0.30) p.lan = cl(p.lan - 1);
             if (Math.random() < 0.55) p.mac = cl(p.mac + 1);
             if (Math.random() < 0.50) p.clu = cl(p.clu + 1);
           } else {
-            // 31+: PO teams and Lv.3 gym slow decline by 45~58%!
-            const slowMult = (inPo && topGym) ? 0.42 : ((inPo || topGym) ? 0.55 : 1.0);
+            // 31+: PO teams and Lv.3~4 gym strongly slow aging decline!
+            const slowMult = (inPo && eliteGym) ? 0.32 : ((inPo && topGym) ? 0.42 : (eliteGym ? 0.44 : ((inPo || topGym) ? 0.55 : 1.0)));
             if (Math.random() < slowMult) {
               const d = (p.age >= 34 && Math.random() < 0.45) ? 2 : 1;
               p.mec = cl(p.mec - d);
@@ -2781,6 +2899,7 @@
         }
       }
       p.peakOvr = Math.max(p.peakOvr || 0, getOvr(p));
+      p.matchBuff = 0;
       p.stats = { games: 0, wins: 0, kills: 0, deaths: 0, assists: 0, cs: 0, pog: 0 };
     };
 
@@ -2811,10 +2930,11 @@
       }
     }
 
-    // D-1 Team Retirements + AI Exclusive Re-sign Decisions
+    // D-1 Team Retirements + AI Facility Upgrades + AI D-1 Workshop + AI Exclusive Re-sign Decisions
     const pendingAiReleases = [];
     const pendingRetirements = [];
     const d1Officials = [];
+    const workshops = {};
 
     // 1) Check team retirements (33+)
     for (const t of G.teams) {
@@ -2835,14 +2955,41 @@
       }
     }
 
-    // 2) AI teams decide exclusive re-signs (stronger retention for OVR 83+ starters)
+    // 2) AI Offseason Facility Upgrades (Lv.1->4) & AI D-1 Bonding Workshop & Exclusive Re-signs
     const aiTeams = shuffle(G.teams.filter(t => !isHumanTeam(t.id)));
     for (const t of aiTeams) {
+      if (!t.facilities) t.facilities = { gym: 1, dorm: 1, marketing: 1, academy: 1 };
+      // Surplus-budget AI facility investment (keeps plenty of budget for Stove League!)
+      const facKeys = shuffle(['gym', 'dorm', 'academy', 'marketing']);
+      for (const fk of facKeys) {
+        const lv = t.facilities[fk] || 1;
+        if (lv >= FACILITY_MAX_LV) continue;
+        const cost = getFacilityCost(fk, lv);
+        const minReserve = lv === 1 ? 26 : (lv === 2 ? 32 : 42);
+        if (t.budget >= cost + minReserve && Math.random() < 0.45) {
+          t.budget = Math.round((t.budget - cost) * 10) / 10;
+          t.facilities[fk] = lv + 1;
+          break;
+        }
+      }
+
       const expired = t.roster.filter(p => p.contract <= 0);
+      // AI D-1 Bonding Workshop (10억) when retaining key expired OVR 83+ players
+      let aiWorkshop = false;
+      if (expired.some(p => getOvr(p) >= 83) && t.budget >= 28 && Math.random() < 0.55) {
+        t.budget = Math.round((t.budget - 10) * 10) / 10;
+        t.fandom = Math.min(100, (t.fandom || 55) + 2);
+        workshops[t.id] = true;
+        aiWorkshop = true;
+        const lc = t.roster.filter(p => !p.loyaltyTeamId && (p.tenure || 1) >= 2).sort((a, b) => getOvr(b) - getOvr(a));
+        if (lc.length && Math.random() < 0.55) lc[0].loyaltyTeamId = t.id;
+        d1Officials.push({ tag: '🏕️ 워크숍', text: `${t.short}, D-1 구단 단합 워크숍 개최 — 핵심 주전 잔류 총력전!`, mine: false });
+      }
+
       for (const p of expired) {
         const isLoyal = p.loyaltyTeamId === t.id;
-        const cost = Math.max(2, Math.round(getResignCost(p, 2) * (isLoyal ? 0.8 : 1.0)));
-        const keepProb = isLoyal ? 0.90 : (getOvr(p) >= 83 ? 0.68 : 0.52);
+        const cost = Math.max(2, Math.round(getResignCost(p, 2) * (isLoyal ? 0.8 : 1.0) * (aiWorkshop ? 0.9 : 1.0)));
+        const keepProb = Math.min(0.95, (isLoyal ? 0.90 : (getOvr(p) >= 83 ? 0.68 : 0.52)) + (aiWorkshop ? 0.12 : 0));
         if (Math.random() < keepProb && t.budget >= cost) {
           t.budget = Math.round((t.budget - cost) * 10) / 10;
           p.contract = isLoyal ? 2 + Math.floor(Math.random() * 2) : 1 + Math.floor(Math.random() * 3);
@@ -2854,16 +3001,16 @@
     }
 
     G.stove = {
-      day: 0, // D-1: Exclusive Re-sign & Retirement Eve
-      bids: [], aiBids: [], pendingAiReleases, pendingRetirements,
+      day: 0, // D-1: Exclusive Re-sign, Workshop & Retirement Eve
+      bids: [], aiBids: [], pendingAiReleases, pendingRetirements, workshops,
       rumors: [], officials: d1Officials, preOvrs
     };
     generateStoveRumors(0);
-    G.managers.forEach(m => { m.scoutDone = false; });
+    resetManagerTurnState(true);
     generateAcademyOffers(true);
     activeTab = 'home';
     saveGame(); render();
-    showToast(`${G.season} 스토브리그 D-1 개막! 원소속 우선 재계약 후 내일 FA 시장이 열립니다.`, 'success');
+    showToast(`${G.season} 스토브리그 D-1 개막! 단합 워크숍·원소속 우선 재계약 후 내일 FA 시장이 열립니다.`, 'success');
   }
 
   function advanceStoveDay() {
@@ -3017,8 +3164,12 @@
     G.stove = null;
     G.lckCup = null; G.roadToMsi = null; G.msi = null; G.playoffs = null; G.worlds = null; G.worldsPatch = null;
     G.seasonTrophies = { lckCup: null, msi: null, lck: null, worlds: null };
-    G.managers.forEach(m => { m.prep = 'NONE'; m.weekDone = false; m.scoutDone = false; m.weekSummary = ''; m.indivPlan = {}; });
-    G.teams.forEach(t => { t.wins = 0; t.losses = 0; t.setWins = 0; t.setLosses = 0; t.form = []; });
+    resetManagerTurnState(true);
+    G.teams.forEach(t => {
+      t.wins = 0; t.losses = 0; t.setWins = 0; t.setLosses = 0; t.form = [];
+      t.metaAdapt = 0; t.aiShopTag = null;
+      t.roster.forEach(p => { p.matchBuff = 0; });
+    });
     G.schedule = generateSchedule(G.teams);
     G.phase = 'LCK_CUP';
     G.lckCup = {
@@ -3061,6 +3212,8 @@
 
   function startSeries(match, isTournament = false) {
     stopLiveLoop();
+    runAiPreMatchShop(getTeam(match.teamA), isTournament);
+    runAiPreMatchShop(getTeam(match.teamB), isTournament);
     const bo = match.bestOf || (isTournament ? 5 : 3);
     M = {
       match, isPlayoff: isTournament, matchContext: G.phase, bestOf: bo,
@@ -3439,6 +3592,8 @@
 
   function getSideCombatPower(side, context = 'skirmish') {
     const L = M.live, min = L.sec / 60;
+    const team = getTeam(side === 'blue' ? M.blueId : M.redId);
+    const adapt = team?.metaAdapt || 0;
     const mg = getSideManager(side), tac = L.tactic[side] || 'BALANCED', prep = mg ? mg.prep : 'NONE';
     const evalD = L.draftEval?.[side] || analyzeDraft(side);
     const meta = getCurrentMeta();
@@ -3452,9 +3607,10 @@
       let pwr = rawStat * 0.45 + (p.condition - 70) * 0.18 + stC * 1.15;
       if (context === 'teamfight') pwr += c.tf * 1.35;
       if (u.mastery) pwr += 2.6;
-      if (isMetaChamp(u.champId, u.role)) pwr += (meta.id === 'HYPER' && min >= 24 ? 3.2 : (meta.id === 'ASSASSIN' && min < 22 ? 2.6 : 1.9));
-      if (isPatchBuff(u.champId, u.role)) pwr += 3.4;
+      if (isMetaChamp(u.champId, u.role)) pwr += (meta.id === 'HYPER' && min >= 24 ? 3.2 : (meta.id === 'ASSASSIN' && min < 22 ? 2.6 : 1.9)) + adapt * 0.8;
+      if (isPatchBuff(u.champId, u.role)) pwr += 3.4 + (adapt >= 3 ? 1.8 : (adapt === 2 ? 1.0 : 0));
       if (isPatchNerf(u.champId, u.role)) pwr -= 2.5;
+      if ((p.matchBuff || 0) > 0) pwr += p.matchBuff;
       if (min < 15 && (p.traits.includes('라인전 괴물') || p.traits.includes('초반 설계'))) pwr += 2.0;
       if (min >= 23 && (p.traits.includes('후반 캐리') || p.traits.includes('강심장'))) pwr += 2.3;
       if (context === 'teamfight' && (p.traits.includes('한타 파괴자') || p.traits.includes('이니시 전문'))) pwr += 2.2;
@@ -3485,7 +3641,7 @@
     if ((evalD.compStyle === 'EARLY' && tac === 'AGGRESSIVE') || (evalD.compStyle === 'TF' && tac === 'OBJECTIVE') || (evalD.compStyle === 'LATE' && tac === 'SCALE')) {
       score += 4.5;
     }
-    if (meta.tactic === tac) score += 2.4;
+    if (meta.tactic === tac) score += 2.4 + (adapt >= 3 ? 2.0 : 0);
 
     // Objectives (high weight for macro / underdog power-play!)
     score += L.dragons[side] * 5.2 + (L.dragons[side] >= 4 ? 22 : 0) + L.grubs[side] * 2.8 + (L.heralds?.[side] || 0) * 3.5 + (L.baronBuff[side] > 0 ? 22 : 0);
@@ -4103,31 +4259,38 @@
     `;
   }
 
-  // ---------- 2. Home Tab (Sponsor Picker + Exclusive Weekly Schedule + Match Center) ----------
-  function renderWeeklyScheduleBox(mg, myTeam) {
+  // ---------- 2. Home Tab (Sponsor Picker + Exclusive Weekly Schedule + Shop Shortcut + Match Center) ----------
+  function renderWeeklyScheduleBox(mg, myTeam, isTournamentMode = false) {
+    const indivLeft = Math.max(0, 2 - (mg.shopIndivUsed || 0));
+    const teamLeft = mg.shopTeamUsed ? 0 : 1;
+    const shopBtn = `<button onclick="window._app.openShopModal()" class="btn btn-warn btn-sm">🛒 상점 (개인${indivLeft}/2·팀${teamLeft}/1)</button>`;
     if (mg.weekDone) {
       return `
         <div class="subcard" style="border-color:var(--ok,#22c55e);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span class="c-success" style="font-weight:800;font-size:12px;">✅ ${myTeam.short} 이번 라운드 주간 활동 완료: ${mg.weekSummary}</span>
-          <span class="muted" style="font-size:12px;">다음 라운드에 새 스케줄이 열립니다</span>
+          <span class="c-success" style="font-weight:800;font-size:12px;">✅ ${myTeam.short} ${isTournamentMode ? '이번 경기 준비 완료' : '이번 라운드 주간 활동 완료'}: ${mg.weekSummary}</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            ${shopBtn}
+            <span class="muted" style="font-size:11px;">${isTournamentMode ? '다음 스테이지에 초기화' : '다음 라운드에 초기화'}</span>
+          </div>
         </div>
       `;
     }
     const isTeam = mg.weekMode === 'TEAM';
     const dormLv = myTeam.facilities?.dorm || 1;
     const restGain = 20 + (dormLv - 1) * 3;
-    const drillDrain = Math.max(4, 8 - dormLv);
+    const drillDrain = Math.max(3, 8 - dormLv);
 
     return `
       <div class="subcard" style="display:flex;flex-direction:column;gap:8px;">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <span class="badge ${mg.id === 'P1' ? 'badge-p1' : 'badge-p2'}">${mg.label} (${myTeam.short})</span>
-            <b style="font-size:12px;">주간 스케줄 선택 (라운드당 1회)</b>
+            <b style="font-size:12px;">${isTournamentMode ? '토너먼트 경기 준비 (스테이지당 1회 · 팬미팅 불가)' : '주간 스케줄 선택 (라운드당 1회)'}</b>
           </div>
-          <div style="display:flex;gap:5px;">
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            ${shopBtn}
             <button onclick="window._app.setWeekMode('TEAM')" class="btn btn-sm ${isTeam ? 'btn-primary' : 'btn-sec'}">🏋️ 팀 전체 훈련</button>
-            <button onclick="window._app.setWeekMode('INDIV')" class="btn btn-sm ${!isTeam ? 'btn-warn' : 'btn-sec'}">📋 개인별 스케줄 (휴식·팬미팅)</button>
+            <button onclick="window._app.setWeekMode('INDIV')" class="btn btn-sm ${!isTeam ? 'btn-warn' : 'btn-sec'}">${isTournamentMode ? '📋 개인별 (휴식·특훈)' : '📋 개인별 (휴식·팬미팅)'}</button>
           </div>
         </div>
 
@@ -4136,14 +4299,15 @@
             <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center;">
               <button onclick="window._app.setTeamDrill('LANE')" class="btn btn-sm ${mg.teamDrill === 'LANE' ? 'btn-primary' : 'btn-sec'}">라인전 집중 스크림</button>
               <button onclick="window._app.setTeamDrill('TEAMFIGHT')" class="btn btn-sm ${mg.teamDrill === 'TEAMFIGHT' ? 'btn-primary' : 'btn-sec'}">한타 집중 스크림</button>
-              <span class="muted" style="font-size:12px;">전원 경기력↑ · EXP +18 · 컨디션 -${drillDrain} (개인 휴식/팬미팅 불가)</span>
+              <span class="muted" style="font-size:12px;">전원 경기력↑ · EXP +18 · 컨디션 -${drillDrain}</span>
             </div>
             <button onclick="window._app.executeWeeklySchedule()" class="btn btn-ok btn-sm">🏋️ 팀 훈련 실행</button>
           </div>
         ` : `
           <div style="display:flex;flex-direction:column;gap:5px;">
             ${myTeam.roster.map(p => {
-              const plan = mg.indivPlan[p.id] || 'REST';
+              let plan = mg.indivPlan[p.id] || 'REST';
+              if (isTournamentMode && plan === 'FAN') plan = 'REST';
               const fanInc = getFanMeetingIncome(p, myTeam);
               return `
                 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:5px 7px;border-radius:6px;background:var(--card-bg,#151b24);font-size:12px;">
@@ -4151,11 +4315,12 @@
                     <span style="font-weight:900;color:${ROLE_COLOR[p.role]};width:15px;">${ROLE_SHORT[p.role]}</span>
                     <b>${p.name}</b>
                     ${condPillHtml(p.condition)}
+                    ${p.matchBuff > 0 ? `<span class="badge badge-p1" style="padding:0 4px;font-size:10px;">📘분석</span>` : ''}
                     <span class="muted mono">OVR ${getOvr(p)}</span>
                   </div>
                   <div style="display:flex;gap:4px;flex-wrap:wrap;">
                     <button onclick="window._app.setIndivAction('${p.id}','REST')" class="btn btn-sm ${plan === 'REST' ? 'btn-ok' : 'btn-sec'}">😴 휴식 (+${restGain})</button>
-                    <button onclick="window._app.setIndivAction('${p.id}','FAN')" class="btn btn-sm ${plan === 'FAN' ? 'btn-warn' : 'btn-sec'}">🎤 팬미팅 (+${fanInc}억/-15)</button>
+                    ${!isTournamentMode ? `<button onclick="window._app.setIndivAction('${p.id}','FAN')" class="btn btn-sm ${plan === 'FAN' ? 'btn-warn' : 'btn-sec'}">🎤 팬미팅 (+${fanInc}억/-15)</button>` : ''}
                     <button onclick="window._app.setIndivAction('${p.id}','TRAIN')" class="btn btn-sm ${plan === 'TRAIN' ? 'btn-primary' : 'btn-sec'}">🎯 특훈 (EXP↑/-8)</button>
                   </div>
                 </div>
@@ -4353,6 +4518,24 @@
             </div>
           ` : ''}
 
+          ${day === 0 ? (() => {
+            const wsDone = !!(st.workshops && st.workshops[myTeam.id]);
+            return `
+              <div class="subcard" style="border:1.5px solid ${wsDone ? 'var(--ok,#22c55e)' : 'var(--wrn,#f59e0b)'};display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+                <div>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <b style="font-size:13px;">🏕️ D-1 한정 구단 단합 워크숍 (10억)</b>
+                    ${wsDone ? `<span class="badge badge-syn">✅ 개최 완료</span>` : `<span class="badge badge-p2">D-1 당일 1회 한정</span>`}
+                  </div>
+                  <div class="muted" style="font-size:11px;margin-top:2px;">만료 선수 팀 선호도↑ → D-1 재계약 <b>-10% 할인 · 인내심 +1</b> · 2년+ 주전 프랜차이즈 충성도 획득 확률(55%) · 팬덤 +2</div>
+                </div>
+                ${wsDone
+                  ? `<span class="c-success" style="font-size:12px;font-weight:800;">워크숍 효과 적용 중!</span>`
+                  : `<button onclick="window._app.runD1Workshop()" ${myTeam.budget < 10 ? 'disabled' : ''} class="btn btn-warn btn-sm">🏕️ 워크숍 개최 (10억)</button>`}
+              </div>
+            `;
+          })() : ''}
+
           ${expiring.length ? `
             <div class="subcard" style="border:1.5px solid var(--err,#ef4444);display:flex;flex-direction:column;gap:7px;">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
@@ -4461,6 +4644,7 @@
                   </label>`}
             </div>
             ${worldsStrip}
+            ${humanMatches.some(m => m.teamA === myTeam.id || m.teamB === myTeam.id) ? renderWeeklyScheduleBox(mg, myTeam, true) : ''}
             <div class="${humanMatches.length > 1 ? 'grid-2 grid-2-md' : ''}" style="display:grid;gap:8px;">
               ${humanMatches.map(m => renderMatchCard(m, true)).join('')}
             </div>
@@ -4925,24 +5109,38 @@
     `;
   }
 
-  // ---------- 5. Club Facilities, Sponsor & Academy (2군 + FM AI Offers!) Tab ----------
+  // ---------- 5. Club Facilities (4 x Lv.4), Meta Adaptation, Consumable Shop & Academy Tab ----------
   function renderClubAcademyTab() {
     const mg = getActiveManager(), team = getTeam(mg.teamId);
-    const fac = team.facilities || { gym: 1, dorm: 1, marketing: 1 };
-    const maxAcademy = 2 + fac.gym; // 3, 4, 5
+    const fac = team.facilities || { gym: 1, dorm: 1, marketing: 1, academy: 1 };
+    const acadLv = fac.academy || 1;
+    const maxAcademy = getMaxAcademySlots(team);
     const academy = team.academy || [];
     const curSponsor = team.sponsor ? SPONSOR_MAP[team.sponsor] : null;
     const meta = getCurrentMeta();
+    const adaptLv = team.metaAdapt || 0;
+    const adaptCost = adaptLv < 3 ? META_ADAPT_COSTS[adaptLv] : 0;
+    const adaptDescs = [
+      '미연구 — 새 메타 티어 정리를 시작해 보세요!',
+      'Lv.1: 메타 챔프 전투력 +0.8/명',
+      'Lv.2: 메타 챔프 +1.6/명 · 패치 OP +1.0',
+      'Lv.3 MAX: 메타 챔프 +2.4/명 · 패치 OP +1.8 · 메타 전술 +2.0'
+    ];
     const myOffers = (G.academyOffers || []).filter(o => o.toTeamId === team.id);
     const scoutBlocked = !!mg.scoutDone;
+    const indivLeft = Math.max(0, 2 - (mg.shopIndivUsed || 0));
+    const teamLeft = mg.shopTeamUsed ? 0 : 1;
+    const noteLeft = mg.shopNoteUsed ? 0 : 1;
+    const sNormalPct = [2, 3.5, 5, 6.5][acadLv - 1] || 2;
+    const sElitePct = [10, 14, 18, 22][acadLv - 1] || 10;
 
     return `
-      <!-- Club Economy, Sponsor & Facilities -->
+      <!-- Club Economy, Sponsor, Meta Adaptation & 4 x Lv.4 Facilities -->
       <div class="card" style="display:flex;flex-direction:column;gap:10px;">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
           <div style="display:flex;align-items:center;gap:8px;">
             <span class="badge ${mg.id === 'P1' ? 'badge-p1' : 'badge-p2'}">${mg.label} (${team.short})</span>
-            <b style="font-size:14px;">🏢 구단 경영 · 시설 · 스폰서</b>
+            <b style="font-size:14px;">🏢 구단 경영 · 4대 시설(Lv.4) · 메타 연구</b>
           </div>
           <div class="mono" style="display:flex;gap:12px;font-size:13px;">
             <span>예산 <b class="c-warn">${team.budget}억</b></span>
@@ -4960,30 +5158,74 @@
                    ${SPONSORS.map(sp => `<button onclick="window._app.pickSponsor('${sp.id}')" class="btn btn-sec btn-sm">${sp.name.split(' ')[0]} ${sp.name.split(' ')[1]}</button>`).join('')}
                  </div>`}
           </div>
-          <div class="subcard" style="display:flex;flex-direction:column;gap:4px;">
-            <div style="font-size:12px;font-weight:800;">🔥 ${G.season} 현재 적용 메타</div>
-            <div><span class="badge badge-meta">${meta.name}</span></div>
-            <div class="muted" style="font-size:12px;">${meta.desc}</div>
+          <div class="subcard" style="display:flex;flex-direction:column;gap:5px;border-color:rgba(168,85,247,0.45);">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span style="font-size:12px;font-weight:800;">🧠 스플릿 메타 적응도 연구</span>
+              <span class="badge badge-meta mono">Lv.${adaptLv}/3</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <span class="badge badge-sec">${meta.name}</span>
+              <span class="muted" style="font-size:11px;">${adaptDescs[adaptLv]}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:2px;">
+              <span class="muted" style="font-size:11px;">※ 미드시즌·새 시즌 메타 변경 시 초기화</span>
+              ${adaptLv < 3
+                ? `<button onclick="window._app.upgradeMetaAdapt()" ${team.budget < adaptCost ? 'disabled' : ''} class="btn btn-primary btn-sm">Lv.${adaptLv + 1} 연구 (${adaptCost}억)</button>`
+                : `<span class="badge badge-syn">메타 완벽 해석</span>`}
+            </div>
           </div>
         </div>
 
-        <div class="grid-3">
+        <div class="grid-2 grid-2-md">
           ${FACILITIES.map(f => {
             const lv = fac[f.key] || 1;
-            const cost = lv === 1 ? 12 : (lv === 2 ? 24 : 0);
-            const canUp = lv < 3 && team.budget >= cost;
+            const cost = getFacilityCost(f.key, lv);
+            const canUp = lv < FACILITY_MAX_LV && team.budget >= cost;
             return `
               <div class="subcard" style="display:flex;flex-direction:column;justify-content:space-between;gap:7px;">
                 <div>
                   <div style="display:flex;justify-content:space-between;align-items:center;">
                     <b style="font-size:12px;">${f.name}</b>
-                    <span class="badge badge-p1 mono">Lv.${lv}</span>
+                    <span class="badge ${lv >= FACILITY_MAX_LV ? 'badge-syn' : 'badge-p1'} mono">Lv.${lv}/${FACILITY_MAX_LV}</span>
                   </div>
                   <div class="muted" style="font-size:12px;margin-top:4px;">${f.desc}</div>
                 </div>
-                ${lv < 3
+                ${lv < FACILITY_MAX_LV
                   ? `<button onclick="window._app.upgradeFacility('${f.key}')" ${!canUp ? 'disabled' : ''} class="btn btn-primary btn-sm" style="width:100%;">Lv.${lv + 1} 업그레이드 (${cost}억)</button>`
-                  : `<span class="badge badge-syn" style="justify-content:center;">MAX 레벨 달성</span>`}
+                  : `<span class="badge badge-syn" style="justify-content:center;">MAX 레벨 달성 (Lv.4)</span>`}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Club Consumable Shop Card (MyStarCraft-style!) -->
+      <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <b style="font-size:14px;">🛒 구단 소모품 상점</b>
+            <span class="badge ${indivLeft > 0 ? 'badge-p1' : 'badge-sec'}">개인 ${indivLeft}/2</span>
+            <span class="badge ${teamLeft > 0 ? 'badge-syn' : 'badge-sec'}">팀 ${teamLeft}/1</span>
+            <span class="badge ${noteLeft > 0 ? 'badge-p2' : 'badge-sec'}">분석 ${noteLeft}/1</span>
+          </div>
+          <span class="muted" style="font-size:11px;">${G.phase === 'OFFSEASON' ? '시즌·토너먼트 기간 이용 가능' : '정규·PO·MSI·롤드컵 경기 전 즉시 사용 가능'}</span>
+        </div>
+        <div class="grid-3">
+          ${SHOP_ITEMS.map(item => {
+            const isTeam = item.type === 'TEAM';
+            const disabled = G.phase === 'OFFSEASON' || team.budget < item.cost || (isTeam ? teamLeft <= 0 : (indivLeft <= 0 || (item.id === 'scout_note' && noteLeft <= 0)));
+            return `
+              <div class="subcard" style="display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:8px;">
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                    <b style="font-size:12px;">${item.name}</b>
+                    <span class="mono c-warn" style="font-size:12px;font-weight:800;">${item.cost}억</span>
+                  </div>
+                  <div class="muted" style="font-size:11px;margin-top:3px;">${item.desc}</div>
+                </div>
+                <button onclick="window._app.${isTeam ? `buyShopItem('${item.id}')` : `openShopModal('${item.id}')`}" ${disabled ? 'disabled' : ''} class="btn ${isTeam ? 'btn-warn' : 'btn-primary'} btn-sm" style="width:100%;">
+                  ${isTeam ? `구매·사용 (${item.cost}억)` : `선수 선택 (${item.cost}억)`}
+                </button>
               </div>
             `;
           }).join('')}
@@ -5025,8 +5267,8 @@
       <div class="card" style="display:flex;flex-direction:column;gap:10px;">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
           <div>
-            <b style="font-size:14px;">🎓 ${team.short} 아카데미 (2군) — ${academy.length} / ${maxAcademy}명</b>
-            <div class="muted" style="font-size:12px;">2군에서는 최대 OVR ${ACADEMY_OVR_CAP}까지 성장! 80+ 1군 스타로 만개하려면 [1군 콜업] 후 실전·훈련이 필요합니다.</div>
+            <b style="font-size:14px;">🎓 ${team.short} 아카데미 (2군) — ${academy.length} / ${maxAcademy}명 <span class="badge badge-p1 mono" style="margin-left:4px;">센터 Lv.${acadLv}</span></b>
+            <div class="muted" style="font-size:12px;">현재 S급 확률: 일반 <b>${sNormalPct}%</b> · 집중 <b>${sElitePct}%</b> | 2군 최대 OVR ${ACADEMY_OVR_CAP} (80+ 만개는 1군 콜업 필요)</div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
             ${scoutBlocked ? `<span class="badge badge-sec">이번 라운드 스카우트 완료</span>` : ''}
@@ -5775,6 +6017,11 @@
     if (isChamp || rank <= 3 || (team.fandom || 50) >= 80) { mult *= 0.90; tags.push('🏆 상위권/명문 구단 -10%'); }
     else if (rank >= 7) { mult *= 1.12; tags.push('📉 하위권 프리미엄 +12%'); }
 
+    const hasWorkshop = mode === 'RESIGN_OFFSEASON' && !!G.stove?.workshops?.[team.id];
+    if (hasWorkshop) {
+      mult *= 0.90; tags.push('🏕️ D-1 단합 워크숍 -10%');
+    }
+
     // Tampering-authentic mid-season rule: NO rival team bids mid-season; non-loyal players want to test FA market unless given a big offer!
     if (mode === 'RESIGN_MIDSEASON' && !isLoyalHere) {
       mult *= 1.15; tags.push('📈 FA 시장가치 평가 희망 (+15%)');
@@ -5794,7 +6041,7 @@
     }
 
     const wantPrice = Math.max(2, Math.round(base2yr * negYearFactor(wantYears) * mult));
-    const maxPatience = isLoyalHere ? 4 : (isLoyalOther ? 2 : 3);
+    const maxPatience = (isLoyalHere ? 4 : (isLoyalOther ? 2 : 3)) + (hasWorkshop ? 1 : 0);
     const openingMsg = isLoyalHere
       ? `"${team.short} 유니폼을 계속 입고 싶습니다. ${wantYears}년 ${wantPrice}억 정도면 흔쾌히 남겠습니다!"`
       : isLoyalOther
@@ -6236,17 +6483,24 @@
     inspectTeam(tid) { inspectTeamId = tid; activeTab = 'roster'; render(); },
     toggleFearless(val) { G.fearlessDefault = !!val; saveGame(); },
 
-    // Exclusive Weekly Schedule (Team Training vs Individual Schedule)
+    // Exclusive Weekly Schedule (Team Training vs Individual Schedule; Tournament excludes Fanmeeting!)
     setWeekMode(mode) { const mg = getActiveManager(); if (mg.weekDone) return; mg.weekMode = mode; render(); },
     setTeamDrill(drill) { const mg = getActiveManager(); if (mg.weekDone) return; mg.teamDrill = drill; render(); },
-    setIndivAction(pid, act) { const mg = getActiveManager(); if (mg.weekDone) return; mg.indivPlan[pid] = act; render(); },
+    setIndivAction(pid, act) {
+      const mg = getActiveManager();
+      if (mg.weekDone) return;
+      if (isTournamentPhase() && act === 'FAN') act = 'REST';
+      mg.indivPlan[pid] = act;
+      render();
+    },
     executeWeeklySchedule() {
       const mg = getActiveManager(), team = getTeam(mg.teamId);
       if (mg.weekDone) { showToast('이번 라운드 주간 활동은 이미 완료했습니다.', 'error'); return; }
       const dormLv = team.facilities?.dorm || 1;
+      const inTourney = isTournamentPhase();
       if (mg.weekMode === 'TEAM') {
         mg.prep = mg.teamDrill || 'TEAMFIGHT';
-        const drain = Math.max(4, 8 - dormLv);
+        const drain = Math.max(3, 8 - dormLv);
         team.roster.forEach(p => {
           p.condition = clampCond(p.condition - drain);
           gainPlayerExp(p, 18, team, true);
@@ -6259,7 +6513,8 @@
         const restGain = 20 + (dormLv - 1) * 3;
         let totalCash = 0, fanCnt = 0, restCnt = 0, trainCnt = 0;
         team.roster.forEach(p => {
-          const act = mg.indivPlan[p.id] || 'REST';
+          let act = mg.indivPlan[p.id] || 'REST';
+          if (inTourney && act === 'FAN') act = 'REST';
           if (act === 'REST') { p.condition = clampCond(p.condition + restGain); restCnt++; }
           else if (act === 'FAN') {
             const inc = getFanMeetingIncome(p, team);
@@ -6276,10 +6531,173 @@
         totalCash = Math.round(totalCash * 10) / 10;
         if (totalCash > 0) team.budget = Math.round((team.budget + totalCash) * 10) / 10;
         mg.weekDone = true;
-        mg.weekSummary = `📋 개인 스케줄 (휴식 ${restCnt} · 팬미팅 ${fanCnt}[+${totalCash}억] · 특훈 ${trainCnt})`;
+        mg.weekSummary = inTourney
+          ? `📋 토너먼트 개인 스케줄 (휴식 ${restCnt} · 특훈 ${trainCnt})`
+          : `📋 개인 스케줄 (휴식 ${restCnt} · 팬미팅 ${fanCnt}[+${totalCash}억] · 특훈 ${trainCnt})`;
         showToast(totalCash > 0 ? `개인 스케줄 완료! 팬미팅 수익 +${totalCash}억!` : '개인 스케줄이 완료되었습니다!', 'success');
       }
       saveGame(); render();
+    },
+
+    // Club Consumable Shop (MyStarCraft-style items with per-round/stage limits!)
+    openShopModal(preselectItemId = null) {
+      if (!G || G.phase === 'OFFSEASON') { showToast('소모품 상점은 시즌·토너먼트 경기 기간에 이용할 수 있습니다.', 'info'); return; }
+      const mg = getActiveManager(), team = getTeam(mg.teamId);
+      const indivLeft = Math.max(0, 2 - (mg.shopIndivUsed || 0));
+      const teamLeft = mg.shopTeamUsed ? 0 : 1;
+      const noteLeft = mg.shopNoteUsed ? 0 : 1;
+      if (preselectItemId) {
+        const item = SHOP_ITEMS.find(x => x.id === preselectItemId);
+        if (!item) return;
+        if (item.type === 'TEAM') { this.buyShopItem(item.id, null); return; }
+        if (indivLeft <= 0) { showToast('이번 라운드 개인 소모품 사용 한도(2회)를 모두 사용했습니다.', 'error'); return; }
+        if (item.id === 'scout_note' && noteLeft <= 0) { showToast('개인 상대 분석 리포트는 경기당 1명만 지정할 수 있습니다.', 'error'); return; }
+        if (team.budget < item.cost) { showToast(`예산이 부족합니다. (필요: ${item.cost}억)`, 'error'); return; }
+        openModal(`
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <b>${item.name} — 대상 선수 선택 (${item.cost}억)</b>
+            <button onclick="window._app.openShopModal()" class="muted">← 상점</button>
+          </div>
+          <div class="muted" style="font-size:12px;">${item.desc}</div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            ${team.roster.map(p => {
+              const alreadyBuffed = item.id === 'scout_note' && (p.matchBuff || 0) > 0;
+              const condFull = item.cond && p.condition >= 100;
+              return `
+                <div class="subcard" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span class="badge" style="background:${ROLE_COLOR[p.role]};color:#fff;padding:1px 5px;">${p.role}</span>
+                    <b>${p.name}</b>
+                    ${condPillHtml(p.condition)}
+                    ${p.matchBuff > 0 ? `<span class="badge badge-p1" style="padding:0 5px;">📘분석 적용중</span>` : ''}
+                    ${p.isStarter ? `<span class="badge badge-sec" style="padding:0 4px;">주전</span>` : ''}
+                  </div>
+                  <button onclick="window._app.buyShopItem('${item.id}','${p.id}')" ${alreadyBuffed || condFull ? 'disabled' : ''} class="btn btn-primary btn-sm">
+                    ${alreadyBuffed ? '적용완료' : (condFull ? '컨디션 MAX' : `사용 (${item.cost}억)`)}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `);
+        return;
+      }
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <b>🛒 ${team.short} 구단 소모품 상점</b>
+            <span class="mono c-warn" style="font-size:12px;font-weight:800;">예산 ${team.budget}억</span>
+          </div>
+          <button onclick="window._app.closeModal()" class="muted">닫기</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11px;">
+          <span class="badge ${indivLeft > 0 ? 'badge-p1' : 'badge-sec'}">개인 소모품 남은 횟수: ${indivLeft}/2</span>
+          <span class="badge ${teamLeft > 0 ? 'badge-syn' : 'badge-sec'}">팀 소모품 남은 횟수: ${teamLeft}/1</span>
+          <span class="badge ${noteLeft > 0 ? 'badge-p2' : 'badge-sec'}">분석 리포트: ${noteLeft}/1</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          ${SHOP_ITEMS.map(item => {
+            const isTeam = item.type === 'TEAM';
+            const disabled = team.budget < item.cost || (isTeam ? teamLeft <= 0 : (indivLeft <= 0 || (item.id === 'scout_note' && noteLeft <= 0)));
+            return `
+              <div class="subcard" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 9px;flex-wrap:wrap;">
+                <div style="min-width:0;flex:1;">
+                  <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                    <b style="font-size:13px;">${item.name}</b>
+                    <span class="badge ${isTeam ? 'badge-syn' : 'badge-p1'}" style="padding:0 5px;font-size:10px;">${isTeam ? '팀 전체' : '개인'}</span>
+                  </div>
+                  <div class="muted" style="font-size:11px;margin-top:2px;">${item.desc}</div>
+                </div>
+                <button onclick="window._app.${isTeam ? `buyShopItem('${item.id}')` : `openShopModal('${item.id}')`}" ${disabled ? 'disabled' : ''} class="btn ${isTeam ? 'btn-warn' : 'btn-primary'} btn-sm">
+                  ${isTeam ? `구매·사용 (${item.cost}억)` : `선수 선택 (${item.cost}억)`}
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="muted" style="font-size:11px;">※ 라운드(또는 토너먼트 스테이지)가 진행될 때마다 사용 횟수가 초기화됩니다. AI 구단도 상황에 따라 상점을 이용합니다.</div>
+      `);
+    },
+    buyShopItem(itemId, targetPid = null) {
+      if (!G || G.phase === 'OFFSEASON') return;
+      const mg = getActiveManager(), team = getTeam(mg.teamId);
+      const item = SHOP_ITEMS.find(x => x.id === itemId);
+      if (!item) return;
+      if (team.budget < item.cost) { showToast(`예산이 부족합니다. (필요: ${item.cost}억)`, 'error'); return; }
+      if (item.type === 'TEAM') {
+        if (mg.shopTeamUsed) { showToast('팀 전체 소모품은 라운드/스테이지당 1회만 사용할 수 있습니다.', 'error'); return; }
+        team.budget = Math.round((team.budget - item.cost) * 10) / 10;
+        mg.shopTeamUsed = true;
+        const targets = item.scope === 'STARTERS' ? team.roster.filter(p => p.isStarter) : team.roster;
+        targets.forEach(p => { p.condition = clampCond(p.condition + item.cond); });
+        addNews('🛒 구단지원', `${team.short}, ${item.name} 진행! (${item.scope === 'STARTERS' ? '주전 5명' : '로스터 전원'} 컨디션 +${item.cond})`);
+        showToast(`${item.name} 완료! 컨디션 +${item.cond}`, 'success');
+      } else {
+        if ((mg.shopIndivUsed || 0) >= 2) { showToast('개인 소모품은 라운드/스테이지당 최대 2회까지 사용할 수 있습니다.', 'error'); return; }
+        if (item.id === 'scout_note' && mg.shopNoteUsed) { showToast('개인 상대 분석 리포트는 경기당 1명만 지정할 수 있습니다.', 'error'); return; }
+        const p = team.roster.find(x => x.id === targetPid);
+        if (!p) return;
+        if (item.id === 'scout_note' && (p.matchBuff || 0) > 0) { showToast('이미 분석 리포트가 적용된 선수입니다.', 'error'); return; }
+        team.budget = Math.round((team.budget - item.cost) * 10) / 10;
+        mg.shopIndivUsed = (mg.shopIndivUsed || 0) + 1;
+        if (item.cond) {
+          p.condition = clampCond(p.condition + item.cond);
+          showToast(`${p.name}에게 ${item.name} 사용! (컨디션 ${p.condition})`, 'success');
+        }
+        if (item.buff) {
+          mg.shopNoteUsed = true;
+          p.matchBuff = item.buff;
+          addNews('📘 집중분석', `${team.short} ${p.name}(${p.role}), 다음 경기 상대 맞춤 분석 리포트 완료!`);
+          showToast(`${p.name} 다음 경기 전투력 +${item.buff} 버프 적용!`, 'success');
+        }
+      }
+      saveGame(); closeModal(); render();
+    },
+
+    // Split Meta Adaptation Research (Lv.0 -> Lv.3, resets on meta rotation!)
+    upgradeMetaAdapt() {
+      const team = getTeam(getActiveManager().teamId);
+      const lv = team.metaAdapt || 0;
+      if (lv >= 3) { showToast('이미 현재 메타 적응도 MAX(Lv.3)입니다!', 'info'); return; }
+      const cost = META_ADAPT_COSTS[lv];
+      if (team.budget < cost) { showToast(`예산이 부족합니다. (필요: ${cost}억)`, 'error'); return; }
+      team.budget = Math.round((team.budget - cost) * 10) / 10;
+      team.metaAdapt = lv + 1;
+      const meta = getCurrentMeta();
+      addNews('🧠 메타연구', `${team.short}, [${meta.short}] 메타 적응도 Lv.${team.metaAdapt} 달성! (-${cost}억)`);
+      saveGame(); render();
+      showToast(`🧠 [${meta.short}] 메타 적응도 Lv.${team.metaAdapt} 달성!`, 'success');
+    },
+
+    // Stove League D-1 Exclusive Club Bonding Workshop (10억, 1/season on D-1)
+    runD1Workshop() {
+      if (!G || G.phase !== 'OFFSEASON' || !G.stove || G.stove.day !== 0) {
+        showToast('단합 워크숍은 스토브리그 D-1(전야제)에만 개최할 수 있습니다.', 'error');
+        return;
+      }
+      const team = getTeam(getActiveManager().teamId);
+      if (!G.stove.workshops) G.stove.workshops = {};
+      if (G.stove.workshops[team.id]) { showToast('이미 이번 스토브리그 단합 워크숍을 개최했습니다.', 'info'); return; }
+      const cost = 10;
+      if (team.budget < cost) { showToast(`예산이 부족합니다. (필요: ${cost}억)`, 'error'); return; }
+      team.budget = Math.round((team.budget - cost) * 10) / 10;
+      G.stove.workshops[team.id] = true;
+      team.fandom = Math.min(100, (team.fandom || 55) + 2);
+      // 55% chance for 1 non-loyal player with tenure >= 2 (prioritizing expiring/highest OVR) to earn franchise loyalty!
+      const cands = team.roster
+        .filter(p => !p.loyaltyTeamId && (p.tenure || 1) >= 2)
+        .sort((a, b) => ((a.contract <= 0 ? 1 : 0) - (b.contract <= 0 ? 1 : 0)) * -1 || getOvr(b) - getOvr(a));
+      let loyalMsg = '';
+      if (cands.length && Math.random() < 0.55) {
+        cands[0].loyaltyTeamId = team.id;
+        loyalMsg = ` · 🏠 ${cands[0].name} 프랜차이즈 충성도 획득!!`;
+        addNews('프랜차이즈', `🏕️ ${team.short} D-1 단합 워크숍을 통해 ${cands[0].name}(${cands[0].role})가 구단 프랜차이즈 충성도를 획득했습니다!`);
+      }
+      const txt = `${team.short}, D-1 구단 단합 워크숍 개최! (재계약 -10% · 인내심 +1 · 팬덤 +2${loyalMsg})`;
+      G.stove.officials.unshift({ tag: '🏕️ 워크숍', text: txt, mine: true });
+      addNews('🏕️ 워크숍', txt);
+      saveGame(); render();
+      showToast(`🏕️ 단합 워크숍 완료! D-1 재계약 -10% & 인내심 +1${loyalMsg}`, 'success');
     },
 
     // Club Economy, Sponsors, Facilities & Academy
@@ -6292,20 +6710,22 @@
     },
     upgradeFacility(key) {
       const team = getTeam(getActiveManager().teamId);
+      if (!team.facilities) team.facilities = { gym: 1, dorm: 1, marketing: 1, academy: 1 };
       const lv = team.facilities[key] || 1;
-      if (lv >= 3) return;
-      const cost = lv === 1 ? 12 : 24;
-      if (team.budget < cost) { showToast('예산이 부족합니다.', 'error'); return; }
+      if (lv >= FACILITY_MAX_LV) return;
+      const cost = getFacilityCost(key, lv);
+      if (!cost || team.budget < cost) { showToast('예산이 부족합니다.', 'error'); return; }
       team.budget = Math.round((team.budget - cost) * 10) / 10;
       team.facilities[key] = lv + 1;
       const fName = FACILITIES.find(f => f.key === key)?.name || key;
-      addNews('시설투자', `${team.short}, ${fName} Lv.${lv + 1} 업그레이드 완료!`);
+      addNews('시설투자', `${team.short}, ${fName} Lv.${lv + 1} 업그레이드 완료! (-${cost}억)`);
       saveGame(); render(); showToast(`${fName} Lv.${lv + 1} 업그레이드!`, 'success');
     },
     openScoutModal(tier) {
       const mg = getActiveManager();
       const team = getTeam(mg.teamId);
-      const maxA = 2 + (team.facilities?.gym || 1);
+      const maxA = getMaxAcademySlots(team);
+      const acadLv = team.facilities?.academy || 1;
       const cost = tier === 'elite' ? 7 : 3;
       if (mg.scoutDone) { showToast('스카우트는 라운드당 1회만 진행할 수 있습니다.', 'error'); return; }
       if ((team.academy || []).length >= maxA) { showToast('아카데미 정원이 가득 찼습니다.', 'error'); return; }
@@ -6314,11 +6734,11 @@
       team.budget = Math.round((team.budget - cost) * 10) / 10;
       const used = new Set([...G.teams.flatMap(t => [...t.roster, ...(t.academy || [])].map(p => p.name)), ...(G.intlTeams || []).flatMap(t => t.roster.map(p => p.name)), ...G.freeAgents.map(p => p.name)]);
       const pickedRoles = shuffle(ROLES).slice(0, 3);
-      scoutCandidates = pickedRoles.map(r => generateProspect(r, tier, used));
+      scoutCandidates = pickedRoles.map(r => generateProspect(r, tier, used, acadLv));
       saveGame(); render();
       openModal(`
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <b>${tier === 'elite' ? '🌟 집중 스카우트 결과 (1명 선발)' : '🔍 일반 스카우트 결과 (1명 선발)'}</b>
+          <b>${tier === 'elite' ? `🌟 집중 스카우트 결과 (아카데미 Lv.${acadLv} · 1명 선발)` : `🔍 일반 스카우트 결과 (아카데미 Lv.${acadLv} · 1명 선발)`}</b>
           <button onclick="window._app.closeModal()" class="muted">포기</button>
         </div>
         <div style="display:flex;flex-direction:column;gap:7px;">
