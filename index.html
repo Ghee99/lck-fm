@@ -289,7 +289,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v3.2.5';
+  const APP_VERSION = 'v3.2.6';
   const SAVE_KEY = 'lck_2027_fm_landscape_v2';
   const SLOTS_KEY = 'lck_2027_fm_slots_v2';
   const SESSION_KEY = 'lck_2027_fm_session_v2';
@@ -298,9 +298,19 @@
 
   const PATCH_NOTES = [
     {
+      ver: 'v3.2.6',
+      date: 'LCK·롤드컵 프로 주류 중심 OP 패치 가중치 & 특별 플렉스 정상화',
+      badge: 'NEW',
+      items: [
+        '🎯 프로 주류 중심 OP 가중치 추첨 도입: 아지르·바이·크산테·카이사·라칸 등 LCK 프로 핵심 챔프가 스플릿/월즈 OP 5자리 중 3~4자리를 자연스럽게 차지하며, 나서스·가렌·이블린·말자하·트위치 같은 비주류/솔랭 챔프는 0~1명꼴로 가끔 깜짝 변수로만 등장!',
+        '⚖️ 현재 메타 강제 배제 완화 (85%→45%, 롤드컵 60%): 시즌 메타 핵심 챔프도 패치 OP를 받아 "절대 1티어"로 군림할 수 있도록 교정',
+        '🔀 특별 플렉스 OP 빈도 정상화 & 풀 정제 (패치당 63%→18%): 5~6번 패치에 1번꼴로만 등장하며, [MID 루시안/노틸/그라가스/암베사], [JGL 사일러스/그웬/니코], [TOP 바루스/베인/카르마], [SUP 카밀] 등 실제 프로씬 화제 스왑 위주로 엄선!'
+      ]
+    },
+    {
       ver: 'v3.2.5',
       date: '서폿 OP 로테이션 & 조합 의존형 서폿 LCK 밴픽 고증 핫픽스',
-      badge: 'NEW',
+      badge: '',
       items: [
         '🎯 스플릿·롤드컵 SUP OP 버프 풀 정제: 럭스·소나·소라카·타릭·모르가나(SUP)·잔나처럼 짝꿍 의존도가 극단적으로 높은 서폿은 단독 SUP OP 버프 대상에서 제외! 실제 LCK·월즈처럼 단독 OP 가치가 확실한 서폿 위주로 패치 로테이션',
         '🧠 조합 의존형 서폿 AI 밴픽 고증: AI가 1페이즈에 럭스·소나·소라카·타릭을 어색하게 단독 선밴하거나 짝꿍 없이 생뚱맞게 픽하지 않도록 교정! 반대로 케이틀린·닐라·칼리스타 등 핵심 짝꿍이 등장하면 2페이즈 저격 밴 및 세트 픽이 정확히 작동',
@@ -1685,31 +1695,57 @@
   }
   // Partner-dependent niche supports (excluded from standalone SUP OP buffs & P1 blind bans; shine when paired!)
   const COMBO_DEP_SUPS = new Set(['lux', 'sona', 'soraka', 'taric', 'morgana', 'janna']);
+  // Authentic LCK/Worlds OP weighting: Pro Core staples dominate 3~4/5 OP slots; niche soloQ picks appear only occasionally!
+  const PRO_CORE_OP = new Set([
+    'ksante', 'rumble', 'gnar', 'renekton', 'jayce', 'aatrox', 'jax', 'camille', 'ornn', 'ambessa', 'gwen', 'kennen', 'gragas', 'sion', 'aurora', 'zaahen',
+    'vi', 'xinzhao', 'leesin', 'sejuani', 'skarner', 'maokai', 'wukong', 'viego', 'nidalee', 'poppy', 'nocturne', 'jarvan', 'lillia', 'kindred', 'pantheon', 'zyra', 'qiyana',
+    'azir', 'orianna', 'taliyah', 'ahri', 'akali', 'sylas', 'yone', 'syndra', 'leblanc', 'corki', 'hwei', 'viktor', 'ryze', 'galio', 'tristana', 'mel', 'locke',
+    'varus', 'kaisa', 'ezreal', 'xayah', 'jinx', 'kalista', 'aphelios', 'lucian', 'ashe', 'zeri', 'caitlyn', 'ziggs', 'jhin', 'sivir', 'smolder', 'yunara',
+    'alistar', 'nautilus', 'rakan', 'leona', 'rell', 'bard', 'renata', 'braum', 'tahmkench', 'lulu', 'karma', 'milio', 'neeko', 'thresh', 'nami'
+  ]);
+  const NICHE_LOW_OP = new Set([
+    'nasus', 'garen', 'yorick', 'mundo', 'mordekaiser', 'darius', 'kayle', 'chogath', 'udyr', 'sett', 'volibear', 'vladimir',
+    'evelynn', 'kayn', 'rengar', 'belveth', 'khazix', 'amumu', 'zac', 'hecarim', 'talon', 'naafiri',
+    'malzahar', 'xerath', 'zed', 'yasuo', 'annie', 'anivia', 'ekko', 'swain',
+    'twitch', 'samira', 'nilah', 'kogmaw', 'draven', 'missfortune',
+    'blitzcrank', 'pyke', 'yuumi', 'heimerdinger', 'zilean', 'seraphine'
+  ]);
+  const PRO_SPECIAL_FLEX_OPS = [
+    { id: 'lucian', role: 'MID' }, { id: 'nautilus', role: 'MID' }, { id: 'gragas', role: 'MID' }, { id: 'ambessa', role: 'MID' }, { id: 'renekton', role: 'MID' },
+    { id: 'sylas', role: 'JGL' }, { id: 'gwen', role: 'JGL' }, { id: 'neeko', role: 'JGL' }, { id: 'morgana', role: 'JGL' }, { id: 'olaf', role: 'JGL' },
+    { id: 'varus', role: 'TOP' }, { id: 'vayne', role: 'TOP' }, { id: 'karma', role: 'TOP' }, { id: 'ryze', role: 'TOP' }, { id: 'cassiopeia', role: 'TOP' },
+    { id: 'camille', role: 'SUP' }
+  ];
+  function pickWeightedChamp(pool) {
+    if (!pool.length) return null;
+    const weights = pool.map(c => PRO_CORE_OP.has(c.id) ? 4.2 : (NICHE_LOW_OP.has(c.id) ? 0.35 : 1.5));
+    const total = weights.reduce((a, b) => a + b, 0);
+    let rnd = Math.random() * total;
+    for (let i = 0; i < pool.length; i++) {
+      rnd -= weights[i];
+      if (rnd <= 0) return pool[i];
+    }
+    return pool[pool.length - 1];
+  }
   function generateBalancePatch(label = '시즌 밸런스 패치', isWorlds = false, metaObj = null) {
     const meta = metaObj || getCurrentMeta();
     const curMetaChamps = meta.champs || [];
     const buffs = [];
-    let flexUsed = false;
+    // 18% total chance PER PATCH (not per role!) to spotlight 1 authentic pro-famous Special Flex OP!
+    const flexSlot = Math.random() < 0.18 ? PRO_SPECIAL_FLEX_OPS[Math.floor(Math.random() * PRO_SPECIAL_FLEX_OPS.length)] : null;
+    const offMetaProb = isWorlds ? 0.60 : 0.45;
     for (const r of ROLES) {
       const takenIds = new Set(buffs.map(b => b.id));
-      // 18% chance (max 1 per patch) to spotlight a Special Flex OP (e.g. [MID] Lucian, [JGL] Sylas, [TOP] Vayne)!
-      const jokerPool = !flexUsed
-        ? CHAMPIONS.filter(c => !takenIds.has(c.id) && c.role !== r && (c.flex || []).includes(r) && !(META_FLEX_ROLES[c.id] || []).includes(r))
-        : [];
-      if (jokerPool.length && Math.random() < 0.18) {
-        const pick = jokerPool[Math.floor(Math.random() * jokerPool.length)];
-        buffs.push({ id: pick.id, role: r, isSpecialFlex: true });
-        flexUsed = true;
+      if (flexSlot && flexSlot.role === r && CHAMP_MAP[flexSlot.id] && !takenIds.has(flexSlot.id)) {
+        buffs.push({ id: flexSlot.id, role: r, isSpecialFlex: true });
         continue;
       }
       const isExcludedSupOp = (c) => r === 'SUP' && COMBO_DEP_SUPS.has(c.id);
       const offMeta = CHAMPIONS.filter(c => c.role === r && !curMetaChamps.includes(c.id) && !takenIds.has(c.id) && !isExcludedSupOp(c));
       const anyRole = CHAMPIONS.filter(c => c.role === r && !takenIds.has(c.id) && !isExcludedSupOp(c));
-      const pool = (offMeta.length && Math.random() < 0.85) ? offMeta : anyRole;
-      if (pool.length) {
-        const pick = pool[Math.floor(Math.random() * pool.length)];
-        buffs.push({ id: pick.id, role: r, isSpecialFlex: false });
-      }
+      const pool = (offMeta.length && Math.random() < offMetaProb) ? offMeta : anyRole;
+      const pick = pickWeightedChamp(pool);
+      if (pick) buffs.push({ id: pick.id, role: r, isSpecialFlex: false });
     }
     const buffIdSet = new Set(buffs.map(b => b.id));
     const nerfPool = shuffle(curMetaChamps.filter(id => CHAMP_MAP[id] && !buffIdSet.has(id)));
