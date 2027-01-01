@@ -289,7 +289,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v3.2.2';
+  const APP_VERSION = 'v3.2.3';
   const SAVE_KEY = 'lck_2027_fm_landscape_v2';
   const SLOTS_KEY = 'lck_2027_fm_slots_v2';
   const SESSION_KEY = 'lck_2027_fm_session_v2';
@@ -298,9 +298,21 @@
 
   const PATCH_NOTES = [
     {
+      ver: 'v3.2.3',
+      date: '150챔프·6대 메타·역할별 패치OP·조커 스왑 & 바텀듀오 시너지 정밀화',
+      badge: 'NEW',
+      items: [
+        '🆕 신규 챔피언 15명 합류 (135→150명): 자헨(TOP/JGL), 로크(MID), 문도 박사, 요릭, 가렌, 세트, 우디르, 나서스, 벨베스, 키아나, 탈론, 렝가, 케인, 이블린, 애니비아! 기존 23명 멀티포지션 확장(정글 사일러스/그웬/올라프/니코/모르가나, 미드 그라가스/암베사/레넥톤/루시안/노틸러스, 탑 바루스/베인/카르마/탐 켄치 등)',
+        '🗡️ 제6 시즌 메타 [정글 캐리·암살 메타] & 스플릿별 OP 패치 로테이션: 매 시즌 전반기·미드시즌·롤드컵마다 포지션별 OP 버프 5명(18% 확률로 [MID 루시안] 같은 특별 플렉스 OP 포함!) & 너프 3명이 자동 갱신! 사이드바 메타 버튼으로 언제든 패치 상세 확인 가능',
+        '🎯 포지션별 메타·조커 스왑 분리: 주력/정석 플렉스 포지션에만 기본 🔥메타 보너스 부여! 비주류 스왑(예: 미드 루시안, 탑 베인/바루스, 서폿 카밀/애니비아)은 [🔀조커 스왑]으로 구분되어 해당 포지션 패치 OP가 아닌 한 공짜 메타 보너스 차단',
+        '✨ 187종 프로 시너지 확충 & 바텀듀오 포지션 엄격 검증: 직스·레오나, 루시안·나미, 세나·탐 켄치 등 71개 바텀듀오 시너지에 [BOT+SUP 전용] 조건 적용! 미드 직스 + 서폿 레오나 같은 오발동 및 AI 잘못된 픽을 원천 차단하고 도감에 바텀듀오 배지 표기',
+        '⚔️ 150명 2단계 상성 전수 검수 (모순 0건): 가렌↔올라프 2단계 역전 상성(⚡초반 올라프 > 가렌 / ⏳후반 가렌 > 올라프), 애니비아 빙벽 > 올라프, 뽀삐·사일러스·브라움·트런들·레나타·카시오페아·모르가나 카운터 및 누락 상성 전면 보강'
+      ]
+    },
+    {
       ver: 'v3.2.2',
       date: '유망주·기존 선수 밸런스 정상화 · 에이징 방어 · 구단 은퇴 & 명예의 전당',
-      badge: 'NEW',
+      badge: '',
       items: [
         '🔒 아카데미(2군) 성장 정상화 & OVR 79 상한선 도입: 18R 체제에 맞춰 2군 성장 속도 절제(EXP 24→9, 각성 7.5%→2%) 및 2군 최대 OVR 79 소프트캡 적용! 80+ 1군 스타는 콜업 후 실전·훈련으로만 만개합니다.',
         '🎯 유망주 희소성 대폭 강화 & FA 공급 축소: 초기 OVR 하향(일반 66~72 / 집중 69~75), S급 확률(일반 2% / 집중 10%)로 진짜 대어 가치 상승 + 포지션당 FA 4명 미만일 때만 신인 보충 & 무소속 FA 자동 성장 중단',
@@ -415,144 +427,159 @@
   const ROLE_SHORT = { TOP: 'T', JGL: 'J', MID: 'M', BOT: 'A', SUP: 'S' };
   const ROLE_COLOR = { TOP: '#ef4444', JGL: '#10b981', MID: '#3b82f6', BOT: '#f59e0b', SUP: '#06b6d4' };
 
-  // ---------- 135 Unique Champions with Flex Roles & 2-Stage Counters (Early Lane + Late Flip) ----------
+  // ---------- 150 Unique Champions with Flex Roles & 2-Stage Counters (Early Lane + Late Flip) ----------
   const CHAMPIONS = [
-    // TOP (27)
+    // TOP (34)
     { id: 'ksante', name: '크산테', role: 'TOP', tag: '탱커·한타', early: 6, mid: 9, late: 9, tf: 9, counters: ['renekton', 'sion', 'malphite'], lateCounters: ['renekton', 'olaf'] },
     { id: 'rumble', name: '럼블', role: 'TOP', flex: ['MID'], tag: '초반·한타', early: 9, mid: 9, late: 7, tf: 10, counters: ['ksante', 'jax', 'malphite', 'chogath'], lateCounters: ['sion', 'chogath'] },
-    { id: 'jax', name: '잭스', role: 'TOP', tag: '사이드·후반', early: 6, mid: 8, late: 10, tf: 7, counters: ['irelia', 'camille'], lateCounters: ['camille', 'irelia', 'ambessa', 'renekton', 'jayce'] },
-    { id: 'gnar', name: '나르', role: 'TOP', tag: '밸런스·이니시', early: 8, mid: 8, late: 8, tf: 9, counters: ['ksante', 'ornn', 'sion', 'mordekaiser', 'chogath'], lateCounters: ['sion', 'ornn', 'renekton'] },
-    { id: 'jayce', name: '제이스', role: 'TOP', flex: ['MID'], tag: '초반·포킹', early: 10, mid: 8, late: 6, tf: 6, counters: ['rumble', 'aatrox', 'gnar', 'kayle'], lateCounters: [] },
-    { id: 'aatrox', name: '아트록스', role: 'TOP', tag: '교전·한타', early: 7, mid: 9, late: 8, tf: 9, counters: ['sion', 'chogath', 'vladimir'], lateCounters: ['renekton'] },
-    { id: 'ambessa', name: '암베사', role: 'TOP', tag: '돌진·캐리', early: 7, mid: 9, late: 9, tf: 8, counters: ['gnar', 'jayce', 'gangplank'], lateCounters: ['gnar', 'jayce', 'kennen'] },
-    { id: 'renekton', name: '레넥톤', role: 'TOP', tag: '초반·다이브', early: 9, mid: 8, late: 5, tf: 7, counters: ['ambessa', 'camille', 'jax', 'irelia', 'kayle', 'gnar'], lateCounters: [] },
-    { id: 'camille', name: '카밀', role: 'TOP', tag: '사이드·암살', early: 6, mid: 9, late: 9, tf: 7, counters: ['gangplank', 'kayle'], lateCounters: ['gnar', 'jayce', 'chogath', 'aatrox', 'sion'] },
+    { id: 'jax', name: '잭스', role: 'TOP', tag: '사이드·후반', early: 6, mid: 8, late: 10, tf: 7, counters: ['irelia', 'camille', 'yorick', 'belveth'], lateCounters: ['camille', 'irelia', 'ambessa', 'renekton', 'jayce', 'gwen', 'yorick', 'zaahen', 'sett', 'rengar', 'belveth'] },
+    { id: 'gnar', name: '나르', role: 'TOP', tag: '밸런스·이니시', early: 8, mid: 8, late: 8, tf: 9, counters: ['ksante', 'ornn', 'sion', 'mordekaiser', 'chogath', 'garen', 'sett', 'udyr', 'nasus'], lateCounters: ['sion', 'ornn', 'renekton', 'garen', 'sett', 'udyr', 'zaahen'] },
+    { id: 'jayce', name: '제이스', role: 'TOP', flex: ['MID'], tag: '초반·포킹', early: 10, mid: 8, late: 6, tf: 6, counters: ['rumble', 'aatrox', 'gnar', 'kayle', 'gwen', 'garen', 'anivia'], lateCounters: [] },
+    { id: 'aatrox', name: '아트록스', role: 'TOP', tag: '교전·한타', early: 7, mid: 9, late: 8, tf: 9, counters: ['sion', 'chogath', 'vladimir', 'mundo', 'nasus'], lateCounters: ['renekton', 'mundo'] },
+    { id: 'ambessa', name: '암베사', role: 'TOP', flex: ['MID'], tag: '돌진·캐리', early: 7, mid: 9, late: 9, tf: 8, counters: ['gnar', 'jayce', 'gangplank'], lateCounters: ['gnar', 'jayce', 'kennen'] },
+    { id: 'renekton', name: '레넥톤', role: 'TOP', flex: ['MID'], tag: '초반·다이브', early: 9, mid: 8, late: 5, tf: 7, counters: ['ambessa', 'camille', 'jax', 'irelia', 'kayle', 'gnar', 'sett', 'nasus'], lateCounters: [] },
+    { id: 'camille', name: '카밀', role: 'TOP', flex: ['SUP'], tag: '사이드·암살', early: 6, mid: 9, late: 9, tf: 7, counters: ['gangplank', 'kayle'], lateCounters: ['gnar', 'jayce', 'chogath', 'aatrox', 'sion'] },
     { id: 'ornn', name: '오른', role: 'TOP', tag: '탱커·후반', early: 6, mid: 8, late: 10, tf: 10, counters: ['malphite', 'renekton'], lateCounters: ['renekton', 'jayce', 'olaf', 'darius'] },
-    { id: 'gwen', name: '그웬', role: 'TOP', tag: '안티탱·후반', early: 6, mid: 8, late: 10, tf: 8, counters: ['ksante', 'ornn', 'sion', 'chogath'], lateCounters: ['ksante', 'ornn', 'sion', 'chogath', 'malphite', 'mordekaiser'] },
-    { id: 'fiora', name: '피오라', role: 'TOP', tag: '스플릿·1v1', early: 7, mid: 8, late: 10, tf: 6, counters: ['aatrox', 'ksante', 'mordekaiser', 'ornn'], lateCounters: ['ksante', 'ornn', 'sion', 'chogath', 'aatrox', 'camille'] },
-    { id: 'gragas', name: '그라가스', role: 'TOP', flex: ['JGL', 'SUP'], tag: '받아치기·유틸', early: 7, mid: 9, late: 8, tf: 9, counters: ['jax', 'ambessa', 'camille'], lateCounters: ['jax', 'ambessa', 'irelia'] },
-    { id: 'kennen', name: '케넨', role: 'TOP', tag: '광역·한타', early: 8, mid: 9, late: 8, tf: 10, counters: ['renekton', 'fiora', 'darius', 'volibear'], lateCounters: ['fiora', 'jax'] },
+    { id: 'gwen', name: '그웬', role: 'TOP', flex: ['JGL'], tag: '안티탱·후반', early: 6, mid: 8, late: 10, tf: 8, counters: ['ksante', 'ornn', 'sion', 'chogath', 'mundo', 'yorick', 'poppy'], lateCounters: ['ksante', 'ornn', 'sion', 'chogath', 'malphite', 'mordekaiser', 'mundo', 'yorick', 'poppy'] },
+    { id: 'fiora', name: '피오라', role: 'TOP', tag: '스플릿·1v1', early: 7, mid: 8, late: 10, tf: 6, counters: ['aatrox', 'ksante', 'mordekaiser', 'ornn', 'gwen', 'mundo', 'yorick', 'zaahen'], lateCounters: ['ksante', 'ornn', 'sion', 'chogath', 'aatrox', 'camille', 'gwen', 'mundo', 'yorick', 'zaahen'] },
+    { id: 'gragas', name: '그라가스', role: 'TOP', flex: ['JGL', 'MID', 'SUP'], tag: '받아치기·유틸', early: 7, mid: 9, late: 8, tf: 9, counters: ['jax', 'ambessa', 'camille'], lateCounters: ['jax', 'ambessa', 'irelia'] },
+    { id: 'kennen', name: '케넨', role: 'TOP', flex: ['MID', 'SUP'], tag: '광역·한타', early: 8, mid: 9, late: 8, tf: 10, counters: ['renekton', 'fiora', 'darius', 'volibear', 'garen', 'sett', 'zaahen'], lateCounters: ['fiora', 'jax', 'sett', 'zaahen'] },
     { id: 'sion', name: '사이온', role: 'TOP', tag: '탱커·라인전', early: 6, mid: 8, late: 9, tf: 9, counters: ['kennen', 'malphite'], lateCounters: ['jayce'] },
     { id: 'aurora', name: '오로라', role: 'TOP', flex: ['MID'], tag: '교전·한타', early: 8, mid: 9, late: 8, tf: 9, counters: ['ornn', 'sion', 'mordekaiser', 'darius'], lateCounters: ['ornn', 'chogath'] },
-    { id: 'mordekaiser', name: '모데카이저', role: 'TOP', tag: '교전·격리', early: 7, mid: 9, late: 8, tf: 8, counters: ['ksante', 'ornn', 'malphite', 'shen'], lateCounters: ['malphite', 'sion'] },
-    { id: 'malphite', name: '말파이트', role: 'TOP', tag: '탱커·광역이니시', early: 6, mid: 8, late: 9, tf: 10, counters: ['jayce', 'jax', 'fiora', 'irelia'], lateCounters: ['jayce', 'jax', 'irelia', 'fiora'] },
+    { id: 'mordekaiser', name: '모데카이저', role: 'TOP', tag: '교전·격리', early: 7, mid: 9, late: 8, tf: 8, counters: ['ksante', 'ornn', 'malphite', 'shen', 'yorick'], lateCounters: ['malphite', 'sion', 'yorick'] },
+    { id: 'malphite', name: '말파이트', role: 'TOP', flex: ['MID', 'SUP'], tag: '탱커·광역이니시', early: 6, mid: 8, late: 9, tf: 10, counters: ['jayce', 'jax', 'fiora', 'irelia'], lateCounters: ['jayce', 'jax', 'irelia', 'fiora'] },
     { id: 'gangplank', name: '갱플랭크', role: 'TOP', tag: '후반·광역딜', early: 6, mid: 8, late: 10, tf: 9, counters: ['gragas', 'sion', 'shen'], lateCounters: ['ornn', 'sion', 'renekton'] },
     { id: 'vladimir', name: '블라디미르', role: 'TOP', flex: ['MID'], tag: '극후반·한타', early: 5, mid: 8, late: 10, tf: 10, counters: ['shen'], lateCounters: ['kennen', 'gragas', 'malphite', 'gnar'] },
-    { id: 'olaf', name: '올라프', role: 'TOP', tag: '초반·돌진', early: 9, mid: 8, late: 6, tf: 7, counters: ['mordekaiser', 'sion', 'irelia', 'darius'], lateCounters: [] },
-    { id: 'darius', name: '다리우스', role: 'TOP', tag: '초반·라인전', early: 9, mid: 8, late: 6, tf: 7, counters: ['sion', 'ornn', 'shen', 'chogath'], lateCounters: [] },
-    { id: 'irelia', name: '이렐리아', role: 'TOP', flex: ['MID'], tag: '돌진·라인전', early: 8, mid: 9, late: 7, tf: 7, counters: ['gnar', 'jayce', 'kennen', 'gangplank', 'kayle'], lateCounters: ['jayce', 'gnar'] },
+    { id: 'olaf', name: '올라프', role: 'TOP', flex: ['JGL'], tag: '초반·돌진', early: 9, mid: 8, late: 6, tf: 7, counters: ['mordekaiser', 'sion', 'irelia', 'darius', 'garen', 'nasus', 'poppy'], lateCounters: [] },
+    { id: 'darius', name: '다리우스', role: 'TOP', tag: '초반·라인전', early: 9, mid: 8, late: 6, tf: 7, counters: ['sion', 'ornn', 'shen', 'chogath', 'nasus', 'poppy'], lateCounters: [] },
+    { id: 'irelia', name: '이렐리아', role: 'TOP', flex: ['MID'], tag: '돌진·라인전', early: 8, mid: 9, late: 7, tf: 7, counters: ['gnar', 'jayce', 'kennen', 'gangplank', 'kayle', 'yorick'], lateCounters: ['jayce', 'gnar', 'yorick'] },
     { id: 'shen', name: '쉔', role: 'TOP', flex: ['SUP'], tag: '글로벌·보호', early: 8, mid: 8, late: 8, tf: 9, counters: ['renekton', 'ambessa', 'camille'], lateCounters: ['camille', 'ambessa'] },
     { id: 'chogath', name: '초가스', role: 'TOP', tag: '탱커·오브젝트', early: 6, mid: 8, late: 9, tf: 9, counters: ['malphite', 'shen'], lateCounters: ['renekton'] },
-    { id: 'kayle', name: '케일', role: 'TOP', tag: '극후반·캐리', early: 4, mid: 7, late: 10, tf: 10, counters: [], lateCounters: ['ksante', 'ornn', 'sion', 'chogath', 'darius', 'mordekaiser', 'renekton'] },
-    { id: 'volibear', name: '볼리베어', role: 'TOP', flex: ['JGL'], tag: '초반·다이브', early: 9, mid: 8, late: 6, tf: 7, counters: ['camille', 'jax', 'irelia', 'ksante'], lateCounters: [] },
+    { id: 'kayle', name: '케일', role: 'TOP', tag: '극후반·캐리', early: 4, mid: 7, late: 10, tf: 10, counters: [], lateCounters: ['ksante', 'ornn', 'sion', 'chogath', 'darius', 'mordekaiser', 'renekton', 'gwen', 'garen'] },
+    { id: 'volibear', name: '볼리베어', role: 'TOP', flex: ['JGL'], tag: '초반·다이브', early: 9, mid: 8, late: 6, tf: 7, counters: ['camille', 'jax', 'irelia', 'ksante', 'sett', 'rengar'], lateCounters: [] },
+    { id: 'zaahen', name: '자헨', role: 'TOP', flex: ['JGL'], tag: '다르킨·부활전사', early: 7, mid: 9, late: 9, tf: 9, counters: ['aatrox', 'mordekaiser', 'ornn', 'sion'], lateCounters: ['renekton', 'aatrox', 'olaf', 'sion'] },
+    { id: 'mundo', name: '문도 박사', role: 'TOP', flex: ['JGL'], tag: '후반·초재생탱', early: 6, mid: 8, late: 10, tf: 8, counters: ['malphite', 'ornn', 'gragas'], lateCounters: ['malphite', 'sion', 'kennen', 'rumble'] },
+    { id: 'yorick', name: '요릭', role: 'TOP', tag: '사이드·철거', early: 7, mid: 9, late: 9, tf: 6, counters: ['sion', 'ornn', 'gangplank'], lateCounters: ['ornn', 'sion', 'malphite', 'shen'] },
+    { id: 'garen', name: '가렌', role: 'TOP', flex: ['MID'], tag: '처형·사이드', early: 7, mid: 9, late: 8, tf: 7, counters: ['jax', 'sylas', 'yone', 'akali'], lateCounters: ['olaf', 'jax', 'akali', 'sylas'] },
+    { id: 'sett', name: '세트', role: 'TOP', flex: ['SUP', 'MID', 'JGL'], tag: '맞딜·탱커배달', early: 9, mid: 9, late: 7, tf: 9, counters: ['irelia', 'yasuo', 'yone', 'sion'], lateCounters: ['sion', 'chogath', 'ornn'] },
+    { id: 'udyr', name: '우디르', role: 'TOP', flex: ['JGL'], tag: '유지력·전선장악', early: 8, mid: 9, late: 8, tf: 8, counters: ['jax', 'olaf', 'maokai', 'sejuani'], lateCounters: ['maokai', 'sion', 'sejuani'] },
+    { id: 'nasus', name: '나서스', role: 'TOP', flex: ['MID'], tag: '극후반·스택쇠약', early: 4, mid: 8, late: 10, tf: 7, counters: [], lateCounters: ['kayle', 'jax', 'irelia', 'yone'] },
 
-    // JGL (28)
-    { id: 'leesin', name: '리 신', role: 'JGL', tag: '초반·변수', early: 10, mid: 8, late: 6, tf: 7, counters: ['nidalee', 'viego', 'lillia', 'amumu'], lateCounters: [] },
-    { id: 'viego', name: '비에고', role: 'JGL', tag: '교전·캐리', early: 7, mid: 9, late: 9, tf: 9, counters: ['sejuani', 'maokai', 'amumu'], lateCounters: ['leesin', 'elise', 'reksai'] },
-    { id: 'sejuani', name: '세주아니', role: 'JGL', tag: '탱커·이니시', early: 7, mid: 8, late: 8, tf: 9, counters: ['xinzhao', 'khazix'], lateCounters: ['leesin', 'nidalee', 'elise'] },
-    { id: 'vi', name: '바이', role: 'JGL', tag: '돌진·확정CC', early: 8, mid: 9, late: 7, tf: 8, counters: ['viego', 'nidalee', 'diana'], lateCounters: ['khazix', 'ekko'] },
+    // JGL (34)
+    { id: 'leesin', name: '리 신', role: 'JGL', tag: '초반·변수', early: 10, mid: 8, late: 6, tf: 7, counters: ['nidalee', 'viego', 'lillia', 'amumu', 'kayn', 'evelynn'], lateCounters: [] },
+    { id: 'viego', name: '비에고', role: 'JGL', tag: '교전·캐리', early: 7, mid: 9, late: 9, tf: 9, counters: ['sejuani', 'maokai', 'amumu', 'belveth'], lateCounters: ['leesin', 'elise', 'reksai', 'belveth'] },
+    { id: 'sejuani', name: '세주아니', role: 'JGL', flex: ['TOP'], tag: '탱커·이니시', early: 7, mid: 8, late: 8, tf: 9, counters: ['xinzhao', 'khazix'], lateCounters: ['leesin', 'nidalee', 'elise'] },
+    { id: 'vi', name: '바이', role: 'JGL', tag: '돌진·확정CC', early: 8, mid: 9, late: 7, tf: 8, counters: ['viego', 'nidalee', 'diana', 'qiyana', 'rengar'], lateCounters: ['khazix', 'ekko', 'qiyana', 'rengar'] },
     { id: 'maokai', name: '마오카이', role: 'JGL', flex: ['SUP', 'TOP'], tag: '운영·시야', early: 6, mid: 9, late: 9, tf: 10, counters: ['vi', 'nocturne'], lateCounters: ['nidalee', 'elise', 'reksai', 'khazix'] },
-    { id: 'xinzhao', name: '신 짜오', role: 'JGL', tag: '초반·소규모', early: 9, mid: 9, late: 6, tf: 8, counters: ['maokai', 'viego', 'amumu', 'diana'], lateCounters: [] },
+    { id: 'xinzhao', name: '신 짜오', role: 'JGL', tag: '초반·소규모', early: 9, mid: 9, late: 6, tf: 8, counters: ['maokai', 'viego', 'amumu', 'diana', 'belveth'], lateCounters: [] },
     { id: 'nocturne', name: '녹턴', role: 'JGL', tag: '글로벌·돌진', early: 7, mid: 9, late: 7, tf: 8, counters: ['nidalee', 'lillia', 'zyra'], lateCounters: ['nidalee', 'zyra'] },
-    { id: 'nidalee', name: '니달리', role: 'JGL', tag: '초반·스노우볼', early: 10, mid: 8, late: 5, tf: 6, counters: ['sejuani', 'maokai', 'amumu', 'zac'], lateCounters: [] },
-    { id: 'wukong', name: '오공', role: 'JGL', tag: '중반·한타', early: 7, mid: 10, late: 8, tf: 10, counters: ['leesin', 'xinzhao', 'khazix'], lateCounters: ['leesin', 'reksai', 'elise'] },
-    { id: 'skarner', name: '스카너', role: 'JGL', tag: '탱커·이니시', early: 7, mid: 9, late: 9, tf: 10, counters: ['viego', 'wukong', 'hecarim'], lateCounters: ['leesin', 'elise', 'khazix'] },
+    { id: 'nidalee', name: '니달리', role: 'JGL', tag: '초반·스노우볼', early: 10, mid: 8, late: 5, tf: 6, counters: ['sejuani', 'maokai', 'amumu', 'zac', 'graves'], lateCounters: [] },
+    { id: 'wukong', name: '오공', role: 'JGL', flex: ['TOP'], tag: '중반·한타', early: 7, mid: 10, late: 8, tf: 10, counters: ['leesin', 'xinzhao', 'khazix'], lateCounters: ['leesin', 'reksai', 'elise'] },
+    { id: 'skarner', name: '스카너', role: 'JGL', flex: ['TOP'], tag: '탱커·이니시', early: 7, mid: 9, late: 9, tf: 10, counters: ['viego', 'wukong', 'hecarim'], lateCounters: ['leesin', 'elise', 'khazix'] },
     { id: 'jarvan', name: '자르반 4세', role: 'JGL', tag: '초반·이니시', early: 9, mid: 9, late: 7, tf: 9, counters: ['nidalee', 'zyra', 'brand'], lateCounters: ['zyra', 'brand'] },
-    { id: 'poppy', name: '뽀삐', role: 'JGL', flex: ['TOP', 'SUP'], tag: '받아치기·변수', early: 8, mid: 9, late: 8, tf: 9, counters: ['leesin', 'jarvan', 'reksai', 'zac'], lateCounters: ['leesin', 'jarvan', 'vi', 'camille', 'rakan', 'zac', 'ambessa', 'hecarim'] },
+    { id: 'poppy', name: '뽀삐', role: 'JGL', flex: ['TOP', 'SUP'], tag: '받아치기·변수', early: 8, mid: 9, late: 8, tf: 9, counters: ['leesin', 'jarvan', 'reksai', 'zac', 'vi', 'ambessa', 'kalista', 'tristana', 'qiyana', 'talon', 'rengar', 'belveth', 'kayn'], lateCounters: ['leesin', 'jarvan', 'vi', 'camille', 'rakan', 'zac', 'ambessa', 'hecarim', 'kalista', 'tristana', 'qiyana', 'rengar', 'belveth'] },
     { id: 'zyra', name: '자이라', role: 'JGL', flex: ['SUP'], tag: '정글링·장악', early: 9, mid: 9, late: 7, tf: 8, counters: ['skarner', 'sejuani', 'amumu'], lateCounters: ['sejuani', 'skarner'] },
-    { id: 'lillia', name: '릴리아', role: 'JGL', tag: '후반·지속딜', early: 6, mid: 8, late: 10, tf: 9, counters: ['skarner', 'maokai', 'sejuani'], lateCounters: ['skarner', 'sejuani', 'maokai', 'zac', 'amumu'] },
-    { id: 'kindred', name: '킨드레드', role: 'JGL', tag: '캐리·변수', early: 8, mid: 9, late: 9, tf: 8, counters: ['sejuani', 'lillia', 'amumu', 'zac'], lateCounters: ['skarner', 'sejuani', 'amumu'] },
-    { id: 'pantheon', name: '판테온', role: 'JGL', flex: ['TOP', 'SUP'], tag: '초반·글로벌', early: 9, mid: 9, late: 6, tf: 7, counters: ['kindred', 'lillia', 'khazix'], lateCounters: [] },
-    { id: 'elise', name: '엘리스', role: 'JGL', flex: ['SUP'], tag: '초반·다이브', early: 10, mid: 7, late: 5, tf: 6, counters: ['lillia', 'viego', 'amumu', 'hecarim'], lateCounters: [] },
+    { id: 'lillia', name: '릴리아', role: 'JGL', tag: '후반·지속딜', early: 6, mid: 8, late: 10, tf: 9, counters: ['skarner', 'maokai', 'sejuani', 'graves', 'udyr'], lateCounters: ['skarner', 'sejuani', 'maokai', 'zac', 'amumu', 'udyr'] },
+    { id: 'kindred', name: '킨드레드', role: 'JGL', tag: '캐리·변수', early: 8, mid: 9, late: 9, tf: 8, counters: ['sejuani', 'lillia', 'amumu', 'zac', 'kayn', 'evelynn', 'belveth'], lateCounters: ['skarner', 'sejuani', 'amumu', 'kayn', 'evelynn'] },
+    { id: 'pantheon', name: '판테온', role: 'JGL', flex: ['TOP', 'SUP'], tag: '초반·글로벌', early: 9, mid: 9, late: 6, tf: 7, counters: ['kindred', 'lillia', 'khazix', 'talon', 'locke'], lateCounters: [] },
+    { id: 'elise', name: '엘리스', role: 'JGL', flex: ['SUP'], tag: '초반·다이브', early: 10, mid: 7, late: 5, tf: 6, counters: ['lillia', 'viego', 'amumu', 'hecarim', 'graves'], lateCounters: [] },
     { id: 'ivern', name: '아이번', role: 'JGL', tag: '유틸·보호', early: 7, mid: 9, late: 9, tf: 9, counters: ['vi', 'jarvan'], lateCounters: ['vi', 'nocturne', 'khazix'] },
     { id: 'brand', name: '브랜드', role: 'JGL', flex: ['SUP'], tag: '광역딜·한타', early: 7, mid: 9, late: 9, tf: 10, counters: ['sejuani', 'skarner'], lateCounters: ['sejuani', 'skarner', 'zac', 'amumu'] },
-    { id: 'trundle', name: '트런들', role: 'JGL', tag: '안티탱·소규모', early: 8, mid: 8, late: 8, tf: 7, counters: ['sejuani', 'skarner', 'zac', 'amumu'], lateCounters: ['sejuani', 'skarner', 'maokai', 'zac'] },
-    { id: 'graves', name: '그레이브즈', role: 'JGL', tag: '성장·캐리', early: 8, mid: 9, late: 9, tf: 8, counters: ['trundle', 'xinzhao', 'khazix'], lateCounters: ['leesin', 'reksai'] },
+    { id: 'trundle', name: '트런들', role: 'JGL', flex: ['TOP'], tag: '안티탱·소규모', early: 8, mid: 8, late: 8, tf: 7, counters: ['sejuani', 'skarner', 'zac', 'amumu', 'poppy', 'udyr'], lateCounters: ['sejuani', 'skarner', 'maokai', 'zac', 'ornn', 'ksante', 'mundo', 'udyr', 'poppy'] },
+    { id: 'graves', name: '그레이브즈', role: 'JGL', tag: '성장·캐리', early: 8, mid: 9, late: 9, tf: 8, counters: ['trundle', 'xinzhao', 'khazix', 'kayn'], lateCounters: ['leesin', 'reksai', 'kayn'] },
     { id: 'naafiri', name: '나피리', role: 'JGL', flex: ['MID'], tag: '암살·돌진', early: 8, mid: 9, late: 7, tf: 7, counters: ['zyra', 'brand', 'lillia'], lateCounters: [] },
-    { id: 'reksai', name: '렉사이', role: 'JGL', flex: ['TOP'], tag: '초반·갱킹', early: 10, mid: 8, late: 5, tf: 6, counters: ['khazix', 'nidalee', 'viego', 'lillia'], lateCounters: [] },
+    { id: 'reksai', name: '렉사이', role: 'JGL', flex: ['TOP'], tag: '초반·갱킹', early: 10, mid: 8, late: 5, tf: 6, counters: ['khazix', 'nidalee', 'viego', 'lillia', 'evelynn', 'kayn'], lateCounters: [] },
     { id: 'khazix', name: '카직스', role: 'JGL', tag: '고립·암살', early: 7, mid: 9, late: 8, tf: 7, counters: ['lillia', 'kindred', 'zyra', 'brand'], lateCounters: ['kindred', 'nidalee'] },
     { id: 'zac', name: '자크', role: 'JGL', flex: ['TOP', 'SUP'], tag: '장거리이니시·한타', early: 6, mid: 9, late: 9, tf: 10, counters: ['hecarim'], lateCounters: ['elise', 'nidalee', 'reksai'] },
     { id: 'amumu', name: '아무무', role: 'JGL', flex: ['SUP'], tag: '광역CC·한타', early: 6, mid: 9, late: 9, tf: 10, counters: ['khazix'], lateCounters: ['leesin', 'elise', 'khazix'] },
     { id: 'diana', name: '다이애나', role: 'JGL', flex: ['MID'], tag: '돌진·광역궁', early: 7, mid: 9, late: 8, tf: 10, counters: ['lillia', 'zyra', 'brand'], lateCounters: ['zyra', 'brand'] },
     { id: 'hecarim', name: '헤카림', role: 'JGL', tag: '기동·교전', early: 7, mid: 10, late: 7, tf: 9, counters: ['nidalee', 'zyra', 'kindred'], lateCounters: ['zyra', 'brand'] },
+    { id: 'belveth', name: '벨베스', role: 'JGL', tag: '공허·스노우볼캐리', early: 7, mid: 9, late: 10, tf: 8, counters: ['maokai', 'sejuani', 'amumu', 'ivern'], lateCounters: ['maokai', 'sejuani', 'leesin', 'elise', 'reksai'] },
+    { id: 'qiyana', name: '키아나', role: 'JGL', flex: ['MID'], tag: '강가한타·암살', early: 8, mid: 10, late: 7, tf: 9, counters: ['nidalee', 'lillia', 'khazix', 'taliyah', 'syndra'], lateCounters: ['khazix', 'taliyah', 'xerath'] },
+    { id: 'talon', name: '탈론', role: 'JGL', flex: ['MID'], tag: '기동·벽넘기암살', early: 9, mid: 10, late: 6, tf: 6, counters: ['viktor', 'aurelion', 'syndra', 'hwei', 'lillia'], lateCounters: ['xerath', 'viktor', 'hwei'] },
+    { id: 'rengar', name: '렝가', role: 'JGL', flex: ['TOP'], tag: '부쉬·원콤암살', early: 8, mid: 10, late: 7, tf: 6, counters: ['lillia', 'kindred', 'ivern', 'nidalee', 'evelynn'], lateCounters: ['ivern', 'xerath', 'twitch'] },
+    { id: 'kayn', name: '케인', role: 'JGL', tag: '변신·다르킨/암살', early: 5, mid: 9, late: 9, tf: 9, counters: ['sejuani', 'maokai', 'zac'], lateCounters: ['maokai', 'sejuani', 'zac', 'ornn', 'sion'] },
+    { id: 'evelynn', name: '이블린', role: 'JGL', tag: '은신·폭딜암살', early: 5, mid: 9, late: 9, tf: 7, counters: ['ivern', 'sejuani', 'lillia'], lateCounters: ['ivern', 'jhin', 'missfortune', 'twitch'] },
 
-    // MID (28)
+    // MID (30)
     { id: 'azir', name: '아지르', role: 'MID', tag: '후반·한타', early: 7, mid: 8, late: 10, tf: 10, counters: ['orianna', 'viktor', 'veigar'], lateCounters: ['leblanc', 'ahri', 'twistedfate'] },
-    { id: 'orianna', name: '오리아나', role: 'MID', tag: '밸런스·한타', early: 8, mid: 9, late: 9, tf: 10, counters: ['ahri', 'taliyah', 'ryze', 'malzahar'], lateCounters: ['leblanc', 'zoe'] },
+    { id: 'orianna', name: '오리아나', role: 'MID', tag: '밸런스·한타', early: 8, mid: 9, late: 9, tf: 10, counters: ['ahri', 'taliyah', 'ryze', 'malzahar', 'aurora'], lateCounters: ['leblanc', 'zoe', 'aurora'] },
     { id: 'ahri', name: '아리', role: 'MID', tag: '메이킹·로밍', early: 8, mid: 9, late: 7, tf: 8, counters: ['taliyah', 'viktor', 'veigar'], lateCounters: [] },
-    { id: 'sylas', name: '사일러스', role: 'MID', flex: ['TOP'], tag: '교전·변수', early: 7, mid: 10, late: 8, tf: 9, counters: ['azir', 'twistedfate', 'malzahar'], lateCounters: ['azir', 'twistedfate'] },
+    { id: 'sylas', name: '사일러스', role: 'MID', flex: ['TOP', 'JGL'], tag: '교전·변수', early: 7, mid: 10, late: 8, tf: 9, counters: ['azir', 'twistedfate', 'malzahar', 'mel'], lateCounters: ['azir', 'twistedfate', 'malphite', 'alistar', 'gnar', 'swain', 'mel'] },
     { id: 'yone', name: '요네', role: 'MID', flex: ['TOP'], tag: '사이드·후반', early: 6, mid: 9, late: 10, tf: 9, counters: ['aurelion', 'veigar'], lateCounters: ['orianna', 'syndra', 'viktor', 'hwei', 'xerath'] },
     { id: 'taliyah', name: '탈리야', role: 'MID', flex: ['JGL'], tag: '운영·합류', early: 8, mid: 9, late: 8, tf: 9, counters: ['sylas', 'yone', 'yasuo', 'akali'], lateCounters: ['sylas', 'akali', 'yasuo'] },
     { id: 'leblanc', name: '르블랑', role: 'MID', tag: '초반·암살', early: 10, mid: 9, late: 6, tf: 6, counters: ['azir', 'taliyah', 'veigar', 'xerath'], lateCounters: [] },
     { id: 'viktor', name: '빅토르', role: 'MID', tag: '후반·지속딜', early: 7, mid: 8, late: 10, tf: 9, counters: ['sylas', 'leblanc', 'malzahar'], lateCounters: ['leblanc', 'ahri', 'annie'] },
     { id: 'akali', name: '아칼리', role: 'MID', flex: ['TOP'], tag: '암살·교전', early: 7, mid: 10, late: 8, tf: 8, counters: ['yone', 'yasuo', 'irelia'], lateCounters: ['xerath', 'zoe'] },
-    { id: 'galio', name: '갈리오', role: 'MID', flex: ['SUP'], tag: '합류·받아치기', early: 7, mid: 9, late: 8, tf: 10, counters: ['akali', 'leblanc', 'ekko', 'sylas'], lateCounters: ['akali', 'leblanc', 'ekko', 'ahri', 'sylas'] },
-    { id: 'syndra', name: '신드라', role: 'MID', tag: '라인전·폭딜', early: 9, mid: 9, late: 8, tf: 8, counters: ['orianna', 'hwei', 'ahri', 'ryze'], lateCounters: ['annie'] },
+    { id: 'galio', name: '갈리오', role: 'MID', flex: ['SUP'], tag: '합류·받아치기', early: 7, mid: 9, late: 8, tf: 10, counters: ['akali', 'leblanc', 'ekko', 'sylas', 'aurora', 'qiyana', 'talon', 'locke'], lateCounters: ['akali', 'leblanc', 'ekko', 'ahri', 'sylas', 'aurora', 'qiyana', 'talon', 'locke'] },
+    { id: 'syndra', name: '신드라', role: 'MID', tag: '라인전·폭딜', early: 9, mid: 9, late: 8, tf: 8, counters: ['orianna', 'hwei', 'ahri', 'ryze', 'aurora', 'tristana', 'anivia'], lateCounters: ['annie', 'anivia'] },
     { id: 'hwei', name: '흐웨이', role: 'MID', flex: ['BOT'], tag: '장악·포킹', early: 8, mid: 9, late: 9, tf: 9, counters: ['galio', 'viktor', 'malzahar'], lateCounters: ['galio', 'lissandra'] },
     { id: 'tristana', name: '트리스타나', role: 'MID', flex: ['BOT'], tag: '초반·포탑', early: 9, mid: 9, late: 8, tf: 7, counters: ['azir', 'hwei', 'aurelion', 'veigar'], lateCounters: ['aurelion'] },
-    { id: 'ryze', name: '라이즈', role: 'MID', tag: '운영·후반', early: 6, mid: 9, late: 10, tf: 8, counters: ['akali', 'zed'], lateCounters: ['leblanc', 'twistedfate'] },
-    { id: 'cassiopeia', name: '카시오페아', role: 'MID', tag: '후반·지속딜', early: 7, mid: 8, late: 10, tf: 9, counters: ['ryze', 'sylas', 'yasuo', 'yone'], lateCounters: ['ryze', 'sylas', 'yone', 'yasuo'] },
+    { id: 'ryze', name: '라이즈', role: 'MID', flex: ['TOP'], tag: '운영·후반', early: 6, mid: 9, late: 10, tf: 8, counters: ['akali', 'zed'], lateCounters: ['leblanc', 'twistedfate'] },
+    { id: 'cassiopeia', name: '카시오페아', role: 'MID', flex: ['TOP'], tag: '후반·지속딜', early: 7, mid: 8, late: 10, tf: 9, counters: ['ryze', 'sylas', 'yasuo', 'yone', 'irelia', 'mel'], lateCounters: ['ryze', 'sylas', 'yone', 'yasuo', 'kalista', 'mel'] },
     { id: 'annie', name: '애니', role: 'MID', tag: '이니시·폭딜', early: 8, mid: 9, late: 8, tf: 9, counters: ['ahri', 'leblanc', 'yasuo'], lateCounters: ['yasuo', 'akali'] },
     { id: 'mel', name: '멜', role: 'MID', tag: '반사·포킹', early: 8, mid: 9, late: 9, tf: 9, counters: ['syndra', 'ahri', 'zoe', 'xerath'], lateCounters: ['zoe', 'syndra'] },
-    { id: 'zoe', name: '조이', role: 'MID', tag: '초반·포킹변수', early: 9, mid: 9, late: 7, tf: 7, counters: ['orianna', 'viktor', 'veigar'], lateCounters: [] },
-    { id: 'lissandra', name: '리산드라', role: 'MID', tag: '확정CC·한타', early: 7, mid: 9, late: 8, tf: 10, counters: ['akali', 'yone', 'yasuo', 'zed', 'ekko'], lateCounters: ['akali', 'yone', 'yasuo', 'zed', 'ekko'] },
+    { id: 'zoe', name: '조이', role: 'MID', tag: '초반·포킹변수', early: 9, mid: 9, late: 7, tf: 7, counters: ['orianna', 'viktor', 'veigar', 'anivia'], lateCounters: [] },
+    { id: 'lissandra', name: '리산드라', role: 'MID', tag: '확정CC·한타', early: 7, mid: 9, late: 8, tf: 10, counters: ['akali', 'yone', 'yasuo', 'zed', 'ekko', 'qiyana', 'talon', 'locke'], lateCounters: ['akali', 'yone', 'yasuo', 'zed', 'ekko', 'qiyana', 'talon', 'locke'] },
     { id: 'aurelion', name: '아우렐리온 솔', role: 'MID', tag: '극후반·한타', early: 5, mid: 8, late: 10, tf: 10, counters: ['galio', 'lissandra'], lateCounters: ['galio', 'lissandra', 'orianna', 'malzahar'] },
     { id: 'twistedfate', name: '트위스티드 페이트', role: 'MID', flex: ['TOP'], tag: '글로벌·운영', early: 7, mid: 10, late: 8, tf: 8, counters: ['aurelion', 'veigar'], lateCounters: [] },
     { id: 'swain', name: '스웨인', role: 'MID', flex: ['SUP', 'BOT'], tag: '중반·지속한타', early: 7, mid: 9, late: 9, tf: 10, counters: ['lissandra', 'galio', 'malzahar'], lateCounters: ['lissandra', 'galio'] },
-    { id: 'yasuo', name: '야스오', role: 'MID', flex: ['TOP', 'BOT'], tag: '바람장막·돌진', early: 7, mid: 9, late: 9, tf: 9, counters: ['zoe', 'xerath', 'hwei', 'syndra'], lateCounters: ['xerath', 'zoe', 'hwei', 'twistedfate'] },
+    { id: 'yasuo', name: '야스오', role: 'MID', flex: ['TOP', 'BOT'], tag: '바람장막·돌진', early: 7, mid: 9, late: 9, tf: 9, counters: ['zoe', 'xerath', 'hwei', 'syndra'], lateCounters: ['xerath', 'zoe', 'hwei', 'twistedfate', 'missfortune'] },
     { id: 'ekko', name: '에코', role: 'MID', flex: ['JGL'], tag: '암살·변수', early: 7, mid: 9, late: 9, tf: 8, counters: ['syndra', 'xerath', 'zoe', 'veigar'], lateCounters: ['xerath', 'zoe'] },
-    { id: 'xerath', name: '제라스', role: 'MID', flex: ['SUP'], tag: '초장거리·포킹', early: 9, mid: 9, late: 8, tf: 8, counters: ['azir', 'ryze', 'malzahar', 'veigar'], lateCounters: ['malzahar'] },
-    { id: 'malzahar', name: '말자하', role: 'MID', tag: '확정제압·라인클', early: 7, mid: 9, late: 9, tf: 9, counters: ['leblanc', 'zed', 'ekko', 'yasuo'], lateCounters: ['leblanc', 'zed', 'ekko', 'akali', 'yasuo', 'yone'] },
-    { id: 'zed', name: '제드', role: 'MID', flex: ['JGL'], tag: '암살·사이드', early: 8, mid: 10, late: 7, tf: 7, counters: ['xerath', 'hwei', 'veigar', 'aurelion'], lateCounters: ['xerath'] },
+    { id: 'xerath', name: '제라스', role: 'MID', flex: ['SUP'], tag: '초장거리·포킹', early: 9, mid: 9, late: 8, tf: 8, counters: ['azir', 'ryze', 'malzahar', 'veigar', 'anivia'], lateCounters: ['malzahar', 'anivia'] },
+    { id: 'malzahar', name: '말자하', role: 'MID', tag: '확정제압·라인클', early: 7, mid: 9, late: 9, tf: 9, counters: ['leblanc', 'zed', 'ekko', 'yasuo', 'talon', 'locke'], lateCounters: ['leblanc', 'zed', 'ekko', 'akali', 'yasuo', 'yone', 'talon', 'locke'] },
+    { id: 'zed', name: '제드', role: 'MID', flex: ['JGL'], tag: '암살·사이드', early: 8, mid: 10, late: 7, tf: 7, counters: ['xerath', 'hwei', 'veigar', 'aurelion', 'mel'], lateCounters: ['xerath'] },
     { id: 'veigar', name: '베이가', role: 'MID', tag: '극후반·지평선', early: 5, mid: 8, late: 10, tf: 10, counters: ['galio'], lateCounters: ['galio', 'ryze', 'swain'] },
+    { id: 'locke', name: '로크', role: 'MID', tag: '대못표식·처형암살', early: 8, mid: 10, late: 8, tf: 7, counters: ['syndra', 'viktor', 'hwei', 'xerath', 'aurelion', 'mel'], lateCounters: ['aurelion', 'xerath', 'veigar'] },
+    { id: 'anivia', name: '애니비아', role: 'MID', flex: ['SUP'], tag: '벽·장판지역장악', early: 7, mid: 9, late: 10, tf: 10, counters: ['sylas', 'akali', 'yasuo', 'ryze', 'vladimir'], lateCounters: ['sylas', 'akali', 'olaf', 'sett', 'udyr', 'rumble'] },
 
     // BOT (25)
     { id: 'kaisa', name: '카이사', role: 'BOT', tag: '돌진·후반', early: 7, mid: 9, late: 10, tf: 9, counters: ['ezreal', 'jhin', 'twitch'], lateCounters: ['jhin', 'ezreal', 'varus'] },
     { id: 'ezreal', name: '이즈리얼', role: 'BOT', tag: '포킹·안전', early: 8, mid: 9, late: 7, tf: 7, counters: ['xayah', 'nilah'], lateCounters: [] },
     { id: 'jhin', name: '진', role: 'BOT', tag: '유틸·초반', early: 9, mid: 8, late: 7, tf: 8, counters: ['jinx', 'zeri', 'smolder'], lateCounters: [] },
-    { id: 'varus', name: '바루스', role: 'BOT', tag: '라인전·이니시', early: 10, mid: 8, late: 7, tf: 8, counters: ['kaisa', 'zeri', 'ezreal', 'vayne'], lateCounters: [] },
+    { id: 'varus', name: '바루스', role: 'BOT', flex: ['TOP'], tag: '라인전·이니시', early: 10, mid: 8, late: 7, tf: 8, counters: ['kaisa', 'zeri', 'ezreal', 'vayne', 'yunara'], lateCounters: [] },
     { id: 'xayah', name: '자야', role: 'BOT', tag: '받아치기·후반', early: 7, mid: 8, late: 9, tf: 9, counters: ['kaisa', 'samira', 'nilah'], lateCounters: ['kaisa', 'samira', 'lucian'] },
     { id: 'zeri', name: '제리', role: 'BOT', tag: '후반·한타', early: 5, mid: 8, late: 10, tf: 10, counters: ['corki'], lateCounters: ['jhin', 'lucian', 'draven', 'kalista'] },
-    { id: 'corki', name: '코르키', role: 'BOT', flex: ['MID'], tag: '중반·폭딜', early: 8, mid: 10, late: 8, tf: 8, counters: ['xayah', 'jinx', 'twitch'], lateCounters: [] },
+    { id: 'corki', name: '코르키', role: 'BOT', flex: ['MID'], tag: '중반·폭딜', early: 8, mid: 10, late: 8, tf: 8, counters: ['xayah', 'jinx', 'twitch', 'tristana'], lateCounters: [] },
     { id: 'jinx', name: '징크스', role: 'BOT', tag: '후반·하이퍼', early: 6, mid: 8, late: 10, tf: 10, counters: ['sivir'], lateCounters: ['varus', 'jhin', 'kalista', 'lucian', 'draven'] },
-    { id: 'lucian', name: '루시안', role: 'BOT', tag: '초반·라인전', early: 10, mid: 9, late: 6, tf: 7, counters: ['zeri', 'smolder', 'vayne', 'kogmaw'], lateCounters: [] },
+    { id: 'lucian', name: '루시안', role: 'BOT', flex: ['MID'], tag: '초반·라인전', early: 10, mid: 9, late: 6, tf: 7, counters: ['zeri', 'smolder', 'vayne', 'kogmaw'], lateCounters: [] },
     { id: 'kalista', name: '칼리스타', role: 'BOT', tag: '초반·오브젝트', early: 10, mid: 8, late: 5, tf: 7, counters: ['kaisa', 'sivir', 'vayne', 'twitch'], lateCounters: [] },
-    { id: 'ashe', name: '애쉬', role: 'BOT', flex: ['SUP'], tag: '시야·이니시', early: 9, mid: 8, late: 8, tf: 9, counters: ['kalista', 'lucian', 'samira'], lateCounters: ['kalista'] },
-    { id: 'caitlyn', name: '케이틀린', role: 'BOT', tag: '라인전·공성', early: 10, mid: 7, late: 9, tf: 8, counters: ['kaisa', 'vayne', 'samira', 'nilah', 'twitch'], lateCounters: ['kalista'] },
+    { id: 'ashe', name: '애쉬', role: 'BOT', flex: ['SUP'], tag: '시야·이니시', early: 9, mid: 8, late: 8, tf: 9, counters: ['kalista', 'lucian', 'samira'], lateCounters: ['kalista', 'udyr'] },
+    { id: 'caitlyn', name: '케이틀린', role: 'BOT', tag: '라인전·공성', early: 10, mid: 7, late: 9, tf: 8, counters: ['kaisa', 'vayne', 'samira', 'nilah', 'twitch', 'yunara'], lateCounters: ['kalista'] },
     { id: 'aphelios', name: '아펠리오스', role: 'BOT', tag: '후반·한타', early: 6, mid: 8, late: 10, tf: 10, counters: ['sivir', 'ashe'], lateCounters: ['lucian', 'kalista', 'draven', 'missfortune'] },
     { id: 'sivir', name: '시비르', role: 'BOT', tag: '라인클·한타', early: 6, mid: 8, late: 10, tf: 9, counters: ['caitlyn', 'jhin', 'varus'], lateCounters: ['caitlyn', 'jhin'] },
     { id: 'smolder', name: '스몰더', role: 'BOT', flex: ['MID'], tag: '극후반·스택', early: 5, mid: 7, late: 10, tf: 10, counters: [], lateCounters: ['sivir', 'ezreal', 'jhin', 'varus', 'lucian'] },
     { id: 'ziggs', name: '직스', role: 'BOT', flex: ['MID'], tag: '포킹·철거', early: 8, mid: 9, late: 8, tf: 8, counters: ['aphelios', 'jinx', 'kogmaw'], lateCounters: [] },
     { id: 'missfortune', name: '미스 포츈', role: 'BOT', tag: '초반·광역궁', early: 9, mid: 9, late: 7, tf: 10, counters: ['ashe', 'jhin', 'twitch'], lateCounters: [] },
-    { id: 'draven', name: '드레이븐', role: 'BOT', tag: '초반·스노우볼', early: 10, mid: 9, late: 6, tf: 7, counters: ['zeri', 'smolder', 'vayne', 'kogmaw', 'twitch'], lateCounters: [] },
+    { id: 'draven', name: '드레이븐', role: 'BOT', tag: '초반·스노우볼', early: 10, mid: 9, late: 6, tf: 7, counters: ['zeri', 'smolder', 'vayne', 'kogmaw', 'twitch', 'tristana'], lateCounters: [] },
     { id: 'senna', name: '세나', role: 'BOT', flex: ['SUP'], tag: '유틸·후반', early: 7, mid: 8, late: 10, tf: 9, counters: ['ashe', 'ziggs'], lateCounters: ['ezreal', 'jhin'] },
     { id: 'yunara', name: '유나라', role: 'BOT', tag: '지속딜·한타', early: 7, mid: 9, late: 9, tf: 9, counters: ['draven', 'lucian'], lateCounters: ['draven', 'lucian'] },
-    { id: 'vayne', name: '베인', role: 'BOT', tag: '안티탱·후반', early: 5, mid: 8, late: 10, tf: 8, counters: [], lateCounters: ['sivir', 'ezreal', 'ksante', 'ornn', 'sion', 'chogath'] },
-    { id: 'kogmaw', name: '코그모', role: 'BOT', tag: '극후반·안티탱', early: 5, mid: 8, late: 10, tf: 10, counters: [], lateCounters: ['ksante', 'ornn', 'sion', 'chogath', 'sejuani', 'skarner'] },
-    { id: 'samira', name: '사미라', role: 'BOT', tag: '돌진·광역리셋', early: 7, mid: 10, late: 8, tf: 9, counters: ['ezreal', 'jinx', 'twitch'], lateCounters: ['jinx', 'twitch'] },
+    { id: 'vayne', name: '베인', role: 'BOT', flex: ['TOP'], tag: '안티탱·후반', early: 5, mid: 8, late: 10, tf: 8, counters: ['mundo', 'garen', 'udyr', 'zaahen'], lateCounters: ['sivir', 'ezreal', 'ksante', 'ornn', 'sion', 'chogath', 'mundo', 'garen', 'udyr', 'zaahen'] },
+    { id: 'kogmaw', name: '코그모', role: 'BOT', tag: '극후반·안티탱', early: 5, mid: 8, late: 10, tf: 10, counters: [], lateCounters: ['ksante', 'ornn', 'sion', 'chogath', 'sejuani', 'skarner', 'mundo'] },
+    { id: 'samira', name: '사미라', role: 'BOT', tag: '돌진·광역리셋', early: 7, mid: 10, late: 8, tf: 9, counters: ['ezreal', 'jinx', 'twitch'], lateCounters: ['jinx', 'twitch', 'missfortune'] },
     { id: 'twitch', name: '트위치', role: 'BOT', tag: '은신·후반한타', early: 5, mid: 8, late: 10, tf: 10, counters: [], lateCounters: ['ezreal', 'jhin', 'varus', 'sivir'] },
     { id: 'nilah', name: '닐라', role: 'BOT', tag: '근접·후반한타', early: 6, mid: 9, late: 10, tf: 10, counters: ['samira', 'draven'], lateCounters: ['draven', 'lucian', 'samira', 'kaisa'] },
 
     // SUP (27)
-    { id: 'nautilus', name: '노틸러스', role: 'SUP', tag: '초반·이니시', early: 9, mid: 8, late: 7, tf: 8, counters: ['lulu', 'soraka', 'sona', 'yuumi'], lateCounters: [] },
+    { id: 'nautilus', name: '노틸러스', role: 'SUP', flex: ['MID'], tag: '초반·이니시', early: 9, mid: 8, late: 7, tf: 8, counters: ['lulu', 'soraka', 'sona', 'yuumi', 'yunara', 'missfortune'], lateCounters: [] },
     { id: 'rakan', name: '라칸', role: 'SUP', tag: '돌진·한타', early: 7, mid: 9, late: 9, tf: 10, counters: ['bard', 'soraka', 'sona'], lateCounters: ['karma', 'lux'] },
     { id: 'leona', name: '레오나', role: 'SUP', tag: '탱커·이니시', early: 9, mid: 9, late: 7, tf: 9, counters: ['soraka', 'sona', 'yuumi', 'nami'], lateCounters: [] },
     { id: 'alistar', name: '알리스타', role: 'SUP', tag: '받아치기·한타', early: 7, mid: 9, late: 9, tf: 9, counters: ['leona', 'nautilus', 'blitzcrank', 'pyke'], lateCounters: ['leona', 'nautilus', 'blitzcrank'] },
     { id: 'rell', name: '렐', role: 'SUP', tag: '광역CC·한타', early: 7, mid: 9, late: 9, tf: 10, counters: ['tahmkench', 'sona', 'soraka'], lateCounters: ['tahmkench'] },
-    { id: 'bard', name: '바드', role: 'SUP', tag: '로밍·변수', early: 8, mid: 10, late: 8, tf: 8, counters: ['renata', 'taric', 'tahmkench'], lateCounters: ['tahmkench'] },
-    { id: 'renata', name: '레나타', role: 'SUP', tag: '역이니시·후반', early: 7, mid: 8, late: 10, tf: 10, counters: ['rell', 'leona', 'rakan'], lateCounters: ['rell', 'leona', 'rakan', 'nautilus'] },
-    { id: 'lulu', name: '룰루', role: 'SUP', tag: '유틸·보호', early: 8, mid: 8, late: 10, tf: 9, counters: ['rakan', 'pyke', 'alistar'], lateCounters: ['pyke', 'blitzcrank'] },
+    { id: 'bard', name: '바드', role: 'SUP', tag: '로밍·변수', early: 8, mid: 10, late: 8, tf: 8, counters: ['renata', 'taric', 'tahmkench', 'milio'], lateCounters: ['tahmkench'] },
+    { id: 'renata', name: '레나타', role: 'SUP', tag: '역이니시·후반', early: 7, mid: 8, late: 10, tf: 10, counters: ['rell', 'leona', 'rakan'], lateCounters: ['rell', 'leona', 'rakan', 'nautilus', 'zeri', 'jinx', 'belveth'] },
+    { id: 'lulu', name: '룰루', role: 'SUP', tag: '유틸·보호', early: 8, mid: 8, late: 10, tf: 9, counters: ['rakan', 'pyke', 'alistar'], lateCounters: ['pyke', 'blitzcrank', 'qiyana', 'rengar', 'locke', 'evelynn'] },
     { id: 'thresh', name: '쓰레쉬', role: 'SUP', tag: '만능·메이킹', early: 8, mid: 9, late: 8, tf: 8, counters: ['leona', 'rakan', 'rell'], lateCounters: ['leona', 'rakan'] },
-    { id: 'braum', name: '브라움', role: 'SUP', tag: '받아치기·보호', early: 7, mid: 9, late: 9, tf: 9, counters: ['nautilus', 'rell', 'leona', 'blitzcrank'], lateCounters: ['nautilus', 'rell', 'leona'] },
-    { id: 'tahmkench', name: '탐 켄치', role: 'SUP', tag: '세이브·탱커', early: 7, mid: 8, late: 9, tf: 9, counters: ['thresh', 'nautilus', 'blitzcrank'], lateCounters: ['blitzcrank', 'pyke'] },
+    { id: 'braum', name: '브라움', role: 'SUP', tag: '받아치기·보호', early: 7, mid: 9, late: 9, tf: 9, counters: ['nautilus', 'rell', 'leona', 'blitzcrank', 'lucian', 'missfortune'], lateCounters: ['nautilus', 'rell', 'leona', 'ornn', 'missfortune', 'lucian'] },
+    { id: 'tahmkench', name: '탐 켄치', role: 'SUP', flex: ['TOP'], tag: '세이브·탱커', early: 7, mid: 8, late: 9, tf: 9, counters: ['thresh', 'nautilus', 'blitzcrank'], lateCounters: ['blitzcrank', 'pyke'] },
     { id: 'nami', name: '나미', role: 'SUP', tag: '라인전·유틸', early: 9, mid: 8, late: 8, tf: 8, counters: ['braum', 'tahmkench', 'alistar'], lateCounters: [] },
-    { id: 'karma', name: '카르마', role: 'SUP', flex: ['MID'], tag: '라인전·포킹', early: 10, mid: 8, late: 7, tf: 8, counters: ['braum', 'alistar', 'taric', 'tahmkench'], lateCounters: [] },
-    { id: 'blitzcrank', name: '블리츠크랭크', role: 'SUP', tag: '변수·그랩', early: 9, mid: 8, late: 7, tf: 7, counters: ['lulu', 'nami', 'soraka', 'sona', 'yuumi'], lateCounters: ['soraka', 'sona'] },
-    { id: 'pyke', name: '파이크', role: 'SUP', tag: '초반·로밍', early: 10, mid: 8, late: 5, tf: 6, counters: ['karma', 'nami', 'lux', 'xerath'], lateCounters: [] },
-    { id: 'neeko', name: '니코', role: 'SUP', flex: ['MID'], tag: '변수·광역CC', early: 9, mid: 9, late: 8, tf: 10, counters: ['karma', 'lulu', 'blitzcrank'], lateCounters: ['karma'] },
+    { id: 'karma', name: '카르마', role: 'SUP', flex: ['MID', 'TOP'], tag: '라인전·포킹', early: 10, mid: 8, late: 7, tf: 8, counters: ['braum', 'alistar', 'taric', 'tahmkench', 'milio'], lateCounters: [] },
+    { id: 'blitzcrank', name: '블리츠크랭크', role: 'SUP', tag: '변수·그랩', early: 9, mid: 8, late: 7, tf: 7, counters: ['lulu', 'nami', 'soraka', 'sona', 'yuumi', 'milio', 'yunara'], lateCounters: ['soraka', 'sona', 'milio'] },
+    { id: 'pyke', name: '파이크', role: 'SUP', tag: '초반·로밍', early: 10, mid: 8, late: 5, tf: 6, counters: ['karma', 'nami', 'lux', 'xerath', 'milio'], lateCounters: [] },
+    { id: 'neeko', name: '니코', role: 'SUP', flex: ['MID', 'JGL'], tag: '변수·광역CC', early: 9, mid: 9, late: 8, tf: 10, counters: ['karma', 'lulu', 'blitzcrank'], lateCounters: ['karma'] },
     { id: 'seraphine', name: '세라핀', role: 'SUP', flex: ['BOT'], tag: '광역유틸·한타', early: 7, mid: 9, late: 10, tf: 10, counters: ['braum', 'taric'], lateCounters: ['karma', 'lux', 'pyke'] },
     { id: 'milio', name: '밀리오', role: 'SUP', tag: '후반·정화유틸', early: 7, mid: 8, late: 10, tf: 9, counters: ['leona', 'alistar'], lateCounters: ['leona', 'nautilus', 'thresh'] },
-    { id: 'morgana', name: '모르가나', role: 'SUP', tag: '블랙실드·카운터', early: 8, mid: 8, late: 8, tf: 8, counters: ['nautilus', 'leona', 'blitzcrank', 'thresh'], lateCounters: ['nautilus', 'leona', 'blitzcrank', 'thresh'] },
+    { id: 'morgana', name: '모르가나', role: 'SUP', flex: ['JGL', 'MID'], tag: '블랙실드·카운터', early: 8, mid: 8, late: 8, tf: 8, counters: ['nautilus', 'leona', 'blitzcrank', 'thresh', 'vi', 'sejuani'], lateCounters: ['nautilus', 'leona', 'blitzcrank', 'thresh', 'vi', 'sejuani'] },
     { id: 'lux', name: '럭스', role: 'SUP', flex: ['MID'], tag: '라인전·포킹', early: 10, mid: 8, late: 7, tf: 8, counters: ['braum', 'tahmkench', 'taric', 'soraka'], lateCounters: [] },
     { id: 'yuumi', name: '유미', role: 'SUP', tag: '하이퍼보호·후반', early: 5, mid: 8, late: 10, tf: 9, counters: [], lateCounters: ['karma', 'pyke', 'lux'] },
     { id: 'janna', name: '잔나', role: 'SUP', tag: '받아치기·유틸', early: 7, mid: 8, late: 10, tf: 9, counters: ['leona', 'rell', 'rakan', 'alistar'], lateCounters: ['leona', 'rell', 'rakan', 'alistar'] },
@@ -565,93 +592,143 @@
   const CHAMP_MAP = Object.fromEntries(CHAMPIONS.map(c => [c.id, c]));
   function getChampRoles(c) { return c.flex ? [c.role, ...c.flex] : [c.role]; }
 
-  // ---------- 5 Season Metas ----------
+  // ---------- 6 Season Metas + Authentic Meta Flex Roles (Niche Flex = Joker Swap Only) ----------
+  const META_FLEX_ROLES = {
+    rumble: ['MID'], jayce: ['MID'], gragas: ['JGL', 'MID', 'SUP'], aurora: ['MID'],
+    vladimir: ['MID'], irelia: ['MID'], shen: ['SUP'], volibear: ['JGL'], olaf: ['JGL'],
+    zaahen: ['JGL'], mundo: ['JGL'], udyr: ['JGL'], sett: ['SUP'],
+    maokai: ['SUP', 'TOP'], poppy: ['TOP', 'SUP'], zyra: ['SUP'], pantheon: ['TOP', 'SUP'],
+    elise: ['SUP'], brand: ['SUP'], naafiri: ['MID'], reksai: ['TOP'], zac: ['TOP', 'SUP'],
+    amumu: ['SUP'], diana: ['MID'], qiyana: ['MID'], talon: ['MID'],
+    sejuani: ['TOP'], skarner: ['TOP'], wukong: ['TOP'], trundle: ['TOP'],
+    sylas: ['TOP'], yone: ['TOP'], taliyah: ['JGL'], akali: ['TOP'], galio: ['SUP'],
+    hwei: ['BOT'], tristana: ['BOT'], twistedfate: ['TOP'], swain: ['SUP', 'BOT'],
+    yasuo: ['TOP', 'BOT'], ekko: ['JGL'], xerath: ['SUP'], zed: ['JGL'],
+    corki: ['MID'], ashe: ['SUP'], smolder: ['MID'], ziggs: ['MID'], senna: ['SUP'],
+    karma: ['MID'], neeko: ['MID'], seraphine: ['BOT'], lux: ['MID'], zilean: ['MID'], heimerdinger: ['TOP']
+  };
+
   const SEASON_METAS = [
     {
       id: 'DIVE', name: '⚔️ 돌진·교전 메타', short: '돌진·교전', tactic: 'AGGRESSIVE',
-      desc: '돌진·이니시·암살 챔프 및 적극교전 전술 보너스',
-      champs: ['ambessa', 'renekton', 'camille', 'olaf', 'irelia', 'volibear', 'leesin', 'vi', 'nocturne', 'xinzhao', 'jarvan', 'elise', 'naafiri', 'reksai', 'khazix', 'hecarim', 'diana', 'ahri', 'sylas', 'akali', 'leblanc', 'yasuo', 'ekko', 'zed', 'kaisa', 'lucian', 'kalista', 'draven', 'samira', 'nautilus', 'rakan', 'leona', 'pyke']
+      desc: '돌진·이니시·전사 챔프 및 적극교전 전술 보너스',
+      champs: ['ambessa', 'renekton', 'camille', 'olaf', 'irelia', 'volibear', 'zaahen', 'sett', 'leesin', 'vi', 'nocturne', 'xinzhao', 'jarvan', 'elise', 'naafiri', 'reksai', 'hecarim', 'diana', 'ahri', 'sylas', 'akali', 'leblanc', 'yasuo', 'ekko', 'locke', 'kaisa', 'lucian', 'kalista', 'draven', 'samira', 'nautilus', 'rakan', 'leona', 'pyke']
     },
     {
       id: 'POKE', name: '🎯 포킹·공성 메타', short: '포킹·공성', tactic: 'BALANCED',
       desc: '포킹·장악·철거 챔프 및 포탑 철거 보너스',
-      champs: ['jayce', 'kennen', 'gangplank', 'heimerdinger', 'nidalee', 'zyra', 'brand', 'hwei', 'zoe', 'mel', 'syndra', 'tristana', 'xerath', 'ezreal', 'varus', 'caitlyn', 'ziggs', 'jhin', 'corki', 'karma', 'lux', 'bard', 'senna', 'seraphine']
+      champs: ['jayce', 'kennen', 'gangplank', 'heimerdinger', 'nidalee', 'zyra', 'brand', 'hwei', 'zoe', 'mel', 'syndra', 'tristana', 'xerath', 'anivia', 'ezreal', 'varus', 'caitlyn', 'ziggs', 'jhin', 'corki', 'karma', 'lux', 'bard', 'senna', 'seraphine']
     },
     {
       id: 'TEAMFIGHT', name: '🐉 정통 한타 메타', short: '정통 한타', tactic: 'OBJECTIVE',
       desc: '광역CC·한타 챔프 및 드래곤/바론 한타 보너스',
-      champs: ['ksante', 'rumble', 'gnar', 'ornn', 'malphite', 'aurora', 'chogath', 'sejuani', 'maokai', 'wukong', 'skarner', 'zac', 'amumu', 'diana', 'azir', 'orianna', 'galio', 'lissandra', 'swain', 'veigar', 'missfortune', 'aphelios', 'xayah', 'nilah', 'rell', 'alistar', 'renata', 'neeko', 'braum', 'taric']
+      champs: ['ksante', 'rumble', 'gnar', 'ornn', 'malphite', 'aurora', 'chogath', 'sett', 'udyr', 'zaahen', 'sejuani', 'maokai', 'wukong', 'skarner', 'zac', 'amumu', 'diana', 'kayn', 'azir', 'orianna', 'galio', 'lissandra', 'swain', 'veigar', 'anivia', 'missfortune', 'aphelios', 'xayah', 'nilah', 'yunara', 'rell', 'alistar', 'renata', 'neeko', 'braum', 'taric']
     },
     {
       id: 'HYPER', name: '💎 후반 하이퍼캐리 메타', short: '후반 캐리', tactic: 'SCALE',
       desc: '후반 캐리·보호유틸 챔프 및 25분 이후 밸류 급상승',
-      champs: ['jax', 'gwen', 'vladimir', 'ornn', 'sion', 'kayle', 'lillia', 'ivern', 'kindred', 'viego', 'viktor', 'aurelion', 'cassiopeia', 'ryze', 'veigar', 'zeri', 'jinx', 'kogmaw', 'smolder', 'sivir', 'vayne', 'twitch', 'lulu', 'yuumi', 'milio', 'janna', 'tahmkench', 'zilean', 'soraka', 'sona']
+      champs: ['jax', 'gwen', 'vladimir', 'ornn', 'sion', 'kayle', 'mundo', 'nasus', 'lillia', 'ivern', 'kindred', 'viego', 'belveth', 'viktor', 'aurelion', 'cassiopeia', 'ryze', 'veigar', 'anivia', 'zeri', 'jinx', 'kogmaw', 'smolder', 'sivir', 'vayne', 'twitch', 'yunara', 'lulu', 'yuumi', 'milio', 'janna', 'tahmkench', 'zilean', 'soraka', 'sona']
     },
     {
       id: 'SPLIT', name: '⚡ 상체·사이드 운영 메타', short: '사이드 운영', tactic: 'SCALE',
       desc: '사이드·스플릿·글로벌 챔프 및 유충·포탑 압박 보너스',
-      champs: ['jax', 'fiora', 'camille', 'aatrox', 'gwen', 'darius', 'gragas', 'poppy', 'irelia', 'shen', 'pantheon', 'nocturne', 'graves', 'trundle', 'reksai', 'yone', 'twistedfate', 'taliyah', 'ryze', 'sylas', 'yasuo', 'zed', 'malzahar', 'ezreal', 'sivir', 'ashe', 'bard', 'thresh', 'tahmkench']
+      champs: ['jax', 'fiora', 'camille', 'aatrox', 'gwen', 'darius', 'gragas', 'poppy', 'irelia', 'shen', 'yorick', 'garen', 'udyr', 'nasus', 'pantheon', 'nocturne', 'graves', 'trundle', 'reksai', 'belveth', 'yone', 'twistedfate', 'taliyah', 'ryze', 'sylas', 'yasuo', 'zed', 'malzahar', 'ezreal', 'sivir', 'ashe', 'bard', 'thresh', 'tahmkench']
+    },
+    {
+      id: 'ASSASSIN', name: '🗡️ 정글 캐리·암살 메타', short: '정글·암살', tactic: 'AGGRESSIVE',
+      desc: '키아나·탈론·카직스 등 정글 캐리·암살자 화력 및 초중반 스노우볼 급상승',
+      champs: ['qiyana', 'talon', 'khazix', 'rengar', 'kayn', 'evelynn', 'zed', 'ekko', 'naafiri', 'nidalee', 'kindred', 'graves', 'viego', 'belveth', 'leesin', 'diana', 'akali', 'leblanc', 'locke', 'sylas', 'ahri', 'yone', 'ambessa', 'camille', 'jayce', 'kaisa', 'lucian', 'draven', 'samira', 'pyke', 'rakan', 'yuumi', 'bard', 'nautilus']
     }
   ];
   const META_MAP = Object.fromEntries(SEASON_METAS.map(m => [m.id, m]));
 
-  // ---------- 110 Pro Duo, Mid-Jungle, Global & Teamfight Synergies ----------
+  // ---------- 174 Pro Bottom Duo (BOT+SUP only), Mid-Jungle, Global & Teamfight Synergies ----------
   const SYNERGIES = [
-    // Bottom Duos (38)
-    { id: 'xayah_rakan', name: '자야·라칸', req: ['xayah', 'rakan'], bonus: 4.5, stage: 'all' },
-    { id: 'lucian_nami', name: '루시안·나미', req: ['lucian', 'nami'], bonus: 4.5, stage: 'early' },
-    { id: 'lucian_milio', name: '루시안·밀리오', req: ['lucian', 'milio'], bonus: 4.4, stage: 'all' },
-    { id: 'lucian_braum', name: '루시안·브라움', req: ['lucian', 'braum'], bonus: 4.0, stage: 'early' },
-    { id: 'cait_lux', name: '케이틀린·럭스', req: ['caitlyn', 'lux'], bonus: 4.3, stage: 'early' },
-    { id: 'cait_morg', name: '케이틀린·모르가나', req: ['caitlyn', 'morgana'], bonus: 3.9, stage: 'early' },
-    { id: 'cait_karma', name: '케이틀린·카르마', req: ['caitlyn', 'karma'], bonus: 3.9, stage: 'early' },
-    { id: 'cait_bard', name: '케이틀린·바드', req: ['caitlyn', 'bard'], bonus: 3.8, stage: 'early' },
-    { id: 'zeri_yuumi', name: '제리·유미', req: ['zeri', 'yuumi'], bonus: 4.5, stage: 'late' },
-    { id: 'zeri_lulu', name: '제리·룰루', req: ['zeri', 'lulu'], bonus: 4.2, stage: 'late' },
-    { id: 'zeri_rakan', name: '제리·라칸', req: ['zeri', 'rakan'], bonus: 3.9, stage: 'tf' },
-    { id: 'kog_lulu', name: '코그모·룰루', req: ['kogmaw', 'lulu'], bonus: 4.5, stage: 'late' },
-    { id: 'kog_milio', name: '코그모·밀리오', req: ['kogmaw', 'milio'], bonus: 4.2, stage: 'late' },
-    { id: 'jinx_milio', name: '징크스·밀리오', req: ['jinx', 'milio'], bonus: 4.2, stage: 'late' },
-    { id: 'jinx_tk', name: '징크스·탐켄치', req: ['jinx', 'tahmkench'], bonus: 3.9, stage: 'late' },
-    { id: 'jinx_lulu', name: '징크스·룰루', req: ['jinx', 'lulu'], bonus: 4.1, stage: 'late' },
-    { id: 'jinx_thresh', name: '징크스·쓰레쉬', req: ['jinx', 'thresh'], bonus: 3.9, stage: 'all' },
-    { id: 'aphel_thresh', name: '아펠·쓰레쉬', req: ['aphelios', 'thresh'], bonus: 4.4, stage: 'all' },
-    { id: 'aphel_lulu', name: '아펠·룰루', req: ['aphelios', 'lulu'], bonus: 4.1, stage: 'late' },
-    { id: 'kalista_renata', name: '칼리·레나타', req: ['kalista', 'renata'], bonus: 4.3, stage: 'early' },
-    { id: 'kalista_naut', name: '칼리·노틸', req: ['kalista', 'nautilus'], bonus: 4.0, stage: 'early' },
-    { id: 'kalista_taric', name: '칼리·타릭', req: ['kalista', 'taric'], bonus: 4.2, stage: 'tf' },
-    { id: 'ashe_braum', name: '애쉬·브라움', req: ['ashe', 'braum'], bonus: 3.7, stage: 'early' },
-    { id: 'ashe_sera', name: '애쉬·세라핀', req: ['ashe', 'seraphine'], bonus: 3.9, stage: 'tf' },
-    { id: 'varus_karma', name: '바루스·카르마', req: ['varus', 'karma'], bonus: 4.0, stage: 'early' },
-    { id: 'varus_tk', name: '바루스·탐켄치', req: ['varus', 'tahmkench'], bonus: 3.8, stage: 'all' },
-    { id: 'ez_karma', name: '이즈·카르마', req: ['ezreal', 'karma'], bonus: 4.0, stage: 'early' },
-    { id: 'ez_bard', name: '이즈·바드', req: ['ezreal', 'bard'], bonus: 3.9, stage: 'all' },
-    { id: 'ez_leona', name: '이즈·레오나', req: ['ezreal', 'leona'], bonus: 3.7, stage: 'early' },
-    { id: 'jhin_bard', name: '진·바드', req: ['jhin', 'bard'], bonus: 4.0, stage: 'all' },
-    { id: 'jhin_leona', name: '진·레오나', req: ['jhin', 'leona'], bonus: 3.9, stage: 'early' },
-    { id: 'jhin_karma', name: '진·카르마', req: ['jhin', 'karma'], bonus: 3.8, stage: 'early' },
-    { id: 'jhin_xerath', name: '포킹(진·제라스)', req: ['jhin', 'xerath'], bonus: 4.0, stage: 'early' },
-    { id: 'draven_naut', name: '드레이븐·노틸', req: ['draven', 'nautilus'], bonus: 4.2, stage: 'early' },
-    { id: 'smolder_milio', name: '스몰더·밀리오', req: ['smolder', 'milio'], bonus: 4.1, stage: 'late' },
-    { id: 'samira_naut', name: '돌진(사미라·노틸)', req: ['samira', 'nautilus'], bonus: 4.4, stage: 'early' },
-    { id: 'samira_rell', name: '돌진(사미라·렐)', req: ['samira', 'rell'], bonus: 4.3, stage: 'tf' },
-    { id: 'nilah_taric', name: '무적(닐라·타릭)', req: ['nilah', 'taric'], bonus: 4.5, stage: 'tf' },
-    { id: 'nilah_sona', name: '유지력(닐라·소나)', req: ['nilah', 'sona'], bonus: 4.1, stage: 'late' },
-    { id: 'twitch_lulu', name: '은신(트위치·룰루)', req: ['twitch', 'lulu'], bonus: 4.4, stage: 'late' },
-    { id: 'twitch_yuumi', name: '은신(트위치·유미)', req: ['twitch', 'yuumi'], bonus: 4.3, stage: 'late' },
-    { id: 'senna_tk', name: '단식(세나·탐켄치)', req: ['senna', 'tahmkench'], bonus: 4.4, stage: 'late' },
-    { id: 'senna_ornn', name: '단식(세나·오른)', req: ['senna', 'ornn'], bonus: 4.1, stage: 'late' },
-    { id: 'senna_sion', name: '단식(세나·사이온)', req: ['senna', 'sion'], bonus: 3.9, stage: 'late' },
-    { id: 'ziggs_leona', name: '철거(직스·레오나)', req: ['ziggs', 'leona'], bonus: 3.9, stage: 'early' },
-    { id: 'ziggs_naut', name: '철거(직스·노틸)', req: ['ziggs', 'nautilus'], bonus: 3.8, stage: 'early' },
-    // Global, Dive & Mid-Jungle Combos (34)
+    // Bottom Duos (botDuo: true — strictly requires BOT + SUP pairing!)
+    { id: 'xayah_rakan', name: '자야·라칸', req: ['xayah', 'rakan'], bonus: 4.5, stage: 'all', botDuo: true },
+    { id: 'lucian_nami', name: '루시안·나미', req: ['lucian', 'nami'], bonus: 4.5, stage: 'early', botDuo: true },
+    { id: 'lucian_milio', name: '루시안·밀리오', req: ['lucian', 'milio'], bonus: 4.4, stage: 'all', botDuo: true },
+    { id: 'lucian_braum', name: '루시안·브라움', req: ['lucian', 'braum'], bonus: 4.0, stage: 'early', botDuo: true },
+    { id: 'cait_lux', name: '케이틀린·럭스', req: ['caitlyn', 'lux'], bonus: 4.3, stage: 'early', botDuo: true },
+    { id: 'cait_morg', name: '케이틀린·모르가나', req: ['caitlyn', 'morgana'], bonus: 3.9, stage: 'early', botDuo: true },
+    { id: 'cait_karma', name: '케이틀린·카르마', req: ['caitlyn', 'karma'], bonus: 3.9, stage: 'early', botDuo: true },
+    { id: 'cait_bard', name: '케이틀린·바드', req: ['caitlyn', 'bard'], bonus: 3.8, stage: 'early', botDuo: true },
+    { id: 'cait_blitz', name: '덫그랩(케틀·블츠)', req: ['caitlyn', 'blitzcrank'], bonus: 4.0, stage: 'early', botDuo: true },
+    { id: 'zeri_yuumi', name: '제리·유미', req: ['zeri', 'yuumi'], bonus: 4.5, stage: 'late', botDuo: true },
+    { id: 'zeri_lulu', name: '제리·룰루', req: ['zeri', 'lulu'], bonus: 4.2, stage: 'late', botDuo: true },
+    { id: 'zeri_rakan', name: '제리·라칸', req: ['zeri', 'rakan'], bonus: 3.9, stage: 'tf', botDuo: true },
+    { id: 'kog_lulu', name: '코그모·룰루', req: ['kogmaw', 'lulu'], bonus: 4.5, stage: 'late', botDuo: true },
+    { id: 'kog_milio', name: '코그모·밀리오', req: ['kogmaw', 'milio'], bonus: 4.2, stage: 'late', botDuo: true },
+    { id: 'jinx_milio', name: '징크스·밀리오', req: ['jinx', 'milio'], bonus: 4.2, stage: 'late', botDuo: true },
+    { id: 'jinx_tk', name: '징크스·탐켄치', req: ['jinx', 'tahmkench'], bonus: 3.9, stage: 'late', botDuo: true },
+    { id: 'jinx_lulu', name: '징크스·룰루', req: ['jinx', 'lulu'], bonus: 4.1, stage: 'late', botDuo: true },
+    { id: 'jinx_thresh', name: '징크스·쓰레쉬', req: ['jinx', 'thresh'], bonus: 3.9, stage: 'all', botDuo: true },
+    { id: 'jinx_blitz', name: '그랩덫(징크스·블츠)', req: ['jinx', 'blitzcrank'], bonus: 3.9, stage: 'early', botDuo: true },
+    { id: 'aphel_thresh', name: '아펠·쓰레쉬', req: ['aphelios', 'thresh'], bonus: 4.4, stage: 'all', botDuo: true },
+    { id: 'aphel_lulu', name: '아펠·룰루', req: ['aphelios', 'lulu'], bonus: 4.1, stage: 'late', botDuo: true },
+    { id: 'kalista_renata', name: '칼리·레나타', req: ['kalista', 'renata'], bonus: 4.3, stage: 'early', botDuo: true },
+    { id: 'kalista_naut', name: '칼리·노틸', req: ['kalista', 'nautilus'], bonus: 4.0, stage: 'early', botDuo: true },
+    { id: 'kalista_taric', name: '칼리·타릭', req: ['kalista', 'taric'], bonus: 4.2, stage: 'tf', botDuo: true },
+    { id: 'kalista_pyke', name: '킬각(칼리·파이크)', req: ['kalista', 'pyke'], bonus: 4.1, stage: 'early', botDuo: true },
+    { id: 'ashe_braum', name: '애쉬·브라움', req: ['ashe', 'braum'], bonus: 3.7, stage: 'early', botDuo: true },
+    { id: 'ashe_sera', name: '애쉬·세라핀', req: ['ashe', 'seraphine'], bonus: 3.9, stage: 'tf', botDuo: true },
+    { id: 'ashe_heimer', name: '포탑압박(애쉬·하딩)', req: ['ashe', 'heimerdinger'], bonus: 4.2, stage: 'early', botDuo: true },
+    { id: 'varus_karma', name: '바루스·카르마', req: ['varus', 'karma'], bonus: 4.0, stage: 'early', botDuo: true },
+    { id: 'varus_tk', name: '바루스·탐켄치', req: ['varus', 'tahmkench'], bonus: 3.8, stage: 'all', botDuo: true },
+    { id: 'varus_heimer', name: '포탑압박(바루스·하딩)', req: ['varus', 'heimerdinger'], bonus: 4.0, stage: 'early', botDuo: true },
+    { id: 'ez_karma', name: '이즈·카르마', req: ['ezreal', 'karma'], bonus: 4.0, stage: 'early', botDuo: true },
+    { id: 'ez_bard', name: '이즈·바드', req: ['ezreal', 'bard'], bonus: 3.9, stage: 'all', botDuo: true },
+    { id: 'ez_leona', name: '이즈·레오나', req: ['ezreal', 'leona'], bonus: 3.7, stage: 'early', botDuo: true },
+    { id: 'jhin_bard', name: '진·바드', req: ['jhin', 'bard'], bonus: 4.0, stage: 'all', botDuo: true },
+    { id: 'jhin_leona', name: '진·레오나', req: ['jhin', 'leona'], bonus: 3.9, stage: 'early', botDuo: true },
+    { id: 'jhin_karma', name: '진·카르마', req: ['jhin', 'karma'], bonus: 3.8, stage: 'early', botDuo: true },
+    { id: 'jhin_xerath', name: '포킹(진·제라스)', req: ['jhin', 'xerath'], bonus: 4.0, stage: 'early', botDuo: true },
+    { id: 'jhin_heimer', name: '포탑압박(진·하딩)', req: ['jhin', 'heimerdinger'], bonus: 4.1, stage: 'early', botDuo: true },
+    { id: 'draven_naut', name: '드레이븐·노틸', req: ['draven', 'nautilus'], bonus: 4.2, stage: 'early', botDuo: true },
+    { id: 'draven_pyke', name: '현상금(드레이븐·파이크)', req: ['draven', 'pyke'], bonus: 4.4, stage: 'early', botDuo: true },
+    { id: 'draven_blitz', name: '킬각(드레이븐·블츠)', req: ['draven', 'blitzcrank'], bonus: 4.2, stage: 'early', botDuo: true },
+    { id: 'smolder_milio', name: '스몰더·밀리오', req: ['smolder', 'milio'], bonus: 4.1, stage: 'late', botDuo: true },
+    { id: 'samira_naut', name: '돌진(사미라·노틸)', req: ['samira', 'nautilus'], bonus: 4.4, stage: 'early', botDuo: true },
+    { id: 'samira_rell', name: '돌진(사미라·렐)', req: ['samira', 'rell'], bonus: 4.3, stage: 'tf', botDuo: true },
+    { id: 'samira_pyke', name: '리셋(사미라·파이크)', req: ['samira', 'pyke'], bonus: 4.1, stage: 'early', botDuo: true },
+    { id: 'nilah_taric', name: '무적(닐라·타릭)', req: ['nilah', 'taric'], bonus: 4.5, stage: 'tf', botDuo: true },
+    { id: 'nilah_sona', name: '유지력(닐라·소나)', req: ['nilah', 'sona'], bonus: 4.1, stage: 'late', botDuo: true },
+    { id: 'nilah_soraka', name: '유지력(닐라·소라카)', req: ['nilah', 'soraka'], bonus: 4.0, stage: 'late', botDuo: true },
+    { id: 'twitch_lulu', name: '은신(트위치·룰루)', req: ['twitch', 'lulu'], bonus: 4.4, stage: 'late', botDuo: true },
+    { id: 'twitch_yuumi', name: '은신(트위치·유미)', req: ['twitch', 'yuumi'], bonus: 4.3, stage: 'late', botDuo: true },
+    { id: 'senna_tk', name: '단식(세나·탐켄치)', req: ['senna', 'tahmkench'], bonus: 4.4, stage: 'late', botDuo: true },
+    { id: 'senna_ornn', name: '단식(세나·오른)', req: ['senna', 'ornn'], bonus: 4.1, stage: 'late', botDuo: true },
+    { id: 'senna_sion', name: '단식(세나·사이온)', req: ['senna', 'sion'], bonus: 3.9, stage: 'late', botDuo: true },
+    { id: 'ziggs_leona', name: '철거(직스·레오나)', req: ['ziggs', 'leona'], bonus: 3.9, stage: 'early', botDuo: true },
+    { id: 'ziggs_naut', name: '철거(직스·노틸)', req: ['ziggs', 'nautilus'], bonus: 3.8, stage: 'early', botDuo: true },
+    { id: 'sivir_karma', name: '5인질주(시비르·카르마)', req: ['sivir', 'karma'], bonus: 4.3, stage: 'tf', botDuo: true },
+    { id: 'sivir_yuumi', name: '질주캐리(시비르·유미)', req: ['sivir', 'yuumi'], bonus: 4.4, stage: 'late', botDuo: true },
+    { id: 'yunara_lulu', name: '하이퍼(유나라·룰루)', req: ['yunara', 'lulu'], bonus: 4.3, stage: 'late', botDuo: true },
+    { id: 'yunara_milio', name: '하이퍼(유나라·밀리오)', req: ['yunara', 'milio'], bonus: 4.2, stage: 'late', botDuo: true },
+    { id: 'yunara_braum', name: '지속딜(유나라·브라움)', req: ['yunara', 'braum'], bonus: 3.9, stage: 'all', botDuo: true },
+    { id: 'vayne_lulu', name: '보호캐리(베인·룰루)', req: ['vayne', 'lulu'], bonus: 4.3, stage: 'late', botDuo: true },
+    { id: 'vayne_braum', name: '받아치기(베인·브라움)', req: ['vayne', 'braum'], bonus: 3.9, stage: 'late', botDuo: true },
+    { id: 'vayne_janna', name: '보호캐리(베인·잔나)', req: ['vayne', 'janna'], bonus: 4.0, stage: 'late', botDuo: true },
+    { id: 'corki_leona', name: '폭딜(코르키·레오나)', req: ['corki', 'leona'], bonus: 4.0, stage: 'early', botDuo: true },
+    { id: 'corki_nami', name: '폭딜(코르키·나미)', req: ['corki', 'nami'], bonus: 3.9, stage: 'early', botDuo: true },
+    { id: 'swain_naut', name: '속박연계(스웨인·노틸)', req: ['swain', 'nautilus'], bonus: 4.2, stage: 'early', botDuo: true },
+    { id: 'swain_leona', name: '속박연계(스웨인·레오나)', req: ['swain', 'leona'], bonus: 4.1, stage: 'early', botDuo: true },
+    { id: 'kaisa_naut', name: '돌진(카이사·노틸)', req: ['kaisa', 'nautilus'], bonus: 4.0, stage: 'tf', botDuo: true },
+    { id: 'kaisa_rell', name: '돌진(카이사·렐)', req: ['kaisa', 'rell'], bonus: 4.0, stage: 'tf', botDuo: true },
+    { id: 'kaisa_ali', name: '돌진(카이사·알리)', req: ['kaisa', 'alistar'], bonus: 3.9, stage: 'tf', botDuo: true },
+
+    // Global, Dive, Assassin & Mid-Jungle Combos
     { id: 'camille_galio', name: '가두리(카밀·갈리오)', req: ['camille', 'galio'], bonus: 4.6, stage: 'tf' },
     { id: 'camille_tf', name: '글로벌(카밀·트페)', req: ['camille', 'twistedfate'], bonus: 4.2, stage: 'early' },
     { id: 'camille_noc', name: '암살(카밀·녹턴)', req: ['camille', 'nocturne'], bonus: 4.1, stage: 'early' },
     { id: 'neeko_noc', name: '어둠변신(니코·녹턴)', req: ['neeko', 'nocturne'], bonus: 4.4, stage: 'tf' },
     { id: 'shen_noc', name: '글로벌(쉔·녹턴)', req: ['shen', 'nocturne'], bonus: 4.4, stage: 'all' },
     { id: 'shen_kaisa', name: '합류(쉔·카이사)', req: ['shen', 'kaisa'], bonus: 4.0, stage: 'tf' },
+    { id: 'shen_rengar', name: '잠수함(쉔·렝가)', req: ['shen', 'rengar'], bonus: 4.4, stage: 'all' },
+    { id: 'shen_evelynn', name: '잠수함(쉔·이블린)', req: ['shen', 'evelynn'], bonus: 4.3, stage: 'all' },
+    { id: 'shen_akali', name: '닌자합류(쉔·아칼리)', req: ['shen', 'akali'], bonus: 4.1, stage: 'tf' },
     { id: 'ambessa_galio', name: '합류(암베사·갈리오)', req: ['ambessa', 'galio'], bonus: 4.2, stage: 'tf' },
+    { id: 'zaahen_galio', name: '불사돌진(자헨·갈리오)', req: ['zaahen', 'galio'], bonus: 4.3, stage: 'tf' },
     { id: 'panth_galio', name: '글로벌(판테·갈리오)', req: ['pantheon', 'galio'], bonus: 4.1, stage: 'early' },
     { id: 'rakan_galio', name: '역이니시(라칸·갈리오)', req: ['rakan', 'galio'], bonus: 4.2, stage: 'tf' },
     { id: 'galio_j4', name: '합류(갈리오·자르반)', req: ['galio', 'jarvan'], bonus: 4.5, stage: 'tf' },
@@ -660,6 +737,12 @@
     { id: 'ahri_vi', name: '돌진(아리·바이)', req: ['ahri', 'vi'], bonus: 4.4, stage: 'early' },
     { id: 'ahri_wukong', name: '돌진(아리·오공)', req: ['ahri', 'wukong'], bonus: 4.1, stage: 'tf' },
     { id: 'ahri_lee', name: '교전(아리·리신)', req: ['ahri', 'leesin'], bonus: 4.0, stage: 'early' },
+    { id: 'akali_vi', name: '암살(아칼리·바이)', req: ['akali', 'vi'], bonus: 4.1, stage: 'early' },
+    { id: 'syndra_lee', name: '미드정글(신드라·리신)', req: ['syndra', 'leesin'], bonus: 4.2, stage: 'early' },
+    { id: 'syndra_elise', name: '미드정글(신드라·엘리스)', req: ['syndra', 'elise'], bonus: 4.2, stage: 'early' },
+    { id: 'locke_vi', name: '표식돌진(로크·바이)', req: ['locke', 'vi'], bonus: 4.3, stage: 'early' },
+    { id: 'malz_noc', name: '확정제압(말자하·녹턴)', req: ['malzahar', 'nocturne'], bonus: 4.3, stage: 'early' },
+    { id: 'malz_vi', name: '확정제압(말자하·바이)', req: ['malzahar', 'vi'], bonus: 4.2, stage: 'early' },
     { id: 'taliyah_vi', name: '연계(탈리야·바이)', req: ['taliyah', 'vi'], bonus: 4.3, stage: 'early' },
     { id: 'taliyah_xin', name: '연계(탈리야·신짜오)', req: ['taliyah', 'xinzhao'], bonus: 4.0, stage: 'early' },
     { id: 'taliyah_panth', name: '연계(탈리야·판테온)', req: ['taliyah', 'pantheon'], bonus: 4.2, stage: 'early' },
@@ -670,6 +753,7 @@
     { id: 'jax_sej', name: '상체교전(잭스·세주)', req: ['jax', 'sejuani'], bonus: 4.0, stage: 'all' },
     { id: 'camille_sej', name: '상체교전(카밀·세주)', req: ['camille', 'sejuani'], bonus: 4.0, stage: 'all' },
     { id: 'sylas_sej', name: '근접연계(사일·세주)', req: ['sylas', 'sejuani'], bonus: 3.9, stage: 'tf' },
+    { id: 'gwen_sej', name: '상체한타(그웬·세주)', req: ['gwen', 'sejuani'], bonus: 4.0, stage: 'tf' },
     { id: 'azir_viego', name: '리셋(아지르·비에고)', req: ['azir', 'viego'], bonus: 4.1, stage: 'tf' },
     { id: 'azir_sej', name: '근접연계(아지르·세주)', req: ['azir', 'sejuani'], bonus: 3.7, stage: 'tf' },
     { id: 'lb_lee', name: '초반교전(르블랑·리신)', req: ['leblanc', 'leesin'], bonus: 4.2, stage: 'early' },
@@ -679,7 +763,22 @@
     { id: 'annie_vi', name: '폭딜이니시(애니·바이)', req: ['annie', 'vi'], bonus: 4.1, stage: 'early' },
     { id: 'tf_noc', name: '글로벌(트페·녹턴)', req: ['twistedfate', 'nocturne'], bonus: 4.2, stage: 'early' },
     { id: 'tf_panth', name: '글로벌(트페·판테온)', req: ['twistedfate', 'pantheon'], bonus: 4.0, stage: 'early' },
-    // Teamfight, Yasuo Knockups, Ball Delivery, Zilean & Poke Combos (30)
+    { id: 'rengar_ivern', name: '부쉬사냥(렝가·아이번)', req: ['rengar', 'ivern'], bonus: 4.6, stage: 'all' },
+    { id: 'rengar_yuumi', name: '은신폭딜(렝가·유미)', req: ['rengar', 'yuumi'], bonus: 4.2, stage: 'all' },
+    { id: 'talon_yuumi', name: '기동암살(탈론·유미)', req: ['talon', 'yuumi'], bonus: 4.2, stage: 'early' },
+    { id: 'kayn_yuumi', name: '불사다르킨(케인·유미)', req: ['kayn', 'yuumi'], bonus: 4.3, stage: 'tf' },
+    { id: 'belveth_lulu', name: '공속하이퍼(벨베스·룰루)', req: ['belveth', 'lulu'], bonus: 4.3, stage: 'late' },
+
+    // Wall, Terrain, Knockup, Ball Delivery, Raid-Boss & Teamfight Combos
+    { id: 'anivia_poppy', name: '벽꿍연계(애니비아·뽀삐)', req: ['anivia', 'poppy'], bonus: 4.5, stage: 'all' },
+    { id: 'anivia_vayne', name: '벽선고(애니비아·베인)', req: ['anivia', 'vayne'], bonus: 4.3, stage: 'late' },
+    { id: 'anivia_qiyana', name: '지형폭파(애니비아·키아나)', req: ['anivia', 'qiyana'], bonus: 4.4, stage: 'tf' },
+    { id: 'anivia_j4', name: '지형가두리(애니비아·자르반)', req: ['anivia', 'jarvan'], bonus: 4.3, stage: 'tf' },
+    { id: 'trundle_vayne', name: '기둥벽꿍(트런들·베인)', req: ['trundle', 'vayne'], bonus: 4.1, stage: 'late' },
+    { id: 'trundle_poppy', name: '기둥벽꿍(트런들·뽀삐)', req: ['trundle', 'poppy'], bonus: 4.2, stage: 'all' },
+    { id: 'qiyana_rakan', name: '강가한타(키아나·라칸)', req: ['qiyana', 'rakan'], bonus: 4.4, stage: 'tf' },
+    { id: 'qiyana_rell', name: '강가한타(키아나·렐)', req: ['qiyana', 'rell'], bonus: 4.3, stage: 'tf' },
+    { id: 'qiyana_ori', name: '공배달(키아나·오리아나)', req: ['qiyana', 'orianna'], bonus: 4.3, stage: 'tf' },
     { id: 'yasuo_diana', name: '에어본(야스오·다이애나)', req: ['yasuo', 'diana'], bonus: 4.6, stage: 'tf' },
     { id: 'yasuo_gragas', name: '술통연계(야스오·그라가스)', req: ['yasuo', 'gragas'], bonus: 4.5, stage: 'tf' },
     { id: 'yasuo_malph', name: '에어본(야스오·말파)', req: ['yasuo', 'malphite'], bonus: 4.5, stage: 'tf' },
@@ -691,23 +790,45 @@
     { id: 'ori_wukong', name: '공배달(오리·오공)', req: ['orianna', 'wukong'], bonus: 4.3, stage: 'tf' },
     { id: 'ori_rakan', name: '공배달(오리·라칸)', req: ['orianna', 'rakan'], bonus: 4.0, stage: 'tf' },
     { id: 'ori_zac', name: '공배달(오리·자크)', req: ['orianna', 'zac'], bonus: 4.1, stage: 'tf' },
+    { id: 'ori_sett', name: '배달충격파(오리·세트)', req: ['orianna', 'sett'], bonus: 4.3, stage: 'tf' },
+    { id: 'ori_skarner', name: '배달충격파(오리·스카너)', req: ['orianna', 'skarner'], bonus: 4.3, stage: 'tf' },
+    { id: 'ori_gnar', name: '한타연계(오리·나르)', req: ['orianna', 'gnar'], bonus: 4.2, stage: 'tf' },
     { id: 'yone_malph', name: '에어본(요네·말파)', req: ['yone', 'malphite'], bonus: 4.3, stage: 'tf' },
     { id: 'yone_ali', name: '에어본(요네·알리)', req: ['yone', 'alistar'], bonus: 3.9, stage: 'tf' },
     { id: 'yone_rell', name: '에어본(요네·렐)', req: ['yone', 'rell'], bonus: 3.9, stage: 'tf' },
     { id: 'yone_sej', name: '상체교전(요네·세주)', req: ['yone', 'sejuani'], bonus: 4.0, stage: 'tf' },
+    { id: 'yone_lillia', name: '수면한타(요네·릴리아)', req: ['yone', 'lillia'], bonus: 4.3, stage: 'tf' },
     { id: 'rumble_j4', name: '장판(럼블·자르반)', req: ['rumble', 'jarvan'], bonus: 4.5, stage: 'tf' },
     { id: 'rumble_rell', name: '장판(럼블·렐)', req: ['rumble', 'rell'], bonus: 4.1, stage: 'tf' },
     { id: 'rumble_sej', name: '상체한타(럼블·세주)', req: ['rumble', 'sejuani'], bonus: 4.0, stage: 'tf' },
     { id: 'rumble_amumu', name: '장판(럼블·아무무)', req: ['rumble', 'amumu'], bonus: 4.4, stage: 'tf' },
     { id: 'aurora_j4', name: '가두리(오로라·자르반)', req: ['aurora', 'jarvan'], bonus: 4.4, stage: 'tf' },
     { id: 'aurora_rumble', name: '가두리(오로라·럼블)', req: ['aurora', 'rumble'], bonus: 4.3, stage: 'tf' },
+    { id: 'gnar_j4', name: '벽꿍가두리(나르·자르반)', req: ['gnar', 'jarvan'], bonus: 4.4, stage: 'tf' },
+    { id: 'kennen_j4', name: '번개가두리(케넨·자르반)', req: ['kennen', 'jarvan'], bonus: 4.4, stage: 'tf' },
+    { id: 'kennen_rakan', name: '광역한타(케넨·라칸)', req: ['kennen', 'rakan'], bonus: 4.2, stage: 'tf' },
+    { id: 'viktor_j4', name: '폭풍가두리(빅토르·자르반)', req: ['viktor', 'jarvan'], bonus: 4.2, stage: 'tf' },
+    { id: 'viktor_rell', name: '폭풍한타(빅토르·렐)', req: ['viktor', 'rell'], bonus: 4.1, stage: 'tf' },
+    { id: 'hwei_j4', name: '장판가두리(흐웨이·자르반)', req: ['hwei', 'jarvan'], bonus: 4.3, stage: 'tf' },
+    { id: 'hwei_rell', name: '장판한타(흐웨이·렐)', req: ['hwei', 'rell'], bonus: 4.2, stage: 'tf' },
+    { id: 'veigar_poppy', name: '지평선벽꿍(베이가·뽀삐)', req: ['veigar', 'poppy'], bonus: 4.2, stage: 'tf' },
     { id: 'mf_rell', name: '광역궁(미포·렐)', req: ['missfortune', 'rell'], bonus: 4.2, stage: 'tf' },
     { id: 'mf_neeko', name: '광역궁(미포·니코)', req: ['missfortune', 'neeko'], bonus: 4.1, stage: 'tf' },
     { id: 'mf_amumu', name: '광역궁(미포·아무무)', req: ['missfortune', 'amumu'], bonus: 4.4, stage: 'tf' },
     { id: 'mf_j4', name: '광역궁(미포·자르반)', req: ['missfortune', 'jarvan'], bonus: 4.2, stage: 'tf' },
-    { id: 'kaisa_naut', name: '돌진(카이사·노틸)', req: ['kaisa', 'nautilus'], bonus: 4.0, stage: 'tf' },
-    { id: 'kaisa_rell', name: '돌진(카이사·렐)', req: ['kaisa', 'rell'], bonus: 4.0, stage: 'tf' },
-    { id: 'kaisa_ali', name: '돌진(카이사·알리)', req: ['kaisa', 'alistar'], bonus: 3.9, stage: 'tf' },
+    { id: 'mf_skarner', name: '광역궁(미포·스카너)', req: ['missfortune', 'skarner'], bonus: 4.2, stage: 'tf' },
+    { id: 'mf_lillia', name: '수면쌍권총(미포·릴리아)', req: ['missfortune', 'lillia'], bonus: 4.2, stage: 'tf' },
+    { id: 'garen_yuumi', name: '유미가렌(가렌·유미)', req: ['garen', 'yuumi'], bonus: 4.5, stage: 'all' },
+    { id: 'olaf_yuumi', name: '질주광전사(올라프·유미)', req: ['olaf', 'yuumi'], bonus: 4.2, stage: 'all' },
+    { id: 'olaf_karma', name: '질주광전사(올라프·카르마)', req: ['olaf', 'karma'], bonus: 4.1, stage: 'early' },
+    { id: 'aatrox_yuumi', name: '레이드보스(아트·유미)', req: ['aatrox', 'yuumi'], bonus: 4.3, stage: 'tf' },
+    { id: 'aatrox_karma', name: '질주레이드(아트·카르마)', req: ['aatrox', 'karma'], bonus: 4.0, stage: 'tf' },
+    { id: 'darius_zilean', name: '질주5스택(다리·질리언)', req: ['darius', 'zilean'], bonus: 4.3, stage: 'all' },
+    { id: 'darius_yuumi', name: '질주5스택(다리·유미)', req: ['darius', 'yuumi'], bonus: 4.1, stage: 'all' },
+    { id: 'vlad_yuumi', name: '불사혈사병(블라디·유미)', req: ['vladimir', 'yuumi'], bonus: 4.3, stage: 'late' },
+    { id: 'kayle_taric', name: '이중무적(케일·타릭)', req: ['kayle', 'taric'], bonus: 4.5, stage: 'late' },
+    { id: 'kayle_zilean', name: '무적부활(케일·질리언)', req: ['kayle', 'zilean'], bonus: 4.4, stage: 'late' },
+    { id: 'kayle_lulu', name: '후반캐리(케일·룰루)', req: ['kayle', 'lulu'], bonus: 4.2, stage: 'late' },
     { id: 'zilean_hecarim', name: '질주부활(질리언·헤카림)', req: ['zilean', 'hecarim'], bonus: 4.4, stage: 'tf' },
     { id: 'zilean_olaf', name: '질주부활(질리언·올라프)', req: ['zilean', 'olaf'], bonus: 4.3, stage: 'all' },
     { id: 'zilean_kindred', name: '불사조합(질리언·킨드)', req: ['zilean', 'kindred'], bonus: 4.4, stage: 'tf' },
@@ -725,9 +846,37 @@
     if (!cid) return [];
     return CHAMPIONS.filter(c => (c.lateCounters || []).includes(cid));
   }
-  function getSynergyPartners(cid, pickedIds) {
-    if (!cid || !pickedIds.length) return [];
-    return SYNERGIES.filter(s => s.req.includes(cid) && s.req.some(id => id !== cid && pickedIds.includes(id)));
+  function isSynergyActive(syn, picksObj) {
+    if (!syn || !picksObj) return false;
+    if (syn.botDuo) {
+      const b = picksObj.BOT, s = picksObj.SUP;
+      if (!b || !s) return false;
+      return (syn.req[0] === b && syn.req[1] === s) || (syn.req[0] === s && syn.req[1] === b);
+    }
+    const pickedIds = Object.values(picksObj).filter(Boolean);
+    return syn.req.every(id => pickedIds.includes(id));
+  }
+  function getSynergyPartners(cid, picksObj, targetRole = null) {
+    if (!cid || !picksObj) return [];
+    const c = CHAMP_MAP[cid];
+    if (!c) return [];
+    const pickedIds = Array.isArray(picksObj) ? picksObj : Object.values(picksObj).filter(Boolean);
+    if (!pickedIds.length) return [];
+    const candidateRoles = targetRole ? [targetRole] : getChampRoles(c).filter(r => Array.isArray(picksObj) || !picksObj[r]);
+    return SYNERGIES.filter(s => {
+      if (!s.req.includes(cid)) return false;
+      const partnerId = s.req.find(id => id !== cid);
+      if (!partnerId || !pickedIds.includes(partnerId)) return false;
+      if (s.botDuo && !Array.isArray(picksObj)) {
+        // Strictly require partner in BOT/SUP and candidate pick going into the complementary BOT/SUP slot!
+        const partnerInBot = picksObj.BOT === partnerId;
+        const partnerInSup = picksObj.SUP === partnerId;
+        if (!partnerInBot && !partnerInSup) return false;
+        const neededRole = partnerInBot ? 'SUP' : 'BOT';
+        return candidateRoles.includes(neededRole) && !picksObj[neededRole];
+      }
+      return true;
+    });
   }
 
   // Sponsors
@@ -1232,6 +1381,20 @@
     if (typeof st.msi === 'undefined') st.msi = null;
     if (typeof st.worlds === 'undefined') st.worlds = null;
     if (typeof st.worldsPatch === 'undefined') st.worldsPatch = null;
+    if (!st.activePatch) {
+      const mObj = META_MAP[st.seasonMeta] || SEASON_METAS[0];
+      if (st.phase === 'WORLDS' && st.worldsPatch && Array.isArray(st.worldsPatch.buffs)) {
+        st.activePatch = {
+          label: `${st.season || 2027} 롤드컵 패치`,
+          isWorlds: true,
+          buffs: st.worldsPatch.buffs.map(x => typeof x === 'string' ? { id: x, role: CHAMP_MAP[x]?.role || 'MID', isSpecialFlex: false } : x).filter(x => CHAMP_MAP[x.id]),
+          nerfs: (st.worldsPatch.nerfs || []).map(x => typeof x === 'string' ? { id: x, role: CHAMP_MAP[x]?.role || 'MID' } : x).filter(x => CHAMP_MAP[x.id])
+        };
+      } else {
+        const lbl = st.phase === 'WORLDS' ? `${st.season || 2027} 롤드컵 패치` : (st.phase === 'REGULAR_2' || st.phase === 'PLAYOFFS' ? `${st.season || 2027} 후반기 패치` : `${st.season || 2027} 전반기 패치`);
+        st.activePatch = generateBalancePatch(lbl, st.phase === 'WORLDS', mObj);
+      }
+    }
     if (!st.seasonTrophies) st.seasonTrophies = { lckCup: null, msi: null, lck: null, worlds: null };
     if (!Array.isArray(st.academyOffers)) st.academyOffers = [];
     if (!Array.isArray(st.hallOfFame)) st.hallOfFame = [];
@@ -1446,9 +1609,69 @@
   function isHumanTeam(teamId) { return G.managers.some(m => m.teamId === teamId); }
   function isDerbyMatch(m) { return G.managers.length === 2 && isHumanTeam(m.teamA) && isHumanTeam(m.teamB); }
   function getCurrentMeta() { return META_MAP[G?.seasonMeta] || SEASON_METAS[0]; }
-  function isMetaChamp(cid) { return getCurrentMeta().champs.includes(cid); }
-  function isWorldsBuff(cid) { return G?.phase === 'WORLDS' && Array.isArray(G?.worldsPatch?.buffs) && G.worldsPatch.buffs.includes(cid); }
-  function isWorldsNerf(cid) { return G?.phase === 'WORLDS' && Array.isArray(G?.worldsPatch?.nerfs) && G.worldsPatch.nerfs.includes(cid); }
+  function isMetaChamp(cid, role = null) {
+    if (!cid || !getCurrentMeta().champs.includes(cid)) return false;
+    if (!role) return true;
+    const c = CHAMP_MAP[cid];
+    if (!c) return false;
+    return c.role === role || (META_FLEX_ROLES[cid] || []).includes(role);
+  }
+  function isJokerFlexRole(cid, role) {
+    if (!cid || !role) return false;
+    const c = CHAMP_MAP[cid];
+    if (!c || c.role === role || !getChampRoles(c).includes(role)) return false;
+    return !(META_FLEX_ROLES[cid] || []).includes(role);
+  }
+  function generateBalancePatch(label = '시즌 밸런스 패치', isWorlds = false, metaObj = null) {
+    const meta = metaObj || getCurrentMeta();
+    const curMetaChamps = meta.champs || [];
+    const buffs = [];
+    let flexUsed = false;
+    for (const r of ROLES) {
+      const takenIds = new Set(buffs.map(b => b.id));
+      // 18% chance (max 1 per patch) to spotlight a Special Flex OP (e.g. [MID] Lucian, [JGL] Sylas, [TOP] Vayne)!
+      const jokerPool = !flexUsed
+        ? CHAMPIONS.filter(c => !takenIds.has(c.id) && c.role !== r && (c.flex || []).includes(r) && !(META_FLEX_ROLES[c.id] || []).includes(r))
+        : [];
+      if (jokerPool.length && Math.random() < 0.18) {
+        const pick = jokerPool[Math.floor(Math.random() * jokerPool.length)];
+        buffs.push({ id: pick.id, role: r, isSpecialFlex: true });
+        flexUsed = true;
+        continue;
+      }
+      const offMeta = CHAMPIONS.filter(c => c.role === r && !curMetaChamps.includes(c.id) && !takenIds.has(c.id));
+      const anyRole = CHAMPIONS.filter(c => c.role === r && !takenIds.has(c.id));
+      const pool = (offMeta.length && Math.random() < 0.85) ? offMeta : anyRole;
+      if (pool.length) {
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        buffs.push({ id: pick.id, role: r, isSpecialFlex: false });
+      }
+    }
+    const buffIdSet = new Set(buffs.map(b => b.id));
+    const nerfPool = shuffle(curMetaChamps.filter(id => CHAMP_MAP[id] && !buffIdSet.has(id)));
+    const nerfs = nerfPool.slice(0, 3).map(id => ({ id, role: CHAMP_MAP[id].role }));
+    return { label, isWorlds: !!isWorlds, buffs, nerfs };
+  }
+  function isPatchBuff(cid, role = null) {
+    const buffs = G?.activePatch?.buffs;
+    if (!Array.isArray(buffs)) return false;
+    return buffs.some(b => {
+      const bid = typeof b === 'string' ? b : b.id;
+      const bRole = typeof b === 'string' ? CHAMP_MAP[bid]?.role : b.role;
+      return bid === cid && (!role || bRole === role);
+    });
+  }
+  function isPatchNerf(cid, role = null) {
+    const nerfs = G?.activePatch?.nerfs;
+    if (!Array.isArray(nerfs)) return false;
+    return nerfs.some(n => {
+      const nid = typeof n === 'string' ? n : n.id;
+      const nRole = typeof n === 'string' ? CHAMP_MAP[nid]?.role : n.role;
+      return nid === cid && (!role || !nRole || nRole === role);
+    });
+  }
+  function isWorldsBuff(cid, role = null) { return isPatchBuff(cid, role); }
+  function isWorldsNerf(cid, role = null) { return isPatchNerf(cid, role); }
 
   function getSortedStandings() {
     return G.teams.slice().sort((a, b) => {
@@ -1475,9 +1698,11 @@
     const fa = createInitialFreeAgents();
     fa.forEach(p => { p.peakOvr = getOvr(p); });
     const startMeta = pickRandomMeta();
+    const startPatch = generateBalancePatch('2027 전반기 패치', false, startMeta);
     G = {
       season: 2027,
       seasonMeta: startMeta.id,
+      activePatch: startPatch,
       mode: managers.length === 2 ? '2P' : '1P',
       managers: managers.map((m, idx) => ({
         id: idx === 0 ? 'P1' : 'P2', label: m.label, teamId: m.teamId,
@@ -1492,7 +1717,8 @@
       hallOfFame: [],
       news: [], history: []
     };
-    addNews('패치노트', `2027 시즌 개막 메타는 [${startMeta.name}]! ${startMeta.desc}.`);
+    const bTxt = startPatch.buffs.map(b => `${b.role} ${CHAMP_MAP[b.id]?.name}`).join('·');
+    addNews('패치노트', `2027 개막 메타 [${startMeta.name}] · 패치 OP: ${bTxt}`);
     if (G.mode === '2P') {
       const t1 = getTeam(G.managers[0].teamId), t2 = getTeam(G.managers[1].teamId);
       addNews('2P 개막', `${G.managers[0].label}(${t1.short}) vs ${G.managers[1].label}(${t2.short}) 라이벌 시즌 개막!`);
@@ -1503,14 +1729,13 @@
     showToast(`${G.season} LCK 컵 개막! (메타: ${startMeta.short})`, 'success');
   }
 
-  // ---------- Draft Analysis: 2-Stage Counters (Early Lane + Late Flip), Synergies, Meta, Worlds Patch, Frontline ----------
+  // ---------- Draft Analysis: Role-Aware Meta/Patch, 2-Stage Counters, Role-Aware BotDuo Synergies, Frontline ----------
   function analyzeDraft(side) {
     if (!M || !M.draft) return { early: 0, tf: 0, late: 0, label: '구성 중', metaCount: 0, worldsBuffCount: 0, worldsNerfCount: 0, counters: [], lateCounters: [], synergies: [], frontlineOk: true, compStyle: 'BALANCED', totalBonus: 0 };
     const picks = M.draft.picks[side];
     const oppPicks = M.draft.picks[side === 'blue' ? 'red' : 'blue'];
     const pickedIds = Object.values(picks).filter(Boolean);
     const oppPickedIds = Object.values(oppPicks).filter(Boolean);
-    const meta = getCurrentMeta();
     let early = 0, mid = 0, late = 0, tf = 0, metaCount = 0, tankCount = 0, worldsBuffCount = 0, worldsNerfCount = 0;
     const counters = [];
     const lateCounters = [];
@@ -1519,9 +1744,9 @@
       const cid = picks[r]; if (!cid) continue;
       const c = CHAMP_MAP[cid];
       early += c.early; mid += c.mid; late += c.late; tf += c.tf;
-      if (meta.champs.includes(cid)) metaCount++;
-      if (isWorldsBuff(cid)) worldsBuffCount++;
-      if (isWorldsNerf(cid)) worldsNerfCount++;
+      if (isMetaChamp(cid, r)) metaCount++;
+      if (isPatchBuff(cid, r)) worldsBuffCount++;
+      if (isPatchNerf(cid, r)) worldsNerfCount++;
       if (c.tag.includes('탱커') || c.tag.includes('이니시') || c.tag.includes('받아치기') || c.tag.includes('광역CC')) tankCount++;
       const oppCid = oppPicks[r];
       if (oppCid && (c.counters || []).includes(oppCid)) counters.push({ role: r, champ: c.name, vs: CHAMP_MAP[oppCid].name });
@@ -1529,7 +1754,7 @@
       lateHits.forEach(oid => lateCounters.push({ role: r, champ: c.name, vs: CHAMP_MAP[oid].name }));
     }
 
-    const synergies = SYNERGIES.filter(syn => syn.req.every(id => pickedIds.includes(id)));
+    const synergies = SYNERGIES.filter(syn => isSynergyActive(syn, picks));
     const cnt = pickedIds.length;
     if (!cnt) return { early: 0, tf: 0, late: 0, label: '구성 중', metaCount: 0, worldsBuffCount: 0, worldsNerfCount: 0, counters: [], lateCounters: [], synergies: [], frontlineOk: true, compStyle: 'BALANCED', totalBonus: 0 };
 
@@ -1563,8 +1788,8 @@
     const meta = getCurrentMeta();
     for (const r of ROLES) {
       const pB = sB[r], pR = sR[r];
-      powerB += getOvr(pB) + (pB.condition - 70) * 0.14 + (pB.champs.some(c => meta.champs.includes(c)) ? 1.2 : 0) + (pB.champs.some(c => isWorldsBuff(c)) ? 1.6 : 0);
-      powerR += getOvr(pR) + (pR.condition - 70) * 0.14 + (pR.champs.some(c => meta.champs.includes(c)) ? 1.2 : 0) + (pR.champs.some(c => isWorldsBuff(c)) ? 1.6 : 0);
+      powerB += getOvr(pB) + (pB.condition - 70) * 0.14 + (pB.champs.some(c => isMetaChamp(c, r)) ? 1.2 : 0) + (pB.champs.some(c => isPatchBuff(c, r)) ? 1.6 : 0) - (pB.champs.some(c => isPatchNerf(c, r)) ? 0.8 : 0);
+      powerR += getOvr(pR) + (pR.condition - 70) * 0.14 + (pR.champs.some(c => isMetaChamp(c, r)) ? 1.2 : 0) + (pR.champs.some(c => isPatchBuff(c, r)) ? 1.6 : 0) - (pR.champs.some(c => isPatchNerf(c, r)) ? 0.8 : 0);
     }
     const mgB = getManagerByTeam(teamBlue.id), mgR = getManagerByTeam(teamRed.id);
     if (mgB && (mgB.prep === 'LANE' || mgB.prep === 'TEAMFIGHT')) powerB += 2.4;
@@ -1862,33 +2087,16 @@
     const oldMeta = getCurrentMeta();
     const newMeta = pickRandomMeta(G.seasonMeta);
     G.seasonMeta = newMeta.id;
+    G.activePatch = generateBalancePatch(`${G.season} 후반기 미드시즌 패치`, false, newMeta);
     G.phase = 'REGULAR_2';
     G.round = 10;
     G.managers.forEach(m => { m.prep = 'NONE'; m.weekDone = false; m.scoutDone = false; m.weekSummary = ''; m.indivPlan = {}; });
-    // Non-MSI teams get small domestic boot-camp recovery if they haven't already
     G.teams.forEach(t => { t.roster.forEach(p => { p.condition = clampCond(p.condition + 12); }); });
-    addNews('🔄 미드시즌패치', `미드시즌 대격변 패치! 메타 변경: [${oldMeta.short}] → [${newMeta.name}] (${newMeta.desc})`);
+    const bTxt = G.activePatch.buffs.map(b => `${b.role} ${CHAMP_MAP[b.id]?.name}`).join('·');
+    addNews('🔄 미드시즌패치', `미드시즌 대격변! 메타 [${oldMeta.short}]→[${newMeta.name}] · 패치 OP: ${bTxt}`);
     activeTab = 'home';
     saveGame(); render();
-    openModal(`
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <b style="font-size:15px;">🔄 ${G.season} 미드시즌 대격변 패치노트</b>
-        <button onclick="window._app.closeModal()" class="muted">닫기</button>
-      </div>
-      <div class="subcard" style="display:flex;flex-direction:column;gap:7px;">
-        <div style="font-size:12px;" class="muted">MSI 종료와 함께 라이엇 대규모 밸런스 패치가 적용되어 시즌 메타가 교체됩니다!</div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span class="badge badge-sec">${oldMeta.name}</span>
-          <b>→</b>
-          <span class="badge badge-meta" style="font-size:13px;padding:4px 9px;">${newMeta.name}</span>
-        </div>
-        <div style="font-size:12px;">${newMeta.desc}</div>
-        <div style="font-size:12px;" class="muted">전반기 승·패·세트득실이 그대로 누적된 상태로 <b>후반기 2라운드(R10~R18)</b>가 시작됩니다!</div>
-      </div>
-      <div style="display:flex;justify-content:flex-end;">
-        <button onclick="window._app.closeModal()" class="btn btn-primary">후반기 출격! →</button>
-      </div>
-    `);
+    showBalancePatchModal(`🔄 ${G.season} 미드시즌 대격변 패치`, oldMeta, '후반기 출격! →');
   }
 
   // 5) LCK Playoffs (Top 6 Bo5)
@@ -1916,55 +2124,58 @@
     saveGame();
   }
 
-  // 6) Worlds Patch (Keep 2nd-half meta + 5 Role Buffs 🔥 + 3 Meta Nerfs ❄️) & Worlds 8-Team Bracket
+  // 6) Unified Balance Patch Viewer (Preseason / Mid-Season / Worlds) & Worlds 8-Team Bracket
   function generateWorldsPatch() {
-    const curMetaChamps = getCurrentMeta().champs;
-    const buffs = [];
-    for (const r of ROLES) {
-      const offMeta = CHAMPIONS.filter(c => c.role === r && !curMetaChamps.includes(c.id) && !buffs.includes(c.id));
-      const anyRole = CHAMPIONS.filter(c => c.role === r && !buffs.includes(c.id));
-      const pool = (offMeta.length && Math.random() < 0.85) ? offMeta : anyRole;
-      if (pool.length) buffs.push(pool[Math.floor(Math.random() * pool.length)].id);
-    }
-    const nerfPool = shuffle(curMetaChamps.filter(id => CHAMP_MAP[id] && !buffs.includes(id)));
-    const nerfs = nerfPool.slice(0, 3);
-    return { buffs, nerfs };
+    return generateBalancePatch(`${G?.season || 2027} 롤드컵 패치`, true);
   }
 
-  function showWorldsPatchModal() {
-    if (!G.worldsPatch) return;
+  function showBalancePatchModal(customTitle = null, prevMeta = null, ctaLabel = '확인') {
+    if (!G) return;
+    if (!G.activePatch) G.activePatch = generateBalancePatch(`${G.season} 시즌 패치`, G.phase === 'WORLDS');
+    const ap = G.activePatch;
     const meta = getCurrentMeta();
+    const title = customTitle || `${ap.isWorlds ? '🔥' : '📋'} ${ap.label || `${G.season} 밸런스 패치노트`}`;
     openModal(`
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <b style="font-size:15px;">🔥 ${G.season} 롤드컵 밸런스 패치노트</b>
+        <b style="font-size:15px;">${title}</b>
         <button onclick="window._app.closeModal()" class="muted">닫기</button>
       </div>
       <div class="subcard" style="display:flex;flex-direction:column;gap:8px;">
-        <div style="font-size:12px;" class="muted">후반기 메타(<b>${meta.short}</b>)의 큰 틀은 유지되며, 롤드컵 전용 대규모 챔피언 밸런스 패치가 적용되었습니다!</div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          ${prevMeta ? `<span class="badge badge-sec">${prevMeta.name}</span><b>→</b>` : ''}
+          <span class="badge badge-meta" style="font-size:12px;padding:3px 8px;">${meta.name}</span>
+          <span class="muted" style="font-size:11px;">${meta.desc}</span>
+        </div>
         <div>
-          <div style="font-size:12px;font-weight:800;margin-bottom:4px;" class="c-warn">🔥 월즈 OP 대폭 버프 (5명 — 전투력↑ · AI 1순위 밴/픽)</div>
+          <div style="font-size:12px;font-weight:800;margin-bottom:4px;" class="c-warn">🌟 포지션별 패치 OP 버프 (해당 포지션 기용 시 전투력↑ · AI 1순위 밴/픽)</div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;">
-            ${G.worldsPatch.buffs.map(id => {
-              const c = CHAMP_MAP[id];
-              return `<span class="badge badge-derby" style="padding:3px 7px;">${c.role} · ${c.name} 🔥</span>`;
+            ${(ap.buffs || []).map(b => {
+              const bid = typeof b === 'string' ? b : b.id;
+              const c = CHAMP_MAP[bid]; if (!c) return '';
+              const bRole = typeof b === 'string' ? c.role : b.role;
+              return `<span class="badge badge-derby" style="padding:3px 7px;">[${bRole}] ${c.name} 🌟${b.isSpecialFlex ? ' 🔀특별스왑!' : ''}</span>`;
             }).join('')}
           </div>
         </div>
         <div>
-          <div style="font-size:12px;font-weight:800;margin-bottom:4px;" class="c-primary">❄️ 월즈 하향 너프 (3명 — 전투력↓)</div>
+          <div style="font-size:12px;font-weight:800;margin-bottom:4px;" class="c-primary">❄️ 패치 하향 너프 (3명 — 전투력↓)</div>
           <div style="display:flex;gap:5px;flex-wrap:wrap;">
-            ${G.worldsPatch.nerfs.map(id => {
-              const c = CHAMP_MAP[id];
-              return `<span class="badge badge-sec" style="padding:3px 7px;text-decoration:line-through;">${c.role} · ${c.name} ❄️</span>`;
+            ${(ap.nerfs || []).map(n => {
+              const nid = typeof n === 'string' ? n : n.id;
+              const c = CHAMP_MAP[nid]; if (!c) return '';
+              const nRole = typeof n === 'string' ? c.role : n.role;
+              return `<span class="badge badge-sec" style="padding:3px 7px;text-decoration:line-through;">[${nRole}] ${c.name} ❄️</span>`;
             }).join('')}
           </div>
         </div>
+        <div class="muted" style="font-size:11px;">💡 같은 메타라도 스플릿·시즌마다 포지션별 OP 버프와 너프가 새롭게 로테이션됩니다. (조커 스왑 픽은 패치 버프 대상일 때만 OP 적용!)</div>
       </div>
       <div style="display:flex;justify-content:flex-end;">
-        <button onclick="window._app.closeModal()" class="btn btn-primary">🏆 월드 챔피언십 입장 →</button>
+        <button onclick="window._app.closeModal()" class="btn btn-primary">${ctaLabel}</button>
       </div>
     `);
   }
+  function showWorldsPatchModal() { showBalancePatchModal(null, null, '🏆 월드 챔피언십 입장 →'); }
 
   function startWorlds() {
     const po = G.playoffs;
@@ -1972,7 +2183,8 @@
     const byRegion = (reg) => (G.intlTeams || []).filter(t => t.region === reg).sort((a, b) => getTeamOvr(b) - getTeamOvr(a));
     const lpl = byRegion('LPL'), lec = byRegion('LEC'), lcs = byRegion('LCS');
     const participants = [...wSeeds, lpl[0].id, lpl[1].id, lec[0].id, lcs[0].id];
-    G.worldsPatch = generateWorldsPatch();
+    G.activePatch = generateWorldsPatch();
+    G.worldsPatch = G.activePatch;
     G.phase = 'WORLDS';
     G.worlds = {
       stage: 'QF', participants, lckSeeds: wSeeds,
@@ -1986,9 +2198,9 @@
       championId: null
     };
     G.teams.forEach(t => { if (wSeeds.includes(t.id)) t.roster.forEach(p => { p.condition = clampCond(p.condition + 12); }); });
-    const buffNames = G.worldsPatch.buffs.map(id => CHAMP_MAP[id]?.name).join('·');
-    const nerfNames = G.worldsPatch.nerfs.map(id => CHAMP_MAP[id]?.name).join('·');
-    addNews('🔥 롤드컵패치', `${G.season} 롤드컵 패치! OP 버프: [${buffNames}] / 너프: [${nerfNames}]`);
+    const buffNames = G.activePatch.buffs.map(b => `[${b.role}]${CHAMP_MAP[b.id]?.name}`).join('·');
+    const nerfNames = G.activePatch.nerfs.map(n => CHAMP_MAP[n.id]?.name).join('·');
+    addNews('🔥 롤드컵패치', `${G.season} 롤드컵 패치! OP 버프: ${buffNames} / 너프: ${nerfNames}`);
     addNews('🏆 롤드컵', `${G.season} 월드 챔피언십 개막! LCK(${wSeeds.map(id => getTeam(id).short).join('·')}) vs 해외(${lpl[0].short}·${lpl[1].short}·${lec[0].short}·${lcs[0].short})`);
     activeTab = 'home';
     saveGame(); render();
@@ -2800,6 +3012,7 @@
     G.season++;
     const nextMeta = pickRandomMeta(G.seasonMeta);
     G.seasonMeta = nextMeta.id;
+    G.activePatch = generateBalancePatch(`${G.season} 전반기 패치`, false, nextMeta);
     G.round = 1;
     G.stove = null;
     G.lckCup = null; G.roadToMsi = null; G.msi = null; G.playoffs = null; G.worlds = null; G.worldsPatch = null;
@@ -2821,7 +3034,8 @@
       fin: mkTMatch('CUP_FIN', `${G.season} LCK 컵 결승전`, null, null, 5, true),
       championId: null
     };
-    addNews('패치노트', `${G.season} 시즌 개막! 전반기 메타 → [${nextMeta.name}] (${nextMeta.desc})`);
+    const bTxt = G.activePatch.buffs.map(b => `[${b.role}]${CHAMP_MAP[b.id]?.name}`).join('·');
+    addNews('패치노트', `${G.season} 시즌 개막! 전반기 메타 → [${nextMeta.name}] · 패치 OP: ${bTxt}`);
     addNews('LCK 컵', `${G.season} LCK 컵(피어리스 고정) 개막!`);
     activeTab = 'home';
     saveGame(); render();
@@ -2899,9 +3113,9 @@
       const cRoles = getChampRoles(c);
       const matchingOppRoles = cRoles.filter(r => openOppRoles.includes(r));
       const matchingMyRoles = cRoles.filter(r => openMyRoles.includes(r));
-      const isMeta = isMetaChamp(c.id);
-      const wBuff = isWorldsBuff(c.id);
-      const wNerf = isWorldsNerf(c.id);
+      const isMeta = matchingOppRoles.some(r => isMetaChamp(c.id, r));
+      const wBuff = matchingOppRoles.some(r => isPatchBuff(c.id, r));
+      const wNerf = matchingOppRoles.length > 0 && matchingOppRoles.every(r => isPatchNerf(c.id, r));
       const power = c.early + c.mid + c.late + c.tf;
       const powerAbove = Math.max(0, power - 29);
 
@@ -2913,7 +3127,7 @@
       let score = powerAbove * 0.35;
 
       if (curPhase === 1) {
-        // Phase 1 (Bans 1~3): Worlds OP Buff > Meta x Opponent Ace Overlap > Pure Meta Core OP > Non-meta Comfort
+        // Phase 1 (Bans 1~3): Split/Worlds OP Buff > Meta x Opponent Ace Overlap > Pure Meta Core OP > Non-meta Comfort
         if (wBuff) {
           score += 24.0 + powerAbove * 1.1 + (bestOppHolder ? 7.5 + aceFactor(bestOppHolder) : 0);
           if (side === 'red') score += 3.5;
@@ -2938,13 +3152,12 @@
         }
         if (wNerf) score -= 8.0;
       } else {
-        // Phase 2 (Bans 4~5): 1) Enemy Synergy Partner Denial, 2) Protect Own Picks from Counters, 3) Pinpoint Open Roles
+        // Phase 2 (Bans 4~5): 1) Enemy Synergy Partner Denial (botDuo-aware!), 2) Protect Own Picks from Counters, 3) Pinpoint Open Roles
         let synThreat = 0;
         if (oppPickedIds.length) {
-          for (const s of SYNERGIES) {
-            if (s.req.includes(c.id) && s.req.some(id => id !== c.id && oppPickedIds.includes(id))) {
-              synThreat += 14.0 + (s.bonus || 3.5) * 2.3;
-            }
+          const oppSyns = getSynergyPartners(c.id, oppPicks);
+          for (const s of oppSyns) {
+            synThreat += 14.0 + (s.bonus || 3.5) * 2.3;
           }
           if (synThreat > 0) {
             score += synThreat;
@@ -3017,7 +3230,7 @@
     const openRoles = ROLES.filter(r => !myP[r]);
     const hasMetaPoolAvail = (r) => {
       const p = st[r];
-      return p && p.champs.some(cid => !taken.has(cid) && (isMetaChamp(cid) || isWorldsBuff(cid)) && CHAMP_MAP[cid] && getChampRoles(CHAMP_MAP[cid]).includes(r));
+      return p && p.champs.some(cid => !taken.has(cid) && (isMetaChamp(cid, r) || isPatchBuff(cid, r)) && CHAMP_MAP[cid] && getChampRoles(CHAMP_MAP[cid]).includes(r));
     };
 
     const open = shuffle(openRoles).sort((a, b) => {
@@ -3034,15 +3247,19 @@
     let best = pool[0], bestV = -999;
 
     for (const c of pool) {
-      const isMeta = isMetaChamp(c.id);
+      const isMeta = isMetaChamp(c.id, role);
+      const wBuff = isPatchBuff(c.id, role);
+      const wNerf = isPatchNerf(c.id, role);
+      const isJoker = isJokerFlexRole(c.id, role);
       const isMain = player.champs.includes(c.id);
       let v = (c.early + c.mid + c.late + c.tf) * 0.42 + Math.random() * 3.2;
       if (c.role === role) v += 1.5;
       if (isMain) v += 6.5;
       if (isMeta) v += 3.8;
       if (isMain && isMeta) v += 1.8;
-      if (isWorldsBuff(c.id)) v += 7.5;
-      if (isWorldsNerf(c.id)) v -= 7.0;
+      if (wBuff) v += 7.5;
+      if (wNerf) v -= 7.0;
+      if (isJoker && !wBuff && !isMain && !(M.fearless && M.gameNum >= 4)) v -= 4.2;
 
       // 2-stage matchup evaluation against direct lane opponent (early + late + anti-self-counter)
       if (oppLaneCid) {
@@ -3062,14 +3279,13 @@
         if (oc && oc.lateCounters && oc.lateCounters.includes(c.id)) v -= 1.5;
       }
 
-      // Synergy bonus scaled by synergy strength (up to 2 synergies)
+      // Role-aware synergy bonus (strictly enforces botDuo BOT+SUP pairing!)
       let synBonus = 0, synCount = 0;
-      for (const s of SYNERGIES) {
-        if (s.req.includes(c.id) && s.req.some(id => id !== c.id && myPickedIds.includes(id))) {
-          synBonus += (s.bonus || 3.5) * 1.15;
-          synCount++;
-          if (synCount >= 2) break;
-        }
+      const mySyns = getSynergyPartners(c.id, myP, role);
+      for (const s of mySyns) {
+        synBonus += (s.bonus || 3.5) * 1.15;
+        synCount++;
+        if (synCount >= 2) break;
       }
       v += synBonus;
 
@@ -3118,12 +3334,16 @@
         <button onclick="window._app.closeModal()" class="muted">취소</button>
       </div>
       <div style="display:grid;grid-template-columns:repeat(${openMatching.length}, minmax(0, 1fr));gap:8px;">
-        ${openMatching.map(r => `
-          <button onclick="window._app.confirmFlexPick('${champId}', '${r}')" class="btn btn-primary" style="flex-direction:column;padding:10px 8px;background:${ROLE_COLOR[r]};">
+        ${openMatching.map(r => {
+          const rTag = isPatchBuff(champId, r) ? '🌟패치OP' : (isPatchNerf(champId, r) ? '❄️너프' : (isMetaChamp(champId, r) ? '🔥메타' : (isJokerFlexRole(champId, r) ? '🔀조커스왑' : '정석')));
+          return `
+          <button onclick="window._app.confirmFlexPick('${champId}', '${r}')" class="btn btn-primary" style="flex-direction:column;padding:10px 8px;background:${ROLE_COLOR[r]};gap:2px;">
             <span style="font-size:14px;font-weight:900;">${r} (${ROLE_KR[r]})</span>
-            <span style="font-size:12px;opacity:0.92;">${starters[r].name}${starters[r].champs.includes(champId) ? ' ★' : ''}</span>
+            <span style="font-size:12px;opacity:0.95;">${starters[r].name}${starters[r].champs.includes(champId) ? ' ★' : ''}</span>
+            <span style="font-size:10px;opacity:0.9;background:rgba(0,0,0,0.25);padding:1px 6px;border-radius:999px;">${rTag}</span>
           </button>
-        `).join('')}
+        `;
+        }).join('')}
       </div>
     `);
   }
@@ -3232,9 +3452,9 @@
       let pwr = rawStat * 0.45 + (p.condition - 70) * 0.18 + stC * 1.15;
       if (context === 'teamfight') pwr += c.tf * 1.35;
       if (u.mastery) pwr += 2.6;
-      if (isMetaChamp(u.champId)) pwr += (meta.id === 'HYPER' && min >= 24 ? 3.2 : 1.9);
-      if (isWorldsBuff(u.champId)) pwr += 3.4;
-      if (isWorldsNerf(u.champId)) pwr -= 2.5;
+      if (isMetaChamp(u.champId, u.role)) pwr += (meta.id === 'HYPER' && min >= 24 ? 3.2 : (meta.id === 'ASSASSIN' && min < 22 ? 2.6 : 1.9));
+      if (isPatchBuff(u.champId, u.role)) pwr += 3.4;
+      if (isPatchNerf(u.champId, u.role)) pwr -= 2.5;
       if (min < 15 && (p.traits.includes('라인전 괴물') || p.traits.includes('초반 설계'))) pwr += 2.0;
       if (min >= 23 && (p.traits.includes('후반 캐리') || p.traits.includes('강심장'))) pwr += 2.3;
       if (context === 'teamfight' && (p.traits.includes('한타 파괴자') || p.traits.includes('이니시 전문'))) pwr += 2.2;
@@ -3739,8 +3959,8 @@
               <span>예산 <b class="c-warn">${myTeam.budget}억</b></span>
               <span>팬덤 <b class="c-primary">${myTeam.fandom}</b></span>
             </div>
-            <div class="badge badge-meta truncate" style="justify-content:center;padding:2px 4px;">${meta.name}</div>
-            ${G.phase === 'WORLDS' && G.worldsPatch ? `<button onclick="window._app.showWorldsPatch()" class="btn btn-warn btn-sm" style="width:100%;padding:2px 4px;font-size:11px;">🔥 롤드컵 OP패치 보기</button>` : ''}
+            <button onclick="window._app.showBalancePatch()" class="badge badge-meta truncate" style="justify-content:center;padding:3px 5px;cursor:pointer;border:1px solid rgba(168,85,247,0.45);width:100%;" title="현재 시즌 메타 & 패치 OP/너프 상세 보기">${meta.name}</button>
+            ${G.activePatch ? `<button onclick="window._app.showBalancePatch()" class="btn ${G.activePatch.isWorlds ? 'btn-warn' : 'btn-sec'} btn-sm" style="width:100%;padding:2px 4px;font-size:11px;">${G.activePatch.isWorlds ? '🔥 롤드컵 OP패치 보기' : '📋 패치 OP·너프 보기'}</button>` : ''}
           </div>
 
           ${G.mode === '2P' ? `
@@ -3808,8 +4028,8 @@
           <div style="display:flex;flex-direction:column;gap:4px;">
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <span class="badge badge-p1">LCK 2027 FM ${APP_VERSION}</span>
-              <span class="badge badge-p2">시즌 메타 · 2단계 상성</span>
-              <span class="badge badge-syn">115종 시너지 · 협상 · 아카데미</span>
+              <span class="badge badge-p2">6대 시즌 메타 · 역할별 OP 패치</span>
+              <span class="badge badge-syn">${SYNERGIES.length}종 시너지 · 협상 · 아카데미</span>
             </div>
             <h1 style="margin:2px 0 0;font-size:18px;font-weight:900;">롤 프로게이머 FM — 감독 부임</h1>
             <div class="muted" style="font-size:12px;">${CHAMPIONS.length}명 고유 챔프 · ${SYNERGIES.length}종 시너지 · 5밴 피어리스 · LCK 저킬 운영 시뮬레이션</div>
@@ -4212,15 +4432,21 @@
         const list = getActiveTournamentMatches();
         const humanMatches = list.filter(m => !m.played && (isHumanTeam(m.teamA) || isHumanTeam(m.teamB)));
         const humanAlive = isHumanAliveInCurrentTournament();
-        const worldsStrip = (G.phase === 'WORLDS' && G.worldsPatch) ? `
-          <div class="subcard" style="padding:6px 8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;border-color:rgba(245,158,11,0.45);">
+        const ap = G.activePatch;
+        const fmtP = (x) => {
+          const id = typeof x === 'string' ? x : x.id;
+          const rl = typeof x === 'string' ? (CHAMP_MAP[id]?.role || '') : x.role;
+          return `${rl ? `[${ROLE_SHORT[rl] || rl}]` : ''}${CHAMP_MAP[id]?.name || id}${x && x.isSpecialFlex ? '★' : ''}`;
+        };
+        const worldsStrip = ap ? `
+          <div class="subcard" style="padding:6px 8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;border-color:${ap.isWorlds ? 'rgba(245,158,11,0.45)' : 'rgba(59,130,246,0.35)'};">
             <div style="font-size:11px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-              <b class="c-warn">🔥 월즈 OP:</b>
-              <span>${G.worldsPatch.buffs.map(id => CHAMP_MAP[id]?.name).join('·')}</span>
+              <b class="c-warn">🌟 ${ap.isWorlds ? '월즈' : '패치'} OP:</b>
+              <span>${ap.buffs.map(fmtP).join('·')}</span>
               <b class="c-primary" style="margin-left:4px;">❄️ 너프:</b>
-              <span class="muted">${G.worldsPatch.nerfs.map(id => CHAMP_MAP[id]?.name).join('·')}</span>
+              <span class="muted">${ap.nerfs.map(fmtP).join('·')}</span>
             </div>
-            <button onclick="window._app.showWorldsPatch()" class="btn btn-sec btn-sm">패치 상세</button>
+            <button onclick="window._app.showBalancePatch()" class="btn btn-sec btn-sm">패치 상세</button>
           </div>
         ` : '';
 
@@ -5073,11 +5299,12 @@
     }).slice(0, 6) : [];
 
     const q = (M.draft.search || '').trim().toLowerCase();
+    const rf = M.draft.roleFilter !== 'ALL' ? M.draft.roleFilter : null;
     const champList = CHAMPIONS.filter(c => {
-      if (M.draft.roleFilter !== 'ALL' && !getChampRoles(c).includes(M.draft.roleFilter)) return false;
+      if (rf && !getChampRoles(c).includes(rf)) return false;
       if (q && !c.name.toLowerCase().includes(q) && !c.tag.toLowerCase().includes(q)) return false;
-      if (qf === 'META' && !isMetaChamp(c.id) && !isWorldsBuff(c.id)) return false;
-      if (qf === 'SYN' && !getSynergyPartners(c.id, myPickedIdsForCur).length) return false;
+      if (qf === 'META' && !isMetaChamp(c.id, rf) && !isPatchBuff(c.id, rf)) return false;
+      if (qf === 'SYN' && !getSynergyPartners(c.id, myPicksForCur, rf).length) return false;
       if (qf === 'COUNTER') {
         if (!done && step.type === 'BAN') { if (!isBanCounterThreat(c)) return false; }
         else if (!isPickCounterGood(c) && !isPickLateGood(c)) return false;
@@ -5112,6 +5339,12 @@
                 ? getCountersAgainst(cid).filter(tc => !taken.has(tc.id) && getChampRoles(tc).includes(r)).slice(0, 2).map(tc => tc.name)
                 : [];
               const slotCls = c ? (isBlue ? 'slot-picked-blue' : 'slot-picked-red') : 'slot-waiting';
+              const roleMetaTag = c
+                ? (isPatchBuff(cid, r) ? ' <b class="c-warn">🌟OP</b>'
+                  : (isPatchNerf(cid, r) ? ' <b class="muted">❄️</b>'
+                    : (isMetaChamp(cid, r) ? ' <b class="c-warn">🔥</b>'
+                      : (isJokerFlexRole(cid, r) ? ' <b class="c-primary">🔀조커</b>' : ''))))
+                : '';
               return `
                 <div onclick="window._app.openDraftScout('${side}','${r}')" class="${slotCls}" style="display:flex;flex-direction:column;gap:2px;font-size:12px;" title="터치하여 선수 주력챔 및 상성 정보 보기">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
@@ -5126,7 +5359,7 @@
                   </div>
                   <div class="muted truncate" style="font-size:11px;opacity:0.88;display:flex;justify-content:space-between;gap:4px;">
                     <span class="truncate">${c ? (openThreats.length ? `주의:${openThreats.join('·')}` : c.tag) : `주력: ${sigNames}`}</span>
-                    <span style="flex-shrink:0;">${isCounter ? '<b class="c-success">⚡초반</b>' : (isCountered ? '<b class="c-err">🔻불리</b>' : '')}${isLateCounter ? ' <b class="c-primary">⏳후반</b>' : ''}${c && isWorldsBuff(cid) ? ' <b class="c-warn">🌟OP</b>' : (c && isWorldsNerf(cid) ? ' <b class="muted">❄️</b>' : (c && isMetaChamp(cid) ? ' <b class="c-warn">🔥</b>' : ''))}</span>
+                    <span style="flex-shrink:0;">${isCounter ? '<b class="c-success">⚡초반</b>' : (isCountered ? '<b class="c-err">🔻불리</b>' : '')}${isLateCounter ? ' <b class="c-primary">⏳후반</b>' : ''}${roleMetaTag}</span>
                   </div>
                 </div>
               `;
@@ -5136,7 +5369,7 @@
           <!-- Real-Time Draft Analysis Badges -->
           <div style="display:flex;flex-wrap:wrap;gap:3px;font-size:11px;">
             ${an.synergies.map(s => `<span class="badge badge-syn" style="padding:1px 5px;">✨ ${s.name}</span>`).join('')}
-            ${an.worldsBuffCount ? `<span class="badge badge-derby" style="padding:1px 5px;">🌟 월즈OP ${an.worldsBuffCount}</span>` : ''}
+            ${an.worldsBuffCount ? `<span class="badge badge-derby" style="padding:1px 5px;">🌟 ${G.activePatch?.isWorlds ? '월즈OP' : '패치OP'} ${an.worldsBuffCount}</span>` : ''}
             ${an.worldsNerfCount ? `<span class="badge badge-sec" style="padding:1px 5px;">❄️ 너프 ${an.worldsNerfCount}</span>` : ''}
             ${an.metaCount >= 2 ? `<span class="badge badge-meta" style="padding:1px 5px;">🔥 메타 ${an.metaCount}</span>` : ''}
             ${an.counters.length ? `<span class="badge badge-syn" style="padding:1px 5px;">⚡ 초반 ${an.counters.length}</span>` : ''}
@@ -5159,13 +5392,20 @@
     }).join('');
 
     const ctxLabel = G.phase === 'LCK_CUP' ? 'LCK컵' : G.phase === 'ROAD_TO_MSI' ? 'RTM' : G.phase === 'MSI' ? '🌍MSI' : G.phase === 'WORLDS' ? '🏆롤드컵' : (M.isPlayoff ? 'PO' : '정규');
+    const ap = G.activePatch;
+    const fmtPatchItem = (x) => {
+      const id = typeof x === 'string' ? x : x.id;
+      const role = typeof x === 'string' ? (CHAMP_MAP[id]?.role || '') : x.role;
+      const nm = CHAMP_MAP[id]?.name || id;
+      return `${role ? `[${ROLE_SHORT[role] || role}]` : ''}${nm}${x && x.isSpecialFlex ? '★' : ''}`;
+    };
 
     return `
       <div class="draft-wrap">
         <div class="card" style="padding:7px 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <span class="badge badge-sec mono">${ctxLabel} Bo${M.bestOf} · ${M.gameNum}세트 (${getTeam(M.teamAId).short} ${M.scoreA}:${M.scoreB} ${getTeam(M.teamBId).short})</span>
-            <span class="badge badge-meta">${meta.name}</span>
+            <button onclick="window._app.showBalancePatch()" class="badge badge-meta" style="cursor:pointer;border:1px solid rgba(168,85,247,0.45);">${meta.name} 📋</button>
             ${M.fearless ? `<span class="badge badge-sec">피어리스 (${M.fearlessLocked.length}잠금)</span>` : ''}
             ${!done ? `<span class="badge badge-sec mono">${step.phase}P · ${M.draft.stepIdx + 1}/20</span>` : ''}
           </div>
@@ -5182,10 +5422,13 @@
           </div>
         </div>
 
-        ${G.phase === 'WORLDS' && G.worldsPatch ? `
-          <div class="card" style="padding:5px 10px;border-color:rgba(245,158,11,0.55);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;font-size:11px;">
-            <div><b class="c-warn">🌟 월즈 OP 버프:</b> ${G.worldsPatch.buffs.map(id => `<b>${CHAMP_MAP[id]?.name}</b>`).join(' · ')}</div>
-            <div><b class="c-primary">❄️ 월즈 너프:</b> <span class="muted">${G.worldsPatch.nerfs.map(id => CHAMP_MAP[id]?.name).join(' · ')}</span></div>
+        ${ap ? `
+          <div class="card" style="padding:5px 10px;border-color:${ap.isWorlds ? 'rgba(245,158,11,0.55)' : 'rgba(59,130,246,0.35)'};display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;font-size:11px;">
+            <div><b class="c-warn">🌟 ${ap.isWorlds ? '월즈' : '패치'} OP:</b> ${ap.buffs.map(b => `<b>${fmtPatchItem(b)}</b>`).join(' · ')}</div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div><b class="c-primary">❄️ 너프:</b> <span class="muted">${ap.nerfs.map(n => fmtPatchItem(n)).join(' · ')}</span></div>
+              <button onclick="window._app.showBalancePatch()" class="btn btn-sec btn-sm" style="padding:1px 6px;font-size:10px;">상세</button>
+            </div>
           </div>
         ` : ''}
 
@@ -5212,7 +5455,7 @@
               <button onclick="window._app.setDraftQuickFilter('ALL')" class="btn btn-sm ${qf === 'ALL' ? 'btn-primary' : 'btn-sec'}">전체보기</button>
               <button onclick="window._app.setDraftQuickFilter('SYN')" class="btn btn-sm ${qf === 'SYN' ? 'btn-ok' : 'btn-sec'}">✨ 시너지 추천</button>
               <button onclick="window._app.setDraftQuickFilter('COUNTER')" class="btn btn-sm ${qf === 'COUNTER' ? 'btn-warn' : 'btn-sec'}">${!done && step.type === 'BAN' ? '🛡️ 카운터밴 추천' : '⚡⏳ 상성 카운터'}</button>
-              <button onclick="window._app.setDraftQuickFilter('META')" class="btn btn-sm ${qf === 'META' ? 'btn-primary' : 'btn-sec'}">${G.phase === 'WORLDS' ? '🔥 메타·월즈OP' : '🔥 시즌메타'}</button>
+              <button onclick="window._app.setDraftQuickFilter('META')" class="btn btn-sm ${qf === 'META' ? 'btn-primary' : 'btn-sec'}">${ap?.isWorlds ? '🔥 메타·월즈OP' : '🔥 메타·패치OP'}</button>
             </div>
 
             ${myThreatList.length ? `
@@ -5225,17 +5468,20 @@
             <div class="champ-grid">
               ${champList.length ? champList.map(c => {
                 const roles = getChampRoles(c), isTaken = taken.has(c.id);
-                const roleFilled = !done && step.type === 'PICK' && !roles.some(r => curOpenRoles.includes(r));
+                const openMatching = roles.filter(r => curOpenRoles.includes(r));
+                const roleFilled = !done && step.type === 'PICK' && !openMatching.length;
                 const disabled = done || isTaken || roleFilled;
-                const isSig = curTeamStarters && roles.some(r => curTeamStarters[r]?.champs.includes(c.id));
-                const isMeta = isMetaChamp(c.id);
-                const wBuff = isWorldsBuff(c.id);
-                const wNerf = isWorldsNerf(c.id);
+                const effRole = rf || (!done && step.type === 'PICK' && openMatching.length === 1 ? openMatching[0] : null);
+                const isSig = curTeamStarters && (effRole ? curTeamStarters[effRole]?.champs.includes(c.id) : roles.some(r => curTeamStarters[r]?.champs.includes(c.id)));
+                const isMeta = isMetaChamp(c.id, effRole);
+                const wBuff = isPatchBuff(c.id, effRole);
+                const wNerf = isPatchNerf(c.id, effRole);
+                const isJoker = !!(effRole && isJokerFlexRole(c.id, effRole) && !wBuff);
                 const isCounterGood = isPickCounterGood(c);
                 const isLateGood = isPickLateGood(c);
                 const isCounterBad = isPickCounterBad(c);
                 const isBanRisk = isBanCounterThreat(c);
-                const synMatches = (!done && step.type === 'PICK') ? getSynergyPartners(c.id, myPickedIdsForCur) : [];
+                const synMatches = (!done && step.type === 'PICK') ? getSynergyPartners(c.id, myPicksForCur, effRole) : [];
                 const isSyn = synMatches.length > 0;
                 const roleTag = roles.map(r => ROLE_SHORT[r]).join('/');
                 const bStyle = disabled ? ''
@@ -5245,13 +5491,14 @@
                   : isLateGood ? 'border-color:var(--pri,#3b82f6);'
                   : isCounterBad ? 'border-color:rgba(239,68,68,0.65);background:rgba(239,68,68,0.08);'
                   : wNerf ? 'opacity:0.72;' : '';
-                const subLine = wBuff ? '🌟월즈 OP 버프!'
-                  : wNerf ? '❄️월즈 패치 너프'
+                const subLine = wBuff ? (ap?.isWorlds ? '🌟월즈 OP 버프!' : '🌟패치 OP 버프!')
+                  : wNerf ? '❄️패치 너프'
                   : isBanRisk ? '🛡️내 픽 카운터!'
                   : isSyn ? `✨${synMatches[0].name}`
                   : (isCounterBad && isLateGood) ? '🔻초반약·⏳후반역전'
                   : isLateGood ? '⏳후반·한타 카운터'
                   : isCounterBad ? '🔻초반 라인 불리'
+                  : isJoker ? '🔀조커 스왑 픽'
                   : c.tag;
                 return `
                   <button onclick="window._app.pickChamp('${c.id}')" ${disabled ? 'disabled' : ''} class="champ-btn" style="${bStyle}">
@@ -5259,17 +5506,17 @@
                       <b class="truncate" style="font-size:12px;">${c.name}</b>
                       <span style="font-weight:900;color:${ROLE_COLOR[c.role]};font-size:11px;flex-shrink:0;">${roleTag}</span>
                     </div>
-                    <div class="muted truncate" style="font-size:11px;${wBuff || isBanRisk ? 'color:var(--wrn,#f59e0b);font-weight:700;' : (isCounterBad && !isLateGood ? 'color:var(--err,#ef4444);' : (isSyn ? 'color:var(--ok,#22c55e);font-weight:700;' : (isLateGood ? 'color:var(--pri,#3b82f6);font-weight:700;' : '')))}">${subLine}</div>
+                    <div class="muted truncate" style="font-size:11px;${wBuff || isBanRisk ? 'color:var(--wrn,#f59e0b);font-weight:700;' : (isCounterBad && !isLateGood ? 'color:var(--err,#ef4444);' : (isSyn ? 'color:var(--ok,#22c55e);font-weight:700;' : (isLateGood || isJoker ? 'color:var(--pri,#3b82f6);font-weight:700;' : '')))}">${subLine}</div>
                     <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;" class="mono">
                       <span class="muted">초${c.early}·후${c.late}</span>
-                      <span>${wBuff ? '🌟' : (wNerf ? '❄️' : (isMeta ? '🔥' : ''))}${isBanRisk ? '🛡️' : ''}${isCounterGood ? '⚡' : ''}${isLateGood ? '⏳' : ''}${isCounterBad ? '🔻' : ''}${isSyn ? '✨' : ''}${isSig ? '<span class="c-warn">★</span>' : ''}</span>
+                      <span>${wBuff ? '🌟' : (wNerf ? '❄️' : (isMeta ? '🔥' : (isJoker ? '🔀' : '')))}${isBanRisk ? '🛡️' : ''}${isCounterGood ? '⚡' : ''}${isLateGood ? '⏳' : ''}${isCounterBad ? '🔻' : ''}${isSyn ? '✨' : ''}${isSig ? '<span class="c-warn">★</span>' : ''}</span>
                     </div>
                   </button>
                 `;
               }).join('') : `<div class="muted" style="grid-column:1/-1;text-align:center;padding:18px;font-size:12px;">현재 필터 조건에 해당하는 챔피언이 없습니다.</div>`}
             </div>
             <div class="muted" style="font-size:11px;display:flex;gap:8px;flex-wrap:wrap;">
-              ${G.phase === 'WORLDS' ? '<span>🌟월즈OP</span><span>❄️너프</span>' : ''}<span>🔥메타</span><span>⚡초반유리</span><span>⏳후반역전</span><span>🔻초반불리</span><span>🛡️카운터밴</span><span>✨시너지</span><span>★주력</span>
+              <span>🌟패치OP</span><span>❄️너프</span><span>🔥메타</span><span>🔀조커</span><span>⚡초반유리</span><span>⏳후반역전</span><span>🔻초반불리</span><span>🛡️카운터밴</span><span>✨시너지</span><span>★주력</span>
             </div>
           </div>
 
@@ -5667,14 +5914,14 @@
     closeModal(); saveGame(); render();
   }
 
-  // ---------- Synergy Codex Modal (Searchable 115 Pro Synergies) ----------
+  // ---------- Synergy Codex Modal (Searchable Pro Synergies with BotDuo tags) ----------
   function renderSynergyCodexModal(query = '') {
     const q = query.trim().toLowerCase();
     const stLbl = { all: '전구간', early: '초반', tf: '한타', late: '후반' };
     const filtered = SYNERGIES.filter(s => {
       if (!q) return true;
       const names = s.req.map(id => CHAMP_MAP[id]?.name || id).join(' ').toLowerCase();
-      return s.name.toLowerCase().includes(q) || names.includes(q);
+      return s.name.toLowerCase().includes(q) || names.includes(q) || (s.botDuo && '바텀듀오'.includes(q));
     });
     openModal(`
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -5684,7 +5931,7 @@
         </div>
         <button onclick="window._app.closeModal()" class="muted">닫기</button>
       </div>
-      <input id="syn-codex-q" class="input" placeholder="챔피언 이름 또는 조합명 검색 (예: 카밀, 야스오, 루시안)..." value="${query}" oninput="window._app.filterSynergyCodex(this.value)" />
+      <input id="syn-codex-q" class="input" placeholder="챔피언 이름, 조합명, 또는 '바텀듀오' 검색 (예: 직스, 카밀, 키아나)..." value="${query}" oninput="window._app.filterSynergyCodex(this.value)" />
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:56vh;overflow-y:auto;padding-right:2px;">
         ${filtered.length ? filtered.map(s => {
           const [a, b] = s.req.map(id => CHAMP_MAP[id]?.name || id);
@@ -5692,9 +5939,12 @@
             <div class="subcard" style="padding:6px 8px;display:flex;flex-direction:column;gap:2px;font-size:12px;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
                 <b class="truncate">✨ ${s.name}</b>
-                <span class="badge badge-sec" style="padding:0 5px;font-size:10px;">${stLbl[s.stage] || '전구간'} +${s.bonus}</span>
+                <span style="display:flex;gap:3px;flex-shrink:0;">
+                  ${s.botDuo ? `<span class="badge badge-p2" style="padding:0 4px;font-size:10px;">바텀듀오</span>` : ''}
+                  <span class="badge badge-sec" style="padding:0 5px;font-size:10px;">${stLbl[s.stage] || '전구간'} +${s.bonus}</span>
+                </span>
               </div>
-              <div class="muted" style="font-size:11px;">${a} + ${b}</div>
+              <div class="muted" style="font-size:11px;">${a} + ${b}${s.botDuo ? ' <span style="opacity:0.78;">(BOT+SUP 전용)</span>' : ''}</div>
             </div>
           `;
         }).join('') : `<div class="muted" style="grid-column:1/-1;text-align:center;padding:16px;">검색 결과가 없습니다.</div>`}
@@ -5711,12 +5961,12 @@
     const taken = getTakenChampsInDraft();
     const pickedCid = M.draft.picks[side][role];
     const pickedC = pickedCid ? CHAMP_MAP[pickedCid] : null;
-    const myPickedIds = Object.values(M.draft.picks[side]).filter(Boolean);
+    const myPicks = M.draft.picks[side];
     const countersOfPicked = pickedC ? getCountersAgainst(pickedCid) : [];
     const lateCountersOfPicked = pickedC ? getLateCountersAgainst(pickedCid) : [];
     const goodVs = pickedC ? (pickedC.counters || []).map(id => CHAMP_MAP[id]).filter(Boolean) : [];
     const lateGoodVs = pickedC ? (pickedC.lateCounters || []).map(id => CHAMP_MAP[id]).filter(Boolean) : [];
-    const synList = pickedC ? SYNERGIES.filter(s => s.req.includes(pickedCid)).slice(0, 8) : [];
+    const synList = pickedC ? SYNERGIES.filter(s => s.req.includes(pickedCid) && (!s.botDuo || role === 'BOT' || role === 'SUP')).slice(0, 8) : [];
     const isLoyal = p.loyaltyTeamId === team.id;
 
     const champStatusTag = (cid) => {
@@ -5758,9 +6008,10 @@
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;">
           ${p.champs.map(cid => {
             const c = CHAMP_MAP[cid]; if (!c) return '';
+            const tag = isPatchBuff(cid, role) ? ' 🌟OP' : (isPatchNerf(cid, role) ? ' ❄️' : (isMetaChamp(cid, role) ? ' 🔥' : (isJokerFlexRole(cid, role) ? ' 🔀' : '')));
             return `
               <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 7px;border-radius:6px;background:var(--card-bg,#151b24);font-size:12px;">
-                <span><b>${c.name}</b>${isMetaChamp(cid) ? ' 🔥' : ''}</span>
+                <span><b>${c.name}</b>${tag}</span>
                 <span style="font-size:11px;font-weight:700;">${champStatusTag(cid)}</span>
               </div>
             `;
@@ -5777,8 +6028,8 @@
           <div><span class="c-warn" style="font-weight:800;">⚠️ 후반 역전 주의:</span> ${lateCountersOfPicked.length ? lateCountersOfPicked.slice(0, 6).map(c => `${c.name}${taken.has(c.id) ? '(완료)' : ''}`).join(', ') : '후반 안정'}</div>
           <div><span class="c-primary" style="font-weight:800;">✨ 추천 시너지 파트너:</span> ${synList.length ? synList.map(s => {
             const partnerId = s.req.find(id => id !== pickedCid);
-            const active = myPickedIds.includes(partnerId);
-            return `<span style="${active ? 'color:#22c55e;font-weight:800;' : ''}">${CHAMP_MAP[partnerId]?.name || partnerId}${active ? '(발동!)' : ''}</span>`;
+            const active = isSynergyActive(s, myPicks);
+            return `<span style="${active ? 'color:#22c55e;font-weight:800;' : ''}">${CHAMP_MAP[partnerId]?.name || partnerId}${s.botDuo ? '(바텀)' : ''}${active ? '(발동!)' : ''}</span>`;
           }).join(', ') : '범용 조합'}</div>
         </div>
       ` : ''}
@@ -6183,6 +6434,7 @@
     applyMidSeasonPatch() { applyMidSeasonPatchAndEnterRegular2(); },
     startWorlds() { startWorlds(); },
     showWorldsPatch() { showWorldsPatchModal(); },
+    showBalancePatch() { showBalancePatchModal(); },
     enterOffseason() { enterOffseason(); },
     advanceStoveDay() { advanceStoveDay(); },
     startNextSeason() { startNextSeason(); },
