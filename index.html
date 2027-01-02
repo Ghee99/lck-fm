@@ -289,7 +289,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v3.3';
+  const APP_VERSION = 'v3.3.1';
   const SAVE_KEY = 'lck_2027_fm_landscape_v2';
   const SLOTS_KEY = 'lck_2027_fm_slots_v2';
   const SESSION_KEY = 'lck_2027_fm_session_v2';
@@ -298,9 +298,19 @@
 
   const PATCH_NOTES = [
     {
+      ver: 'v3.3.1',
+      date: 'Bo5 4~5세트 주력챔·타메타 피벗 AI · 프로 주력챔 5개 정예 확장 · 한글 검색창 IME 수정 핫픽스',
+      badge: 'NEW',
+      items: [
+        '🃏 Bo5 4~5세트 AI 밴픽 개편 (비주류 남발 교정 → 주력챔 해금 & 타 메타 조합 피벗): 근거 없는 솔랭 비주류 억지 가산점(+3.2)을 삭제하고 팀당 순수 비주류 1개 소프트 캡 적용! 대신 4~5세트에서 메타픽이 소진되면 선수의 비메타 주력챔(바드·렉사이·드레이븐·갈리오 등)을 해금하고, 시너지 비중을 높여 직스 바텀·카밀+갈리오 같은 다른 메타의 검증된 프로 조합으로 자연스럽게 피벗!',
+        '⭐ 핵심 프로 선수 45명 주력챔 5개 정예 확장 (신인·일반 선수는 4개 유지): Faker(+갈리오), Keria(+파이크), Gumayusi(+드레이븐), Cuzz(+렉사이), Canyon(+카직스), Zeka(+야스오), Chovy(+스몰더), Kanavi(+벨베스), Viper(+직스), Bdd(+질리언), BeryL(+하이머딩거), Tarzan(+렉사이), Caps(+야스오) 등 신규·시그니처 챔프 반영 (기존 세이브 자동 적용!)',
+        '⌨️ 한글 검색창 자모 분리(ㅈㅣㄱ) 완전 수정: 시너지 도감 검색창과 밴픽 챔피언 검색창 모두 입력 시 검색창 DOM을 파괴하지 않고 하단 결과 영역만 부분 갱신하도록 개편해 PC·모바일 한글 조합 끊김 완전 해결!'
+      ]
+    },
+    {
       ver: 'v3.3',
       date: '100% 메타 내 소수 정예 OP · 제7 비원딜 메타 · AD/AP 딜 밸런싱 & Bo5 조커 픽 업데이트',
-      badge: 'NEW',
+      badge: '',
       items: [
         '⚖️ 150챔프 AD/AP 딜 밸런스 시스템 도입: 전 챔피언에 AD·AP·혼합(카이사·코르키·바루스·요네·스몰더 등) 속성과 탱커/유틸 서폿 가중치 적용! 올AD(AP 부족) / 올AP(AD 부족) 조합 시 경고 배지 및 18분+ 중후반 전투력 페널티(상대 탱커 많을수록 가중) · AI도 자동으로 딜 밸런스 보정!',
         '🔮 제7 시즌 메타 [비원딜·메이지 바텀 메타] 신설: 직스·세라핀·흐웨이·스웨인에 더해 신드라·빅토르·멜·카시오페아·브랜드·하이머딩거·블라디미르 바텀 플렉스 확장! 비원딜 바텀 + AD 미드/정글 캐리(트리스타나·코르키·요네·킨드레드·비에고) 조합이 빛나는 진짜 LCK 메타 구현',
@@ -1027,21 +1037,21 @@
         id: 'T1', name: 'T1', short: 'T1', color: '#E4002B', budget: 52, fandom: 84,
         desc: '제우스 복귀·페이커 중심 명가. 폭발적 클러치와 교전력.',
         roster: [
-          mkP('Zeus', 'TOP', 23, 94, 95, 86, 87, 93, 96, ['칼챔 장인', '라인전 괴물'], ['jayce', 'rumble', 'gnar', 'ambessa'], 3),
-          mkP('Oner', 'JGL', 24, 86, 92, 88, 90, 92, 93, ['초반 설계', '큰 경기 강함'], ['leesin', 'vi', 'xinzhao', 'viego'], 2),
-          mkP('Faker', 'MID', 30, 88, 89, 97, 95, 99, 95, ['오더형', '강심장'], ['azir', 'orianna', 'ahri', 'sylas'], 2, 'T1'),
+          mkP('Zeus', 'TOP', 23, 94, 95, 86, 87, 93, 96, ['칼챔 장인', '라인전 괴물'], ['jayce', 'rumble', 'gnar', 'ambessa', 'aatrox'], 3),
+          mkP('Oner', 'JGL', 24, 86, 92, 88, 90, 92, 93, ['초반 설계', '큰 경기 강함'], ['leesin', 'vi', 'xinzhao', 'viego', 'poppy'], 2),
+          mkP('Faker', 'MID', 30, 88, 89, 97, 95, 99, 95, ['오더형', '강심장'], ['azir', 'orianna', 'ahri', 'sylas', 'galio'], 2, 'T1'),
           mkP('Peyz', 'BOT', 21, 90, 94, 84, 88, 89, 96, ['한타 파괴자', '후반 캐리'], ['kaisa', 'zeri', 'ezreal', 'jinx'], 2),
-          mkP('Keria', 'SUP', 24, 92, 95, 96, 94, 93, 96, ['변수 창출', '시야 장악'], ['bard', 'renata', 'rakan', 'thresh'], 1)
+          mkP('Keria', 'SUP', 24, 92, 95, 96, 94, 93, 96, ['변수 창출', '시야 장악'], ['bard', 'renata', 'rakan', 'thresh', 'pyke'], 1)
         ]
       },
       {
         id: 'HLE', name: 'Hanwha Life Esports', short: 'HLE', color: '#F37321', budget: 58, fandom: 74,
         desc: '기인·캐니언 영입으로 완성한 2027 초호화 슈퍼팀.',
         roster: [
-          mkP('Kiin', 'TOP', 27, 94, 92, 92, 91, 90, 94, ['육각형 탑', '라인전 괴물'], ['ksante', 'gnar', 'rumble', 'jax'], 2),
-          mkP('Canyon', 'JGL', 25, 88, 94, 96, 90, 93, 95, ['초반 설계', '정글 캐리'], ['nidalee', 'viego', 'leesin', 'sejuani'], 1),
-          mkP('Zeka', 'MID', 24, 90, 94, 85, 87, 94, 94, ['칼챔 장인', '큰 경기 강함'], ['sylas', 'yone', 'akali', 'azir'], 2),
-          mkP('Gumayusi', 'BOT', 25, 93, 91, 87, 90, 94, 93, ['라인전 괴물', '강심장'], ['varus', 'xayah', 'jhin', 'caitlyn'], 2),
+          mkP('Kiin', 'TOP', 27, 94, 92, 92, 91, 90, 94, ['육각형 탑', '라인전 괴물'], ['ksante', 'gnar', 'rumble', 'jax', 'ryze'], 2),
+          mkP('Canyon', 'JGL', 25, 88, 94, 96, 90, 93, 95, ['초반 설계', '정글 캐리'], ['nidalee', 'viego', 'leesin', 'sejuani', 'khazix'], 1),
+          mkP('Zeka', 'MID', 24, 90, 94, 85, 87, 94, 94, ['칼챔 장인', '큰 경기 강함'], ['sylas', 'yone', 'akali', 'azir', 'yasuo'], 2),
+          mkP('Gumayusi', 'BOT', 25, 93, 91, 87, 90, 94, 93, ['라인전 괴물', '강심장'], ['varus', 'xayah', 'jhin', 'caitlyn', 'draven'], 2),
           mkP('Career', 'SUP', 20, 82, 85, 85, 86, 82, 91, ['유망주', '이니시 전문'], ['rell', 'rakan', 'alistar', 'leona'], 3)
         ]
       },
@@ -1049,10 +1059,10 @@
         id: 'GEN', name: 'Gen.G Esports', short: 'GEN', color: '#C59B00', budget: 54, fandom: 76,
         desc: '쵸비·룰러 쌍두마차와 특급 유망주 시우·샤벨·클라우드.',
         roster: [
-          mkP('Siwoo', 'TOP', 19, 88, 90, 82, 84, 83, 95, ['슈퍼 루키', '칼챔 장인'], ['ambessa', 'jax', 'aatrox', 'ksante'], 3),
+          mkP('Siwoo', 'TOP', 19, 88, 90, 82, 84, 83, 95, ['슈퍼 루키', '칼챔 장인'], ['ambessa', 'jax', 'aatrox', 'ksante', 'zaahen'], 3),
           mkP('Sharvel', 'JGL', 20, 82, 86, 84, 85, 81, 91, ['초반 설계', '유망주'], ['viego', 'xinzhao', 'vi', 'wukong'], 2),
-          mkP('Chovy', 'MID', 25, 99, 97, 95, 92, 92, 98, ['라인전 괴물', '후반 캐리'], ['azir', 'yone', 'orianna', 'taliyah'], 3),
-          mkP('Ruler', 'BOT', 28, 93, 95, 90, 93, 95, 94, ['한타 파괴자', '강심장'], ['zeri', 'xayah', 'kaisa', 'jinx'], 1),
+          mkP('Chovy', 'MID', 25, 99, 97, 95, 92, 92, 98, ['라인전 괴물', '후반 캐리'], ['azir', 'yone', 'orianna', 'taliyah', 'smolder'], 3),
+          mkP('Ruler', 'BOT', 28, 93, 95, 90, 93, 95, 94, ['한타 파괴자', '강심장'], ['zeri', 'xayah', 'kaisa', 'jinx', 'ashe'], 1),
           mkP('Cloud', 'SUP', 19, 80, 84, 83, 85, 80, 91, ['유망주', '시야 장악'], ['rakan', 'nautilus', 'lulu', 'rell'], 2)
         ]
       },
@@ -1060,11 +1070,11 @@
         id: 'DK', name: 'Dplus KIA', short: 'DK', color: '#00A896', budget: 44, fandom: 70,
         desc: '도란·카나비·딜라이트 합류! 쇼메이커·스매쉬 공격형 로스터.',
         roster: [
-          mkP('Doran', 'TOP', 26, 88, 87, 86, 89, 84, 89, ['이니시 전문', '팀플레이'], ['gnar', 'ksante', 'renekton', 'aatrox'], 1),
-          mkP('Kanavi', 'JGL', 26, 88, 93, 91, 86, 88, 92, ['정글 캐리', '초반 설계'], ['viego', 'nidalee', 'wukong', 'vi'], 2),
-          mkP('ShowMaker', 'MID', 26, 87, 89, 91, 91, 90, 90, ['오더형', '변수 창출'], ['ahri', 'leblanc', 'syndra', 'taliyah'], 2, 'DK'),
+          mkP('Doran', 'TOP', 26, 88, 87, 86, 89, 84, 89, ['이니시 전문', '팀플레이'], ['gnar', 'ksante', 'renekton', 'aatrox', 'gragas'], 1),
+          mkP('Kanavi', 'JGL', 26, 88, 93, 91, 86, 88, 92, ['정글 캐리', '초반 설계'], ['viego', 'nidalee', 'wukong', 'vi', 'belveth'], 2),
+          mkP('ShowMaker', 'MID', 26, 87, 89, 91, 91, 90, 90, ['오더형', '변수 창출'], ['ahri', 'leblanc', 'syndra', 'taliyah', 'zoe'], 2, 'DK'),
           mkP('Smash', 'BOT', 20, 88, 91, 83, 86, 86, 94, ['슈퍼 루키', '한타 파괴자'], ['kaisa', 'ezreal', 'corki', 'zeri'], 3),
-          mkP('Delight', 'SUP', 24, 86, 89, 90, 92, 90, 92, ['이니시 전문', '한타 파괴자'], ['rakan', 'rell', 'alistar', 'leona'], 2)
+          mkP('Delight', 'SUP', 24, 86, 89, 90, 92, 90, 92, ['이니시 전문', '한타 파괴자'], ['rakan', 'rell', 'alistar', 'leona', 'poppy'], 2)
         ]
       },
       {
@@ -1072,10 +1082,10 @@
         desc: '바이퍼·스카웃·루시드·듀로! 2027 최대 다크호스.',
         roster: [
           mkP('Haetae', 'TOP', 19, 80, 83, 79, 81, 80, 90, ['유망주', '칼챔 장인'], ['aatrox', 'ambessa', 'ksante', 'jax'], 3),
-          mkP('Lucid', 'JGL', 21, 85, 90, 87, 86, 85, 94, ['초반 설계', '슈퍼 루키'], ['leesin', 'viego', 'maokai', 'vi'], 2),
-          mkP('Scout', 'MID', 28, 88, 89, 91, 88, 91, 90, ['큰 경기 강함', '오더형'], ['azir', 'orianna', 'sylas', 'viktor'], 1),
-          mkP('Viper', 'BOT', 26, 94, 96, 89, 90, 93, 95, ['한타 파괴자', '후반 캐리'], ['kaisa', 'ezreal', 'aphelios', 'zeri'], 2),
-          mkP('Duro', 'SUP', 24, 86, 88, 90, 91, 87, 91, ['시야 장악', '이니시 전문'], ['rell', 'rakan', 'alistar', 'nautilus'], 2)
+          mkP('Lucid', 'JGL', 21, 85, 90, 87, 86, 85, 94, ['초반 설계', '슈퍼 루키'], ['leesin', 'viego', 'maokai', 'vi', 'qiyana'], 2),
+          mkP('Scout', 'MID', 28, 88, 89, 91, 88, 91, 90, ['큰 경기 강함', '오더형'], ['azir', 'orianna', 'sylas', 'viktor', 'zoe'], 1),
+          mkP('Viper', 'BOT', 26, 94, 96, 89, 90, 93, 95, ['한타 파괴자', '후반 캐리'], ['kaisa', 'ezreal', 'aphelios', 'zeri', 'ziggs'], 2),
+          mkP('Duro', 'SUP', 24, 86, 88, 90, 91, 87, 91, ['시야 장악', '이니시 전문'], ['rell', 'rakan', 'alistar', 'nautilus', 'blitzcrank'], 2)
         ]
       },
       {
@@ -1084,19 +1094,19 @@
         roster: [
           mkP('PerfecT', 'TOP', 22, 83, 84, 83, 85, 83, 89, ['안정감', '탱커 전문'], ['ksante', 'rumble', 'renekton', 'ornn'], 2),
           mkP('Raptor', 'JGL', 22, 83, 86, 84, 85, 83, 90, ['초반 설계', '교전 선호'], ['vi', 'xinzhao', 'nocturne', 'jarvan'], 2),
-          mkP('Bdd', 'MID', 27, 91, 91, 90, 89, 91, 92, ['라인전 괴물', '강심장'], ['azir', 'taliyah', 'orianna', 'yone'], 2),
+          mkP('Bdd', 'MID', 27, 91, 91, 90, 89, 91, 92, ['라인전 괴물', '강심장'], ['azir', 'taliyah', 'orianna', 'yone', 'zilean'], 2),
           mkP('Taeyoon', 'BOT', 24, 82, 84, 80, 83, 81, 86, ['후반 캐리'], ['jinx', 'varus', 'ezreal', 'jhin'], 1),
-          mkP('Kellin', 'SUP', 25, 84, 84, 86, 87, 82, 87, ['시야 장악', '유틸 장인'], ['lulu', 'renata', 'nami', 'rakan'], 1)
+          mkP('Kellin', 'SUP', 25, 84, 84, 86, 87, 82, 87, ['시야 장악', '유틸 장인'], ['lulu', 'renata', 'nami', 'rakan', 'milio'], 1)
         ]
       },
       {
         id: 'NS', name: 'Nongshim RedForce', short: 'NS', color: '#DC2626', budget: 38, fandom: 60,
         desc: '돌아온 데프트와 킹겐·표식의 감동 재회! 불굴의 투지.',
         roster: [
-          mkP('Kingen', 'TOP', 26, 86, 86, 85, 86, 89, 88, ['큰 경기 강함', '교전 선호'], ['aatrox', 'ksante', 'renekton', 'gnar'], 2),
-          mkP('Pyosik', 'JGL', 26, 81, 84, 85, 86, 88, 86, ['변수 창출', '오브젝트 강타'], ['kindred', 'leesin', 'viego', 'sejuani'], 1),
+          mkP('Kingen', 'TOP', 26, 86, 86, 85, 86, 89, 88, ['큰 경기 강함', '교전 선호'], ['aatrox', 'ksante', 'renekton', 'gnar', 'camille'], 2),
+          mkP('Pyosik', 'JGL', 26, 81, 84, 85, 86, 88, 86, ['변수 창출', '오브젝트 강타'], ['kindred', 'leesin', 'viego', 'sejuani', 'udyr'], 1),
           mkP('Calix', 'MID', 20, 81, 84, 80, 82, 81, 89, ['유망주', '교전 선호'], ['sylas', 'ahri', 'orianna', 'taliyah'], 3),
-          mkP('Deft', 'BOT', 30, 86, 85, 91, 92, 95, 87, ['오더형', '강심장'], ['jhin', 'varus', 'caitlyn', 'jinx'], 1),
+          mkP('Deft', 'BOT', 30, 86, 85, 91, 92, 95, 87, ['오더형', '강심장'], ['jhin', 'varus', 'caitlyn', 'jinx', 'ezreal'], 1),
           mkP('Andil', 'SUP', 24, 80, 82, 83, 84, 80, 86, ['이니시 전문'], ['leona', 'nautilus', 'rell', 'alistar'], 2)
         ]
       },
@@ -1104,10 +1114,10 @@
         id: 'DNS', name: 'DN SOOPers', short: 'DNS', color: '#0284C7', budget: 36, fandom: 52,
         desc: '두두·커즈·유칼·덕담의 베테랑 코어. 단단한 중반 운영.',
         roster: [
-          mkP('DuDu', 'TOP', 25, 86, 85, 83, 84, 84, 88, ['라인전 괴물', '안정감'], ['renekton', 'gnar', 'ksante', 'rumble'], 2),
-          mkP('Cuzz', 'JGL', 27, 83, 84, 90, 88, 85, 87, ['오더형', '시야 장악'], ['sejuani', 'maokai', 'skarner', 'vi'], 2),
+          mkP('DuDu', 'TOP', 25, 86, 85, 83, 84, 84, 88, ['라인전 괴물', '안정감'], ['renekton', 'gnar', 'ksante', 'rumble', 'yorick'], 2),
+          mkP('Cuzz', 'JGL', 27, 83, 84, 90, 88, 85, 87, ['오더형', '시야 장악'], ['sejuani', 'maokai', 'skarner', 'vi', 'reksai'], 2),
           mkP('Ucal', 'MID', 25, 84, 86, 83, 83, 84, 87, ['교전 선호', '칼챔 장인'], ['ahri', 'leblanc', 'sylas', 'akali'], 1),
-          mkP('deokdam', 'BOT', 26, 84, 86, 82, 84, 83, 87, ['한타 파괴자'], ['kaisa', 'jinx', 'aphelios', 'varus'], 1),
+          mkP('deokdam', 'BOT', 26, 84, 86, 82, 84, 83, 87, ['한타 파괴자'], ['kaisa', 'jinx', 'aphelios', 'varus', 'ziggs'], 1),
           mkP('Bluffing', 'SUP', 21, 78, 80, 80, 82, 79, 86, ['유망주'], ['nautilus', 'rell', 'rakan', 'leona'], 2)
         ]
       },
@@ -1115,10 +1125,10 @@
         id: 'BFX', name: 'BNK FEARX', short: 'BFX', color: '#D97706', budget: 35, fandom: 48,
         desc: '타나토스·노아 합류! 패기 넘치는 초반 스노우볼 팀.',
         roster: [
-          mkP('Thanatos', 'TOP', 22, 84, 86, 81, 82, 82, 90, ['칼챔 장인', '유망주'], ['jayce', 'jax', 'ambessa', 'camille'], 2),
+          mkP('Thanatos', 'TOP', 22, 84, 86, 81, 82, 82, 90, ['칼챔 장인', '유망주'], ['jayce', 'jax', 'ambessa', 'camille', 'gwen'], 2),
           mkP('Vincenzo', 'JGL', 20, 79, 82, 80, 81, 80, 88, ['유망주', '초반 설계'], ['leesin', 'viego', 'nocturne', 'xinzhao'], 3),
           mkP('VicLa', 'MID', 23, 82, 85, 81, 82, 82, 88, ['교전 선호'], ['ahri', 'yone', 'sylas', 'orianna'], 1),
-          mkP('Noah', 'BOT', 25, 84, 86, 82, 84, 82, 87, ['후반 캐리'], ['ezreal', 'kaisa', 'xayah', 'aphelios'], 2),
+          mkP('Noah', 'BOT', 25, 84, 86, 82, 84, 82, 87, ['후반 캐리'], ['ezreal', 'kaisa', 'xayah', 'aphelios', 'draven'], 2),
           mkP('Quantum', 'SUP', 21, 78, 80, 80, 81, 79, 86, ['이니시 전문'], ['leona', 'alistar', 'nautilus', 'rell'], 2)
         ]
       },
@@ -1127,9 +1137,9 @@
         desc: '테디 중심의 끈끈한 팀워크. 강팀 킬러 기질의 언더독.',
         roster: [
           mkP('Casting', 'TOP', 22, 79, 80, 80, 82, 81, 86, ['탱커 전문'], ['ksante', 'ornn', 'renekton', 'rumble'], 2),
-          mkP('GIDEON', 'JGL', 23, 81, 83, 82, 83, 82, 87, ['초반 설계'], ['vi', 'sejuani', 'nocturne', 'jarvan'], 1),
-          mkP('Roamer', 'MID', 23, 80, 82, 81, 82, 80, 86, ['안정감'], ['orianna', 'taliyah', 'viktor', 'azir'], 2),
-          mkP('Teddy', 'BOT', 28, 85, 87, 86, 86, 89, 87, ['후반 캐리', '강심장'], ['ezreal', 'jinx', 'kaisa', 'sivir'], 1),
+          mkP('GIDEON', 'JGL', 23, 81, 83, 82, 83, 82, 87, ['초반 설계'], ['vi', 'sejuani', 'nocturne', 'jarvan', 'reksai'], 1),
+          mkP('Roamer', 'MID', 23, 80, 82, 81, 82, 80, 86, ['안정감'], ['orianna', 'taliyah', 'viktor', 'azir', 'anivia'], 2),
+          mkP('Teddy', 'BOT', 28, 85, 87, 86, 86, 89, 87, ['후반 캐리', '강심장'], ['ezreal', 'jinx', 'kaisa', 'sivir', 'kalista'], 1),
           mkP('Namgung', 'SUP', 21, 78, 79, 80, 83, 80, 86, ['팀플레이'], ['alistar', 'braum', 'nautilus', 'lulu'], 2)
         ]
       }
@@ -1145,10 +1155,10 @@
 
   function createInitialFreeAgents() {
     const fas = [
-      mkP('Aiming', 'BOT', 26, 89, 91, 85, 86, 87, 91, ['한타 파괴자', '후반 캐리'], ['kaisa', 'zeri', 'ezreal', 'smolder'], 0),
-      mkP('Lehends', 'SUP', 28, 85, 86, 94, 93, 91, 90, ['오더형', '변수 창출'], ['bard', 'alistar', 'blitzcrank', 'renata'], 0),
-      mkP('BeryL', 'SUP', 29, 80, 81, 96, 90, 95, 88, ['오더형', '큰 경기 강함'], ['bard', 'renata', 'leona', 'rell'], 0),
-      mkP('Clozer', 'MID', 23, 87, 89, 82, 82, 84, 90, ['칼챔 장인', '라인전 괴물'], ['yone', 'sylas', 'akali', 'leblanc'], 0),
+      mkP('Aiming', 'BOT', 26, 89, 91, 85, 86, 87, 91, ['한타 파괴자', '후반 캐리'], ['kaisa', 'zeri', 'ezreal', 'smolder', 'ziggs'], 0),
+      mkP('Lehends', 'SUP', 28, 85, 86, 94, 93, 91, 90, ['오더형', '변수 창출'], ['bard', 'alistar', 'blitzcrank', 'renata', 'elise'], 0),
+      mkP('BeryL', 'SUP', 29, 80, 81, 96, 90, 95, 88, ['오더형', '큰 경기 강함'], ['bard', 'renata', 'leona', 'rell', 'heimerdinger'], 0),
+      mkP('Clozer', 'MID', 23, 87, 89, 82, 82, 84, 90, ['칼챔 장인', '라인전 괴물'], ['yone', 'sylas', 'akali', 'leblanc', 'irelia'], 0),
       mkP('Clear', 'TOP', 24, 84, 85, 82, 83, 82, 88, ['교전 선호'], ['rumble', 'aatrox', 'ambessa', 'ksante'], 0),
       mkP('Sponge', 'JGL', 22, 82, 85, 82, 83, 82, 89, ['초반 설계'], ['viego', 'leesin', 'vi', 'nidalee'], 0),
       mkP('Jiwoo', 'BOT', 22, 84, 87, 81, 83, 83, 90, ['후반 캐리', '유망주'], ['zeri', 'kaisa', 'jinx', 'xayah'], 0),
@@ -1169,7 +1179,7 @@
         id: 'BLG', region: 'LPL', name: 'Bilibili Gaming', short: 'BLG', color: '#00A1D6', budget: 60, fandom: 82,
         desc: 'LPL 최강 공격형 슈퍼팀. 폭발적 교전력과 라인전 압박.',
         roster: [
-          mkP('Bin', 'TOP', 24, 94, 95, 84, 86, 92, 95, ['칼챔 장인', '라인전 괴물'], ['jax', 'camille', 'rumble', 'renekton'], 2),
+          mkP('Bin', 'TOP', 24, 94, 95, 84, 86, 92, 95, ['칼챔 장인', '라인전 괴물'], ['jax', 'camille', 'rumble', 'renekton', 'fiora'], 2),
           mkP('Wei', 'JGL', 24, 86, 88, 90, 91, 88, 90, ['초반 설계', '오더형'], ['sejuani', 'vi', 'xinzhao', 'maokai'], 2),
           mkP('Knight', 'MID', 26, 95, 95, 89, 89, 91, 95, ['라인전 괴물', '한타 파괴자'], ['ahri', 'syndra', 'sylas', 'orianna'], 2),
           mkP('Elk', 'BOT', 25, 92, 93, 86, 89, 90, 93, ['한타 파괴자', '후반 캐리'], ['kaisa', 'ezreal', 'varus', 'xayah'], 2),
@@ -1181,7 +1191,7 @@
         desc: 'LPL 대표 폭발력 팀. 강력한 바텀·탑 캐리력.',
         roster: [
           mkP('369', 'TOP', 25, 91, 90, 89, 90, 88, 92, ['육각형 탑', '탱커 전문'], ['ksante', 'gnar', 'rumble', 'ornn'], 2),
-          mkP('Tian', 'JGL', 26, 85, 89, 90, 89, 90, 90, ['초반 설계', '큰 경기 강함'], ['leesin', 'vi', 'viego', 'wukong'], 2),
+          mkP('Tian', 'JGL', 26, 85, 89, 90, 89, 90, 90, ['초반 설계', '큰 경기 강함'], ['leesin', 'vi', 'viego', 'wukong', 'qiyana'], 2),
           mkP('Creme', 'MID', 23, 88, 91, 84, 86, 87, 92, ['칼챔 장인', '교전 선호'], ['yone', 'akali', 'sylas', 'tristana'], 2),
           mkP('JackeyLove', 'BOT', 26, 92, 93, 85, 87, 91, 92, ['라인전 괴물', '강심장'], ['draven', 'lucian', 'kaisa', 'varus'], 2),
           mkP('Meiko', 'SUP', 28, 84, 85, 93, 92, 91, 89, ['오더형', '시야 장악'], ['nami', 'lulu', 'nautilus', 'renata'], 2)
@@ -1192,7 +1202,7 @@
         desc: '단단한 한타 설계와 후반 밸류가 강점인 LPL 명문.',
         roster: [
           mkP('Ale', 'TOP', 25, 88, 90, 81, 82, 85, 90, ['칼챔 장인', '라인전 괴물'], ['fiora', 'camille', 'jax', 'aatrox'], 2),
-          mkP('Xun', 'JGL', 25, 86, 90, 87, 88, 86, 90, ['정글 캐리', '초반 설계'], ['nidalee', 'kindred', 'viego', 'vi'], 2),
+          mkP('Xun', 'JGL', 25, 86, 90, 87, 88, 86, 90, ['정글 캐리', '초반 설계'], ['nidalee', 'kindred', 'viego', 'vi', 'qiyana'], 2),
           mkP('Yagao', 'MID', 28, 85, 85, 90, 90, 87, 88, ['오더형', '안정감'], ['taliyah', 'azir', 'orianna', 'galio'], 2),
           mkP('GALA', 'BOT', 26, 89, 92, 86, 88, 90, 91, ['한타 파괴자', '후반 캐리'], ['kaisa', 'xayah', 'aphelios', 'jinx'], 2),
           mkP('Missing', 'SUP', 25, 84, 86, 90, 90, 86, 89, ['시야 장악', '이니시 전문'], ['rakan', 'rell', 'nautilus', 'braum'], 2)
@@ -1203,7 +1213,7 @@
         desc: '타잔 중심의 날카로운 초반 설계로 떠오른 LPL 다크호스.',
         roster: [
           mkP('Flandre', 'TOP', 28, 86, 85, 89, 89, 88, 88, ['큰 경기 강함', '안정감'], ['gnar', 'gragas', 'ksante', 'jayce'], 2),
-          mkP('Tarzan', 'JGL', 27, 88, 91, 93, 91, 87, 92, ['초반 설계', '시야 장악'], ['sejuani', 'leesin', 'skarner', 'maokai'], 2),
+          mkP('Tarzan', 'JGL', 27, 88, 91, 93, 91, 87, 92, ['초반 설계', '시야 장악'], ['sejuani', 'leesin', 'skarner', 'maokai', 'reksai'], 2),
           mkP('Shanks', 'MID', 25, 87, 89, 86, 87, 86, 90, ['교전 선호', '한타 파괴자'], ['azir', 'ahri', 'orianna', 'hwei'], 2),
           mkP('Hope', 'BOT', 26, 86, 88, 85, 87, 86, 89, ['안정감', '후반 캐리'], ['jinx', 'varus', 'sivir', 'ezreal'], 2),
           mkP('Kael', 'SUP', 22, 85, 88, 88, 89, 86, 91, ['이니시 전문', '변수 창출'], ['alistar', 'rell', 'rakan', 'poppy'], 2)
@@ -1213,9 +1223,9 @@
         id: 'G2', region: 'LEC', name: 'G2 Esports', short: 'G2', color: '#DC2626', budget: 50, fandom: 80,
         desc: '유럽 최강 캡스 군단. 변칙 밴픽과 교전 센스가 일품.',
         roster: [
-          mkP('BrokenBlade', 'TOP', 26, 86, 87, 86, 88, 87, 89, ['교전 선호', '변수 창출'], ['aatrox', 'ksante', 'zac', 'gnar'], 2),
+          mkP('BrokenBlade', 'TOP', 26, 86, 87, 86, 88, 87, 89, ['교전 선호', '변수 창출'], ['aatrox', 'ksante', 'zac', 'gnar', 'yorick'], 2),
           mkP('SkewMond', 'JGL', 21, 83, 86, 85, 86, 84, 90, ['유망주', '초반 설계'], ['viego', 'vi', 'sejuani', 'maokai'], 2),
-          mkP('Caps', 'MID', 27, 90, 91, 91, 90, 92, 92, ['변수 창출', '큰 경기 강함'], ['leblanc', 'sylas', 'ahri', 'orianna'], 2),
+          mkP('Caps', 'MID', 27, 90, 91, 91, 90, 92, 92, ['변수 창출', '큰 경기 강함'], ['leblanc', 'sylas', 'ahri', 'orianna', 'yasuo'], 2),
           mkP('HansSama', 'BOT', 27, 88, 88, 84, 86, 85, 88, ['라인전 괴물'], ['draven', 'kalista', 'jinx', 'varus'], 2),
           mkP('Labrov', 'SUP', 24, 83, 85, 87, 88, 84, 88, ['이니시 전문', '시야 장악'], ['nautilus', 'rell', 'rakan', 'braum'], 2)
         ]
@@ -1235,8 +1245,8 @@
         id: 'FLY', region: 'LCS', name: 'FlyQuest', short: 'FLY', color: '#16A34A', budget: 44, fandom: 66,
         desc: '북미 1강. 창의적인 밴픽과 인스파이어드 중심 오브젝트 운영.',
         roster: [
-          mkP('Bwipo', 'TOP', 27, 84, 83, 86, 86, 85, 87, ['변수 창출', '교전 선호'], ['olaf', 'mordekaiser', 'ornn', 'renekton'], 2),
-          mkP('Inspired', 'JGL', 24, 85, 87, 90, 88, 86, 90, ['오더형', '정글 캐리'], ['ivern', 'viego', 'sejuani', 'nocturne'], 2),
+          mkP('Bwipo', 'TOP', 27, 84, 83, 86, 86, 85, 87, ['변수 창출', '교전 선호'], ['olaf', 'mordekaiser', 'ornn', 'renekton', 'sett'], 2),
+          mkP('Inspired', 'JGL', 24, 85, 87, 90, 88, 86, 90, ['오더형', '정글 캐리'], ['ivern', 'viego', 'sejuani', 'nocturne', 'belveth'], 2),
           mkP('Quad', 'MID', 24, 84, 86, 84, 85, 84, 88, ['후반 캐리'], ['cassiopeia', 'orianna', 'hwei', 'azir'], 2),
           mkP('Massu', 'BOT', 21, 84, 87, 83, 85, 85, 90, ['슈퍼 루키', '한타 파괴자'], ['kaisa', 'jinx', 'varus', 'xayah'], 2),
           mkP('Busio', 'SUP', 22, 81, 84, 85, 86, 83, 88, ['시야 장악'], ['rell', 'rakan', 'renata', 'lulu'], 2)
@@ -1250,7 +1260,7 @@
           mkP('UmTi', 'JGL', 27, 81, 83, 86, 87, 83, 86, ['초반 설계', '팀플레이'], ['sejuani', 'maokai', 'vi', 'xinzhao'], 2),
           mkP('APA', 'MID', 24, 84, 84, 83, 85, 84, 87, ['변수 창출', '라인전 괴물'], ['ziggs', 'aurelion', 'taliyah', 'neeko'], 2),
           mkP('Yeon', 'BOT', 25, 85, 87, 83, 85, 85, 88, ['라인전 괴물', '한타 파괴자'], ['kalista', 'varus', 'lucian', 'ezreal'], 2),
-          mkP('CoreJJ', 'SUP', 32, 80, 81, 91, 91, 89, 86, ['오더형', '시야 장악'], ['rell', 'braum', 'alistar', 'tahmkench'], 2)
+          mkP('CoreJJ', 'SUP', 32, 80, 81, 91, 91, 89, 86, ['오더형', '시야 장악'], ['rell', 'braum', 'alistar', 'tahmkench', 'thresh'], 2)
         ]
       }
     ];
@@ -1445,6 +1455,21 @@
     poppy_top: 'poppy', poppy_sup: 'poppy', jayce_mid: 'jayce', corki_mid: 'corki',
     tristana_bot: 'tristana', elise_sup: 'elise', ashe_sup: 'ashe', maokai_sup: 'maokai'
   };
+  const PRO_FIFTH_CHAMP_V331 = {
+    'Zeus|TOP': 'aatrox', 'Oner|JGL': 'poppy', 'Faker|MID': 'galio', 'Keria|SUP': 'pyke',
+    'Kiin|TOP': 'ryze', 'Canyon|JGL': 'khazix', 'Zeka|MID': 'yasuo', 'Gumayusi|BOT': 'draven',
+    'Siwoo|TOP': 'zaahen', 'Chovy|MID': 'smolder', 'Ruler|BOT': 'ashe',
+    'Doran|TOP': 'gragas', 'Kanavi|JGL': 'belveth', 'ShowMaker|MID': 'zoe', 'Delight|SUP': 'poppy',
+    'Lucid|JGL': 'qiyana', 'Scout|MID': 'zoe', 'Viper|BOT': 'ziggs', 'Duro|SUP': 'blitzcrank',
+    'Bdd|MID': 'zilean', 'Kellin|SUP': 'milio',
+    'Kingen|TOP': 'camille', 'Pyosik|JGL': 'udyr', 'Deft|BOT': 'ezreal',
+    'DuDu|TOP': 'yorick', 'Cuzz|JGL': 'reksai', 'deokdam|BOT': 'ziggs',
+    'Thanatos|TOP': 'gwen', 'Noah|BOT': 'draven',
+    'GIDEON|JGL': 'reksai', 'Roamer|MID': 'anivia', 'Teddy|BOT': 'kalista',
+    'Aiming|BOT': 'ziggs', 'Lehends|SUP': 'elise', 'BeryL|SUP': 'heimerdinger', 'Clozer|MID': 'irelia',
+    'Bin|TOP': 'fiora', 'Tian|JGL': 'qiyana', 'Xun|JGL': 'qiyana', 'Tarzan|JGL': 'reksai',
+    'Caps|MID': 'yasuo', 'BrokenBlade|TOP': 'yorick', 'Bwipo|TOP': 'sett', 'Inspired|JGL': 'belveth', 'CoreJJ|SUP': 'thresh'
+  };
 
   function migrateState(st) {
     if (!st || !st.teams) return st;
@@ -1467,6 +1492,10 @@
       if (typeof p.matchBuff !== 'number') p.matchBuff = 0;
       if (Array.isArray(p.champs)) {
         p.champs = [...new Set(p.champs.map(id => LEGACY_CHAMP_ALIAS[id] || id).filter(id => CHAMP_MAP[id]))];
+        const v331Fifth = PRO_FIFTH_CHAMP_V331[`${p.name}|${p.role}`];
+        if (v331Fifth && CHAMP_MAP[v331Fifth] && p.champs.length <= 4 && !p.champs.includes(v331Fifth)) {
+          p.champs.push(v331Fifth);
+        }
       }
     };
     st.teams.forEach(t => {
@@ -3540,6 +3569,13 @@
     const oppLaneC = oppLaneCid ? CHAMP_MAP[oppLaneCid] : null;
     const isBo5Deep = M.bestOf >= 5 && M.gameNum >= 4;
     const isFullSet = (M.bestOf === 3 && M.gameNum === 3) || isBo5Deep;
+    // Count pure non-main niche/joker picks already drafted on our team (soft-cap to prevent soloQ comps)
+    const myPureNicheCount = ROLES.filter(r => {
+      const cid = myP[r];
+      if (!cid) return false;
+      const mp = st[r];
+      return !(mp && mp.champs.includes(cid)) && !isPatchBuff(cid, r) && (NICHE_LOW_OP.has(cid) || isJokerFlexRole(cid, r));
+    }).length;
     // Compute current allied AD/AP damage totals so AI avoids ALL-AD / ALL-AP!
     const curDmg = calcCompDmgProfile(myP);
     const needAp = myPickedIds.length >= 2 && curDmg.ad >= 1.8 && curDmg.ap < 0.75;
@@ -3554,28 +3590,24 @@
       const isMain = player.champs.includes(c.id);
       const isProCore = PRO_CORE_OP.has(c.id);
       const isNiche = NICHE_LOW_OP.has(c.id);
-      let v = (c.early + c.mid + c.late + c.tf) * 0.42 + Math.random() * 3.2;
+      let v = (c.early + c.mid + c.late + c.tf) * 0.42 + Math.random() * 3.0;
       if (c.role === role) v += 1.5;
       if (isMain) v += 6.5;
-      if (isMeta) v += 3.8;
+      // Bo5 Game 4~5: relax strict current-meta tunnel vision so players unlock off-meta signature mains & alt-meta pro comps!
+      if (isMeta) v += isBo5Deep ? 2.0 : 3.8;
       if (isMain && isMeta) v += 1.8;
+      if (isBo5Deep && isMain && !isMeta) v += 2.4;
       if (wBuff) v += 7.5;
       if (wNerf) v -= 7.0;
-      if (isJoker && !wBuff && !isMain && !isBo5Deep) v -= 4.2;
+      if (isJoker && !wBuff && !isMain) v -= isBo5Deep ? 3.4 : 4.2;
 
-      // LCK Pro Staple preference in Game 1~2; Bo5 Game 4~5 unlocks tactical Joker Picks!
-      if (!isBo5Deep) {
-        if (isProCore) v += 2.4;
-        else if (isNiche && !isMain && !wBuff) v -= (isFullSet ? 1.0 : 2.6);
-      } else {
-        if (isProCore) v += 0.8;
-      }
+      // LCK Pro Staple preference stays strong even in Bo5 Game 4~5 (pulls proven staples from OTHER metas!)
+      if (isProCore) v += isBo5Deep ? 2.0 : 2.4;
 
       // 2-stage matchup evaluation against direct lane opponent (early + late + anti-self-counter)
-      let hasCounterEdge = false;
       if (oppLaneCid) {
-        if (c.counters && c.counters.includes(oppLaneCid)) { v += 5.2; hasCounterEdge = true; }
-        if (c.lateCounters && c.lateCounters.includes(oppLaneCid)) { v += 3.8 * lateWeight; hasCounterEdge = true; }
+        if (c.counters && c.counters.includes(oppLaneCid)) v += 5.2;
+        if (c.lateCounters && c.lateCounters.includes(oppLaneCid)) v += 3.8 * lateWeight;
         if (oppLaneC) {
           if (oppLaneC.counters && oppLaneC.counters.includes(c.id)) v -= 4.2;
           if (oppLaneC.lateCounters && oppLaneC.lateCounters.includes(c.id)) v -= 2.8 * lateWeight;
@@ -3590,19 +3622,24 @@
         if (oc && oc.lateCounters && oc.lateCounters.includes(c.id)) v -= 1.5;
       }
 
-      // Role-aware synergy bonus (strictly enforces botDuo BOT+SUP pairing!)
+      // Role-aware synergy bonus (boosted in Bo5 Game 4~5 to pivot into cohesive alt-meta pro packages!)
       let synBonus = 0, synCount = 0;
       const mySyns = getSynergyPartners(c.id, myP, role);
+      const synMult = isBo5Deep ? 1.45 : 1.15;
       for (const s of mySyns) {
-        synBonus += (s.bonus || 3.5) * 1.15;
+        synBonus += (s.bonus || 3.5) * synMult;
         synCount++;
         if (synCount >= 2) break;
       }
       v += synBonus;
 
-      // Bo5 Game 4~5 Joker Pick surge: niche/joker pick with real counter or synergy shines in decisive games!
-      if (isBo5Deep && (isNiche || isJoker) && (hasCounterEdge || synCount > 0)) {
-        v += 3.2;
+      // Keep pure soloQ niche picks restrained unless it's the player's own main champ or a strong synergy completion!
+      if (isNiche && !isMain && !wBuff) {
+        if (isBo5Deep) v -= (synCount > 0 ? 1.2 : 2.5);
+        else v -= (isFullSet ? 1.8 : 2.8);
+      }
+      if (myPureNicheCount >= 1 && (isNiche || isJoker) && !isMain && !wBuff) {
+        v -= 4.2;
       }
 
       // Smart AD / AP damage balancing (especially crucial in NON_ADC meta & 3rd~5th pick!)
@@ -3620,8 +3657,8 @@
 
       // Combo-dependent niche supports (Lux, Taric, Sona, Soraka, Morgana, Janna): avoid partnerless blind picks, reward authentic pair!
       if (role === 'SUP' && COMBO_DEP_SUPS.has(c.id)) {
-        if (synCount === 0) v -= isBo5Deep ? 2.0 : 5.8;
-        else v += 2.8;
+        if (synCount === 0) v -= isBo5Deep ? 4.5 : 5.8;
+        else v += isBo5Deep ? 3.5 : 2.8;
       }
 
       if (v > bestV) { bestV = v; best = c; }
@@ -5678,29 +5715,21 @@
     `;
   }
 
-  // ---------- 7. Draft View (Top Full-Width Ban Bar + Bidirectional Counters + 60 Synergies + Click-to-Scout) ----------
-  function renderDraftView() {
-    const bT = getTeam(M.blueId), rT = getTeam(M.redId);
-    const bS = getStarters(bT), rS = getStarters(rT);
-    const bMg = getSideManager('blue'), rMg = getSideManager('red');
+  function renderDraftChampGridHtml() {
+    if (!M || !M.draft) return '';
     const done = M.draft.stepIdx >= DRAFT_STEPS.length;
     const step = done ? null : DRAFT_STEPS[M.draft.stepIdx];
-    const curMg = step ? getSideManager(step.side) : null;
     const taken = getTakenChampsInDraft();
-    const bAn = analyzeDraft('blue'), rAn = analyzeDraft('red');
-    const meta = getCurrentMeta();
-
     const curSide = step ? step.side : null;
     const oppSide = curSide ? (curSide === 'blue' ? 'red' : 'blue') : null;
     const curOpenRoles = step ? ROLES.filter(r => !M.draft.picks[curSide][r]) : [];
     const curTeamStarters = step ? getStarters(getTeam(curSide === 'blue' ? M.blueId : M.redId)) : null;
     const myPicksForCur = step ? M.draft.picks[curSide] : {};
     const oppPicksForCur = step ? M.draft.picks[oppSide] : {};
-    const myPickedIdsForCur = step ? Object.values(myPicksForCur).filter(Boolean) : [];
     const oppPickedIdsForCur = step ? Object.values(oppPicksForCur).filter(Boolean) : [];
     const qf = M.draft.quickFilter || 'ALL';
+    const ap = G.activePatch;
 
-    // Bidirectional 2-stage counter helpers for current turn
     const isBanCounterThreat = (c) => {
       if (done || step.type !== 'BAN') return false;
       const roles = getChampRoles(c);
@@ -5721,13 +5750,6 @@
       return roles.some(r => oppPicksForCur[r] && !myPicksForCur[r] && (CHAMP_MAP[oppPicksForCur[r]]?.counters || []).includes(c.id));
     };
 
-    // Unbanned enemy threats against MY already-picked champions
-    const myThreatList = !done ? ROLES.flatMap(r => {
-      const myCid = myPicksForCur[r];
-      if (!myCid || oppPicksForCur[r]) return [];
-      return getCountersAgainst(myCid).filter(c => !taken.has(c.id) && getChampRoles(c).includes(r)).map(c => ({ threat: c.name, against: CHAMP_MAP[myCid].name }));
-    }).slice(0, 6) : [];
-
     const q = (M.draft.search || '').trim().toLowerCase();
     const rf = M.draft.roleFilter !== 'ALL' ? M.draft.roleFilter : null;
     const champList = CHAMPIONS.filter(c => {
@@ -5741,6 +5763,85 @@
       }
       return true;
     });
+
+    if (!champList.length) return `<div class="muted" style="grid-column:1/-1;text-align:center;padding:18px;font-size:12px;">현재 필터 조건에 해당하는 챔피언이 없습니다.</div>`;
+
+    return champList.map(c => {
+      const roles = getChampRoles(c), isTaken = taken.has(c.id);
+      const openMatching = roles.filter(r => curOpenRoles.includes(r));
+      const roleFilled = !done && step.type === 'PICK' && !openMatching.length;
+      const disabled = done || isTaken || roleFilled;
+      const effRole = rf || (!done && step.type === 'PICK' && openMatching.length === 1 ? openMatching[0] : null);
+      const isSig = curTeamStarters && (effRole ? curTeamStarters[effRole]?.champs.includes(c.id) : roles.some(r => curTeamStarters[r]?.champs.includes(c.id)));
+      const isMeta = isMetaChamp(c.id, effRole);
+      const wBuff = isPatchBuff(c.id, effRole);
+      const wNerf = isPatchNerf(c.id, effRole);
+      const isJoker = !!(effRole && isJokerFlexRole(c.id, effRole) && !wBuff);
+      const isCounterGood = isPickCounterGood(c);
+      const isLateGood = isPickLateGood(c);
+      const isCounterBad = isPickCounterBad(c);
+      const isBanRisk = isBanCounterThreat(c);
+      const synMatches = (!done && step.type === 'PICK') ? getSynergyPartners(c.id, myPicksForCur, effRole) : [];
+      const isSyn = synMatches.length > 0;
+      const roleTag = roles.map(r => ROLE_SHORT[r]).join('/');
+      const dmgType = getChampDmgType(c.id);
+      const dmgBadge = dmgType === 'AP' ? `<span style="color:#a78bfa;font-weight:800;">AP</span>` : (dmgType === 'HYB' ? `<span style="color:#2dd4bf;font-weight:800;">혼합</span>` : `<span style="color:#fb923c;font-weight:800;">AD</span>`);
+      const bStyle = disabled ? ''
+        : wBuff ? 'border-color:#f59e0b;background:rgba(245,158,11,0.16);'
+        : isBanRisk ? 'border-color:var(--wrn,#f59e0b);background:rgba(245,158,11,0.12);'
+        : (isSyn || isCounterGood) ? 'border-color:var(--ok,#22c55e);'
+        : isLateGood ? 'border-color:var(--pri,#3b82f6);'
+        : isCounterBad ? 'border-color:rgba(239,68,68,0.65);background:rgba(239,68,68,0.08);'
+        : wNerf ? 'opacity:0.72;' : '';
+      const subLine = wBuff ? (ap?.isWorlds ? '🌟월즈 OP 버프!' : '🌟메타 OP 버프!')
+        : wNerf ? '❄️패치 너프'
+        : isBanRisk ? '🛡️내 픽 카운터!'
+        : isSyn ? `✨${synMatches[0].name}`
+        : (isCounterBad && isLateGood) ? '🔻초반약·⏳후반역전'
+        : isLateGood ? '⏳후반·한타 카운터'
+        : isCounterBad ? '🔻초반 라인 불리'
+        : isJoker ? '🔀조커 스왑 픽'
+        : c.tag;
+      return `
+        <button onclick="window._app.pickChamp('${c.id}')" ${disabled ? 'disabled' : ''} class="champ-btn" style="${bStyle}">
+          <div style="display:flex;justify-content:space-between;align-items:center;width:100%;gap:2px;">
+            <b class="truncate" style="font-size:12px;">${c.name}</b>
+            <span style="font-weight:900;color:${ROLE_COLOR[c.role]};font-size:11px;flex-shrink:0;">${roleTag}</span>
+          </div>
+          <div class="muted truncate" style="font-size:11px;${wBuff || isBanRisk ? 'color:var(--wrn,#f59e0b);font-weight:700;' : (isCounterBad && !isLateGood ? 'color:var(--err,#ef4444);' : (isSyn ? 'color:var(--ok,#22c55e);font-weight:700;' : (isLateGood || isJoker ? 'color:var(--pri,#3b82f6);font-weight:700;' : '')))}">${subLine}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;" class="mono">
+            <span class="muted">${dmgBadge} 초${c.early}·후${c.late}</span>
+            <span>${wBuff ? '🌟' : (wNerf ? '❄️' : (isMeta ? '🔥' : (isJoker ? '🔀' : '')))}${isBanRisk ? '🛡️' : ''}${isCounterGood ? '⚡' : ''}${isLateGood ? '⏳' : ''}${isCounterBad ? '🔻' : ''}${isSyn ? '✨' : ''}${isSig ? '<span class="c-warn">★</span>' : ''}</span>
+          </div>
+        </button>
+      `;
+    }).join('');
+  }
+
+  // ---------- 7. Draft View (Top Full-Width Ban Bar + Bidirectional Counters + 60 Synergies + Click-to-Scout) ----------
+  function renderDraftView() {
+    const bT = getTeam(M.blueId), rT = getTeam(M.redId);
+    const bS = getStarters(bT), rS = getStarters(rT);
+    const bMg = getSideManager('blue'), rMg = getSideManager('red');
+    const done = M.draft.stepIdx >= DRAFT_STEPS.length;
+    const step = done ? null : DRAFT_STEPS[M.draft.stepIdx];
+    const curMg = step ? getSideManager(step.side) : null;
+    const taken = getTakenChampsInDraft();
+    const bAn = analyzeDraft('blue'), rAn = analyzeDraft('red');
+    const meta = getCurrentMeta();
+
+    const curSide = step ? step.side : null;
+    const oppSide = curSide ? (curSide === 'blue' ? 'red' : 'blue') : null;
+    const myPicksForCur = step ? M.draft.picks[curSide] : {};
+    const oppPicksForCur = step ? M.draft.picks[oppSide] : {};
+    const qf = M.draft.quickFilter || 'ALL';
+
+    // Unbanned enemy threats against MY already-picked champions
+    const myThreatList = !done ? ROLES.flatMap(r => {
+      const myCid = myPicksForCur[r];
+      if (!myCid || oppPicksForCur[r]) return [];
+      return getCountersAgainst(myCid).filter(c => !taken.has(c.id) && getChampRoles(c).includes(r)).map(c => ({ threat: c.name, against: CHAMP_MAP[myCid].name }));
+    }).slice(0, 6) : [];
 
     const renderSide = (side, team, starters, an, mg) => {
       const isBlue = side === 'blue', isMyTurn = !done && step.side === side;
@@ -5841,7 +5942,7 @@
             <span class="badge badge-sec mono">${ctxLabel} Bo${M.bestOf} · ${M.gameNum}세트 (${getTeam(M.teamAId).short} ${M.scoreA}:${M.scoreB} ${getTeam(M.teamBId).short})</span>
             <button onclick="window._app.showBalancePatch()" class="badge badge-meta" style="cursor:pointer;border:1px solid rgba(168,85,247,0.45);">${meta.name} 📋</button>
             ${M.fearless ? `<span class="badge badge-sec">피어리스 (${M.fearlessLocked.length}잠금)</span>` : ''}
-            ${M.bestOf >= 5 && M.gameNum >= 4 ? `<span class="badge badge-derby">🃏 다전제 조커 활성화</span>` : ''}
+            ${M.bestOf >= 5 && M.gameNum >= 4 ? `<span class="badge badge-derby">🃏 다전제 주력·타메타 피벗</span>` : ''}
             ${!done ? `<span class="badge badge-sec mono">${step.phase}P · ${M.draft.stepIdx + 1}/20</span>` : ''}
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
@@ -5882,7 +5983,7 @@
               <div style="display:flex;gap:3px;flex-wrap:wrap;">
                 ${['ALL', ...ROLES].map(r => `<button onclick="window._app.setDraftFilter('${r}')" class="btn btn-sm ${M.draft.roleFilter === r ? 'btn-primary' : 'btn-sec'}">${r === 'ALL' ? `전체` : r}</button>`).join('')}
               </div>
-              <input class="input" style="width:120px;padding:4px 8px;" placeholder="챔피언 검색..." value="${M.draft.search || ''}" oninput="window._app.setDraftSearch(this.value)" />
+              <input id="draft-search-q" class="input" style="width:120px;padding:4px 8px;" placeholder="챔피언 검색..." value="${(M.draft.search || '').replace(/"/g, '&quot;')}" oninput="window._app.setDraftSearch(this.value)" />
             </div>
 
             <!-- One-Tap Strategy Quick Filters -->
@@ -5900,57 +6001,8 @@
               </div>
             ` : ''}
 
-            <div class="champ-grid">
-              ${champList.length ? champList.map(c => {
-                const roles = getChampRoles(c), isTaken = taken.has(c.id);
-                const openMatching = roles.filter(r => curOpenRoles.includes(r));
-                const roleFilled = !done && step.type === 'PICK' && !openMatching.length;
-                const disabled = done || isTaken || roleFilled;
-                const effRole = rf || (!done && step.type === 'PICK' && openMatching.length === 1 ? openMatching[0] : null);
-                const isSig = curTeamStarters && (effRole ? curTeamStarters[effRole]?.champs.includes(c.id) : roles.some(r => curTeamStarters[r]?.champs.includes(c.id)));
-                const isMeta = isMetaChamp(c.id, effRole);
-                const wBuff = isPatchBuff(c.id, effRole);
-                const wNerf = isPatchNerf(c.id, effRole);
-                const isJoker = !!(effRole && isJokerFlexRole(c.id, effRole) && !wBuff);
-                const isCounterGood = isPickCounterGood(c);
-                const isLateGood = isPickLateGood(c);
-                const isCounterBad = isPickCounterBad(c);
-                const isBanRisk = isBanCounterThreat(c);
-                const synMatches = (!done && step.type === 'PICK') ? getSynergyPartners(c.id, myPicksForCur, effRole) : [];
-                const isSyn = synMatches.length > 0;
-                const roleTag = roles.map(r => ROLE_SHORT[r]).join('/');
-                const dmgType = getChampDmgType(c.id);
-                const dmgBadge = dmgType === 'AP' ? `<span style="color:#a78bfa;font-weight:800;">AP</span>` : (dmgType === 'HYB' ? `<span style="color:#2dd4bf;font-weight:800;">혼합</span>` : `<span style="color:#fb923c;font-weight:800;">AD</span>`);
-                const bStyle = disabled ? ''
-                  : wBuff ? 'border-color:#f59e0b;background:rgba(245,158,11,0.16);'
-                  : isBanRisk ? 'border-color:var(--wrn,#f59e0b);background:rgba(245,158,11,0.12);'
-                  : (isSyn || isCounterGood) ? 'border-color:var(--ok,#22c55e);'
-                  : isLateGood ? 'border-color:var(--pri,#3b82f6);'
-                  : isCounterBad ? 'border-color:rgba(239,68,68,0.65);background:rgba(239,68,68,0.08);'
-                  : wNerf ? 'opacity:0.72;' : '';
-                const subLine = wBuff ? (ap?.isWorlds ? '🌟월즈 OP 버프!' : '🌟메타 OP 버프!')
-                  : wNerf ? '❄️패치 너프'
-                  : isBanRisk ? '🛡️내 픽 카운터!'
-                  : isSyn ? `✨${synMatches[0].name}`
-                  : (isCounterBad && isLateGood) ? '🔻초반약·⏳후반역전'
-                  : isLateGood ? '⏳후반·한타 카운터'
-                  : isCounterBad ? '🔻초반 라인 불리'
-                  : isJoker ? '🔀조커 스왑 픽'
-                  : c.tag;
-                return `
-                  <button onclick="window._app.pickChamp('${c.id}')" ${disabled ? 'disabled' : ''} class="champ-btn" style="${bStyle}">
-                    <div style="display:flex;justify-content:space-between;align-items:center;width:100%;gap:2px;">
-                      <b class="truncate" style="font-size:12px;">${c.name}</b>
-                      <span style="font-weight:900;color:${ROLE_COLOR[c.role]};font-size:11px;flex-shrink:0;">${roleTag}</span>
-                    </div>
-                    <div class="muted truncate" style="font-size:11px;${wBuff || isBanRisk ? 'color:var(--wrn,#f59e0b);font-weight:700;' : (isCounterBad && !isLateGood ? 'color:var(--err,#ef4444);' : (isSyn ? 'color:var(--ok,#22c55e);font-weight:700;' : (isLateGood || isJoker ? 'color:var(--pri,#3b82f6);font-weight:700;' : '')))}">${subLine}</div>
-                    <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;" class="mono">
-                      <span class="muted">${dmgBadge} 초${c.early}·후${c.late}</span>
-                      <span>${wBuff ? '🌟' : (wNerf ? '❄️' : (isMeta ? '🔥' : (isJoker ? '🔀' : '')))}${isBanRisk ? '🛡️' : ''}${isCounterGood ? '⚡' : ''}${isLateGood ? '⏳' : ''}${isCounterBad ? '🔻' : ''}${isSyn ? '✨' : ''}${isSig ? '<span class="c-warn">★</span>' : ''}</span>
-                    </div>
-                  </button>
-                `;
-              }).join('') : `<div class="muted" style="grid-column:1/-1;text-align:center;padding:18px;font-size:12px;">현재 필터 조건에 해당하는 챔피언이 없습니다.</div>`}
+            <div id="draft-champ-grid" class="champ-grid">
+              ${renderDraftChampGridHtml()}
             </div>
             <div class="muted" style="font-size:11px;display:flex;gap:8px;flex-wrap:wrap;">
               <span>🌟메타OP</span><span>❄️너프</span><span>🔥메타</span><span>🔀조커</span><span>⚖️AD/AP균형</span><span>⚡초반유리</span><span>⏳후반역전</span><span>✨시너지</span><span>★주력</span>
@@ -6357,14 +6409,32 @@
   }
 
   // ---------- Synergy Codex Modal (Searchable Pro Synergies with BotDuo tags) ----------
-  function renderSynergyCodexModal(query = '') {
-    const q = query.trim().toLowerCase();
+  function renderSynergyCodexListHtml(query = '') {
+    const q = (query || '').trim().toLowerCase();
     const stLbl = { all: '전구간', early: '초반', tf: '한타', late: '후반' };
     const filtered = SYNERGIES.filter(s => {
       if (!q) return true;
       const names = s.req.map(id => CHAMP_MAP[id]?.name || id).join(' ').toLowerCase();
       return s.name.toLowerCase().includes(q) || names.includes(q) || (s.botDuo && '바텀듀오'.includes(q));
     });
+    return filtered.length ? filtered.map(s => {
+      const [a, b] = s.req.map(id => CHAMP_MAP[id]?.name || id);
+      return `
+        <div class="subcard" style="padding:6px 8px;display:flex;flex-direction:column;gap:2px;font-size:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+            <b class="truncate">✨ ${s.name}</b>
+            <span style="display:flex;gap:3px;flex-shrink:0;">
+              ${s.botDuo ? `<span class="badge badge-p2" style="padding:0 4px;font-size:10px;">바텀듀오</span>` : ''}
+              <span class="badge badge-sec" style="padding:0 5px;font-size:10px;">${stLbl[s.stage] || '전구간'} +${s.bonus}</span>
+            </span>
+          </div>
+          <div class="muted" style="font-size:11px;">${a} + ${b}${s.botDuo ? ' <span style="opacity:0.78;">(BOT+SUP 전용)</span>' : ''}</div>
+        </div>
+      `;
+    }).join('') : `<div class="muted" style="grid-column:1/-1;text-align:center;padding:16px;">검색 결과가 없습니다.</div>`;
+  }
+
+  function renderSynergyCodexModal(query = '') {
     openModal(`
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div style="display:flex;align-items:center;gap:6px;">
@@ -6373,23 +6443,9 @@
         </div>
         <button onclick="window._app.closeModal()" class="muted">닫기</button>
       </div>
-      <input id="syn-codex-q" class="input" placeholder="챔피언 이름, 조합명, 또는 '바텀듀오' 검색 (예: 직스, 카밀, 키아나)..." value="${query}" oninput="window._app.filterSynergyCodex(this.value)" />
-      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:56vh;overflow-y:auto;padding-right:2px;">
-        ${filtered.length ? filtered.map(s => {
-          const [a, b] = s.req.map(id => CHAMP_MAP[id]?.name || id);
-          return `
-            <div class="subcard" style="padding:6px 8px;display:flex;flex-direction:column;gap:2px;font-size:12px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-                <b class="truncate">✨ ${s.name}</b>
-                <span style="display:flex;gap:3px;flex-shrink:0;">
-                  ${s.botDuo ? `<span class="badge badge-p2" style="padding:0 4px;font-size:10px;">바텀듀오</span>` : ''}
-                  <span class="badge badge-sec" style="padding:0 5px;font-size:10px;">${stLbl[s.stage] || '전구간'} +${s.bonus}</span>
-                </span>
-              </div>
-              <div class="muted" style="font-size:11px;">${a} + ${b}${s.botDuo ? ' <span style="opacity:0.78;">(BOT+SUP 전용)</span>' : ''}</div>
-            </div>
-          `;
-        }).join('') : `<div class="muted" style="grid-column:1/-1;text-align:center;padding:16px;">검색 결과가 없습니다.</div>`}
+      <input id="syn-codex-q" class="input" placeholder="챔피언 이름, 조합명, 또는 '바텀듀오' 검색 (예: 직스, 카밀, 키아나)..." value="${(query || '').replace(/"/g, '&quot;')}" oninput="window._app.filterSynergyCodex(this.value)" />
+      <div id="syn-codex-list" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:56vh;overflow-y:auto;padding-right:2px;">
+        ${renderSynergyCodexListHtml(query)}
       </div>
     `);
   }
@@ -6552,10 +6608,9 @@
     ackChangelog() { markChangelogSeen(); closeModal(); },
     openSynergyCodex() { renderSynergyCodexModal(''); },
     filterSynergyCodex(q) {
-      const pos = document.activeElement ? document.activeElement.selectionStart : null;
-      renderSynergyCodexModal(q);
-      const inp = document.getElementById('syn-codex-q');
-      if (inp) { inp.focus(); if (pos !== null) inp.setSelectionRange(pos, pos); }
+      const listEl = document.getElementById('syn-codex-list');
+      if (listEl) listEl.innerHTML = renderSynergyCodexListHtml(q);
+      else renderSynergyCodexModal(q);
     },
     openNegotiation(mode, pid) {
       const n = buildNegotiation(mode, pid);
@@ -7103,11 +7158,11 @@
     setDraftFilter(r) { M.draft.roleFilter = r; render(); },
     setDraftQuickFilter(f) { M.draft.quickFilter = M.draft.quickFilter === f && f !== 'ALL' ? 'ALL' : f; render(); },
     setDraftSearch(q) {
+      if (!M || !M.draft) return;
       M.draft.search = q;
-      const pos = document.activeElement ? document.activeElement.selectionStart : null;
-      render();
-      const inp = document.querySelector('input[placeholder="챔피언 검색..."]');
-      if (inp) { inp.focus(); if (pos !== null) inp.setSelectionRange(pos, pos); }
+      const grid = document.getElementById('draft-champ-grid');
+      if (grid) grid.innerHTML = renderDraftChampGridHtml();
+      else render();
     },
     pickChamp(cid) { userDraftSelect(cid); },
     confirmFlexPick(cid, role) { commitHumanDraftPick(cid, role); },
