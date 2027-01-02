@@ -289,7 +289,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v3.3.1';
+  const APP_VERSION = 'v3.3.2';
   const SAVE_KEY = 'lck_2027_fm_landscape_v2';
   const SLOTS_KEY = 'lck_2027_fm_slots_v2';
   const SESSION_KEY = 'lck_2027_fm_session_v2';
@@ -298,9 +298,19 @@
 
   const PATCH_NOTES = [
     {
+      ver: 'v3.3.2',
+      date: '시즌 중·미드시즌 AI 구단 약점 포지션 FA 영입 시스템 추가',
+      badge: 'NEW',
+      items: [
+        '💼 시즌 중 AI 구단 전략적 FA 영입 도입: 정규시즌(전·후반기 라운드) 및 미드시즌(MSI 직후 후반기 개막) 기간에 AI 구단들도 FA 시장에서 선수 영입을 추진합니다!',
+        '🎯 약점 포지션 정밀 타게팅 & 절제된 영입 기준: 무분별하게 영입하지 않고 ① 상위권 강팀의 [우승 승부수] ② 하위권 부진 팀의 [반등 수혈] 명분으로, 팀 내 취약 포지션(팀 평균 이하·하위 2포지션)에 확실히 OVR이 높은 같은 포지션 FA가 있고 여유 자금(8억+)이 남을 때만 영입합니다!',
+        '🛡️ 프랜차이즈 보호 & 실시간 뉴스 보도: 충성도가 있는 프랜차이즈 주전(페이커·쇼메이커 등)은 보호되며, 팀당 시즌 중 과도한 싹쓸이를 막는 상한이 적용됩니다. 성사 시 [🔥 우승승부수] / [🚨 반등수혈] / [✍️ 미드시즌영입] 속보가 홈 뉴스 피드에 바로 보도됩니다.'
+      ]
+    },
+    {
       ver: 'v3.3.1',
       date: 'Bo5 4~5세트 주력챔·타메타 피벗 AI · 프로 주력챔 5개 정예 확장 · 한글 검색창 IME 수정 핫픽스',
-      badge: 'NEW',
+      badge: '',
       items: [
         '🃏 Bo5 4~5세트 AI 밴픽 개편 (비주류 남발 교정 → 주력챔 해금 & 타 메타 조합 피벗): 근거 없는 솔랭 비주류 억지 가산점(+3.2)을 삭제하고 팀당 순수 비주류 1개 소프트 캡 적용! 대신 4~5세트에서 메타픽이 소진되면 선수의 비메타 주력챔(바드·렉사이·드레이븐·갈리오 등)을 해금하고, 시너지 비중을 높여 직스 바텀·카밀+갈리오 같은 다른 메타의 검증된 프로 조합으로 자연스럽게 피벗!',
         '⭐ 핵심 프로 선수 45명 주력챔 5개 정예 확장 (신인·일반 선수는 4개 유지): Faker(+갈리오), Keria(+파이크), Gumayusi(+드레이븐), Cuzz(+렉사이), Canyon(+카직스), Zeka(+야스오), Chovy(+스몰더), Kanavi(+벨베스), Viper(+직스), Bdd(+질리언), BeryL(+하이머딩거), Tarzan(+렉사이), Caps(+야스오) 등 신규·시그니처 챔프 반영 (기존 세이브 자동 적용!)',
@@ -1504,6 +1514,7 @@
       if (!t.facilities) t.facilities = { gym: 1, dorm: 1, marketing: 1, academy: 1 };
       if (typeof t.facilities.academy !== 'number') t.facilities.academy = 1;
       if (typeof t.metaAdapt !== 'number') t.metaAdapt = 0;
+      if (typeof t.inSeasonFaSigned !== 'number') t.inSeasonFaSigned = 0;
       if (!Array.isArray(t.academy)) t.academy = [generateProspect(ROLES[0], 'normal', new Set()), generateProspect(ROLES[3], 'normal', new Set())];
       t.academy.forEach((p, i) => {
         fixPlayer(p, i, t.id);
@@ -1889,7 +1900,7 @@
     const teams = createInitialTeams();
     teams.forEach(t => {
       t.wins = 0; t.losses = 0; t.setWins = 0; t.setLosses = 0; t.form = [];
-      t.metaAdapt = 0; t.aiShopTag = null;
+      t.metaAdapt = 0; t.aiShopTag = null; t.inSeasonFaSigned = 0;
       t.roster.forEach(p => { p.peakOvr = getOvr(p); p.matchBuff = 0; });
     });
     const intlTeams = createInitialIntlTeams();
@@ -2248,6 +2259,120 @@
     }
     runAiMetaAdaptation();
     generateAcademyOffers(false);
+    runAiInSeasonFaSigning(false);
+  }
+
+  // ---------- Restrained In-Season AI FA Signing (Contender Push / Struggling Turnaround) ----------
+  function runAiInSeasonFaSigning(isMidSeasonWindow = false) {
+    if (!G || !Array.isArray(G.freeAgents) || !G.freeAgents.length) return;
+    if (!isMidSeasonWindow && !isRegularPhase()) return;
+    // Normal regular rounds: 34% chance a market move evaluates so signings happen organically without spamming every round
+    if (!isMidSeasonWindow && Math.random() > 0.34) return;
+
+    const standings = getSortedStandings();
+    const rankMap = {};
+    standings.forEach((t, idx) => { rankMap[t.id] = idx + 1; });
+
+    const maxSignings = isMidSeasonWindow ? 2 : 1;
+    let signedCount = 0;
+
+    // Shuffle AI teams, slightly prioritizing struggling teams or top-4 contenders
+    const aiTeams = shuffle(G.teams.filter(t => !isHumanTeam(t.id))).sort((a, b) => {
+      const rA = rankMap[a.id] || 5, rB = rankMap[b.id] || 5;
+      const urgentA = (rA >= 6 || rA <= 4) ? 1 : 0;
+      const urgentB = (rB >= 6 || rB <= 4) ? 1 : 0;
+      return urgentB - urgentA;
+    });
+
+    for (const t of aiTeams) {
+      if (signedCount >= maxSignings || !G.freeAgents.length) break;
+      const curCount = t.inSeasonFaSigned || 0;
+      // Strict per-team season cap (max 1 in regular rounds, max 2 including mid-season window)
+      if (curCount >= (isMidSeasonWindow ? 2 : 1)) continue;
+      if (t.roster.length >= 8) continue;
+
+      const rank = rankMap[t.id] || 5;
+      const gamesPlayed = (t.wins || 0) + (t.losses || 0);
+      const isStruggling = rank >= 6 || (gamesPlayed >= 2 && (t.losses || 0) - (t.wins || 0) >= 2);
+      const isContender = rank <= 4 || (getTeamOvr(t) >= 87 && rank <= 5);
+      if (!isStruggling && !isContender && !isMidSeasonWindow) continue;
+
+      const starters = getStarters(t);
+      const teamAvgOvr = getTeamOvr(t);
+      const roleOvrs = ROLES.map(r => ({ r, ovr: starters[r] ? getOvr(starters[r]) : 0 })).sort((a, b) => a.ovr - b.ovr);
+      const weakRoleCutoff = roleOvrs[1]?.ovr ?? 85; // Bottom 2 weakest roles on the team
+      let bestMove = null;
+
+      for (const r of ROLES) {
+        const cur = starters[r];
+        if (!cur) continue;
+        // Never replace a franchise loyal starter (e.g. Faker on T1, ShowMaker on DK)
+        if (cur.loyaltyTeamId && cur.loyaltyTeamId === t.id) continue;
+        const curOvr = getOvr(cur);
+        // Only target genuinely deficient/weak positions on the roster (never replace an already-strong >=88 starter!)
+        const isWeakSpot = curOvr <= 87 && curOvr <= weakRoleCutoff && (curOvr <= teamAvgOvr - 1 || curOvr <= 84);
+        if (!isWeakSpot) continue;
+
+        const roleFas = G.freeAgents
+          .filter(p => p.role === r)
+          .sort((a, b) => getOvr(b) - getOvr(a));
+        if (!roleFas.length) continue;
+
+        for (const fa of roleFas) {
+          const faOvr = getOvr(fa);
+          const gap = faOvr - curOvr;
+          // Clear upgrade thresholds by team motivation
+          let motive = null;
+          if (isContender && faOvr >= 85 && gap >= (isMidSeasonWindow && faOvr >= 87 ? 2 : 3)) {
+            motive = 'CONTENDER';
+          } else if (isStruggling && faOvr >= 81 && gap >= 2) {
+            motive = 'STRUGGLING';
+          } else if (isMidSeasonWindow && faOvr >= 84 && gap >= 3) {
+            motive = 'MIDSEASON';
+          }
+          if (!motive) continue;
+
+          const fee = Math.round(getPrice(fa) * (isMidSeasonWindow ? 1.0 : 1.05));
+          // Always keep at least 8억 reserve for club shop & operations
+          if (t.budget < fee + 8) continue;
+
+          const weaknessBonus = Math.max(0, teamAvgOvr - curOvr) * 1.4;
+          const score = gap * 3.2 + weaknessBonus + (faOvr - 80) * 0.65 - (fee * 0.08);
+          if (!bestMove || score > bestMove.score) {
+            bestMove = { role: r, cur, fa, faOvr, gap, fee, motive, score };
+          }
+        }
+      }
+
+      if (!bestMove) continue;
+      const triggerChance = bestMove.motive === 'CONTENDER'
+        ? (isMidSeasonWindow ? 0.68 : 0.45)
+        : (isMidSeasonWindow ? 0.74 : 0.50);
+      if (Math.random() > triggerChance) continue;
+
+      // Commit the restrained AI in-season FA signing!
+      const { role, cur, fa, faOvr, fee, motive } = bestMove;
+      t.budget = Math.max(0, +(t.budget - fee).toFixed(1));
+      G.freeAgents = G.freeAgents.filter(x => x.id !== fa.id);
+      t.roster.filter(x => x.role === role).forEach(x => { x.isStarter = false; });
+      fa.isStarter = true;
+      fa.contract = faOvr >= 87 ? 2 : 1;
+      fa.tenure = 0;
+      fa.condition = clampCond(82);
+      fa.matchBuff = 0;
+      t.roster.push(fa);
+      t.inSeasonFaSigned = curCount + 1;
+      signedCount++;
+
+      const prevNote = cur ? ` · 기존 ${cur.name} 백업 전환` : '';
+      if (motive === 'CONTENDER') {
+        addNews('🔥 우승승부수', `${t.short}(${rank}위), 우승 도전을 위해 FA ${fa.name}(${role}·OVR ${faOvr}) 전격 영입! (${fa.contract}년 ${fee}억${prevNote})`);
+      } else if (motive === 'STRUGGLING') {
+        addNews('🚨 반등수혈', `${t.short}(${rank}위), 성적 반등을 위해 FA ${fa.name}(${role}·OVR ${faOvr}) 긴급 영입! (${fa.contract}년 ${fee}억${prevNote})`);
+      } else {
+        addNews('✍️ 미드시즌영입', `${t.short}(${rank}위), 후반기 승부수로 FA ${fa.name}(${role}·OVR ${faOvr}) 영입! (${fa.contract}년 ${fee}억${prevNote})`);
+      }
+    }
   }
 
   function checkAndAdvanceRegularRound() {
@@ -2371,6 +2496,7 @@
     });
     const bTxt = G.activePatch.buffs.map(b => `${b.role} ${CHAMP_MAP[b.id]?.name}`).join('·');
     addNews('🔄 미드시즌패치', `미드시즌 대격변! 메타 [${oldMeta.short}]→[${newMeta.name}] (전 구단 메타 적응도 초기화) · 패치 OP: ${bTxt}`);
+    runAiInSeasonFaSigning(true);
     activeTab = 'home';
     saveGame(); render();
     showBalancePatchModal(`🔄 ${G.season} 미드시즌 대격변 패치`, oldMeta, '후반기 출격! →');
@@ -3334,7 +3460,7 @@
     resetManagerTurnState(true);
     G.teams.forEach(t => {
       t.wins = 0; t.losses = 0; t.setWins = 0; t.setLosses = 0; t.form = [];
-      t.metaAdapt = 0; t.aiShopTag = null;
+      t.metaAdapt = 0; t.aiShopTag = null; t.inSeasonFaSigned = 0;
       t.roster.forEach(p => { p.matchBuff = 0; });
     });
     G.schedule = generateSchedule(G.teams);
