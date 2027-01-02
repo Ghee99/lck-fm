@@ -289,7 +289,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = 'v3.3.2';
+  const APP_VERSION = 'v3.3.3';
   const SAVE_KEY = 'lck_2027_fm_landscape_v2';
   const SLOTS_KEY = 'lck_2027_fm_slots_v2';
   const SESSION_KEY = 'lck_2027_fm_session_v2';
@@ -298,9 +298,18 @@
 
   const PATCH_NOTES = [
     {
+      ver: 'v3.3.3',
+      date: 'AI 시즌 중 FA 영입 자연화 · 특급 유망주 철벽 보호 & 부진 팀 한정 조정',
+      badge: 'NEW',
+      items: [
+        '🌱 특급 유망주 철벽 보호: 21세 이하·잠재력 89 이상 주전 유망주(Career·Cloud·Sharvel·Haetae·Calix 및 아카데미 S급 콜업 선수 등)는 AI가 시즌 중에 FA로 밀어내지 않고 끝까지 육성합니다!',
+        '⚖️ 부진 팀 한정 & 예산 여유 조건: 이미 잘나가는 상위권 팀의 불필요한 시즌 중 영입을 제거하고, 성적이 부진한 하위권 팀(6~10위)이 예산에 무리가 없을 때(영입 후 14억+ 여유·예산 60% 이내) 취약 포지션(OVR 84 이하)과 니즈가 맞는 FA만 시즌당 구단 최대 1건으로 자연스럽게 수혈합니다.'
+      ]
+    },
+    {
       ver: 'v3.3.2',
       date: '시즌 중·미드시즌 AI 구단 약점 포지션 FA 영입 시스템 추가',
-      badge: 'NEW',
+      badge: '',
       items: [
         '💼 시즌 중 AI 구단 전략적 FA 영입 도입: 정규시즌(전·후반기 라운드) 및 미드시즌(MSI 직후 후반기 개막) 기간에 AI 구단들도 FA 시장에서 선수 영입을 추진합니다!',
         '🎯 약점 포지션 정밀 타게팅 & 절제된 영입 기준: 무분별하게 영입하지 않고 ① 상위권 강팀의 [우승 승부수] ② 하위권 부진 팀의 [반등 수혈] 명분으로, 팀 내 취약 포지션(팀 평균 이하·하위 2포지션)에 확실히 OVR이 높은 같은 포지션 FA가 있고 여유 자금(8억+)이 남을 때만 영입합니다!',
@@ -2262,55 +2271,51 @@
     runAiInSeasonFaSigning(false);
   }
 
-  // ---------- Restrained In-Season AI FA Signing (Contender Push / Struggling Turnaround) ----------
+  // ---------- Restrained In-Season AI FA Signing (Struggling Teams Only · Elite Prospect Protected) ----------
   function runAiInSeasonFaSigning(isMidSeasonWindow = false) {
     if (!G || !Array.isArray(G.freeAgents) || !G.freeAgents.length) return;
     if (!isMidSeasonWindow && !isRegularPhase()) return;
-    // Normal regular rounds: 34% chance a market move evaluates so signings happen organically without spamming every round
-    if (!isMidSeasonWindow && Math.random() > 0.34) return;
+    // Calm, natural pace: 24% chance to check market on a regular round
+    if (!isMidSeasonWindow && Math.random() > 0.24) return;
 
     const standings = getSortedStandings();
     const rankMap = {};
     standings.forEach((t, idx) => { rankMap[t.id] = idx + 1; });
 
-    const maxSignings = isMidSeasonWindow ? 2 : 1;
+    const maxSignings = 1;
     let signedCount = 0;
 
-    // Shuffle AI teams, slightly prioritizing struggling teams or top-4 contenders
-    const aiTeams = shuffle(G.teams.filter(t => !isHumanTeam(t.id))).sort((a, b) => {
-      const rA = rankMap[a.id] || 5, rB = rankMap[b.id] || 5;
-      const urgentA = (rA >= 6 || rA <= 4) ? 1 : 0;
-      const urgentB = (rB >= 6 || rB <= 4) ? 1 : 0;
-      return urgentB - urgentA;
-    });
+    // Only genuinely struggling AI teams look for mutual-need FA reinforcement
+    const aiTeams = shuffle(G.teams.filter(t => !isHumanTeam(t.id)));
 
     for (const t of aiTeams) {
       if (signedCount >= maxSignings || !G.freeAgents.length) break;
       const curCount = t.inSeasonFaSigned || 0;
-      // Strict per-team season cap (max 1 in regular rounds, max 2 including mid-season window)
-      if (curCount >= (isMidSeasonWindow ? 2 : 1)) continue;
+      if (curCount >= 1) continue; // Strict max 1 in-season FA signing per team per season
       if (t.roster.length >= 8) continue;
 
       const rank = rankMap[t.id] || 5;
       const gamesPlayed = (t.wins || 0) + (t.losses || 0);
       const isStruggling = rank >= 6 || (gamesPlayed >= 2 && (t.losses || 0) - (t.wins || 0) >= 2);
-      const isContender = rank <= 4 || (getTeamOvr(t) >= 87 && rank <= 5);
-      if (!isStruggling && !isContender && !isMidSeasonWindow) continue;
+      if (!isStruggling) continue;
 
       const starters = getStarters(t);
       const teamAvgOvr = getTeamOvr(t);
       const roleOvrs = ROLES.map(r => ({ r, ovr: starters[r] ? getOvr(starters[r]) : 0 })).sort((a, b) => a.ovr - b.ovr);
-      const weakRoleCutoff = roleOvrs[1]?.ovr ?? 85; // Bottom 2 weakest roles on the team
+      const weakRoleCutoff = roleOvrs[1]?.ovr ?? 84; // Bottom 2 weakest roles on the team
       let bestMove = null;
 
       for (const r of ROLES) {
         const cur = starters[r];
         if (!cur) continue;
-        // Never replace a franchise loyal starter (e.g. Faker on T1, ShowMaker on DK)
+        // 1) Never replace a franchise loyal starter (e.g. Faker, ShowMaker)
         if (cur.loyaltyTeamId && cur.loyaltyTeamId === t.id) continue;
+        // 2) Ironclad elite prospect protection: keep developing high-potential youth (age <= 21 & pot >= 89)
+        if (cur.age <= 21 && (cur.pot || 0) >= 89) continue;
+
         const curOvr = getOvr(cur);
-        // Only target genuinely deficient/weak positions on the roster (never replace an already-strong >=88 starter!)
-        const isWeakSpot = curOvr <= 87 && curOvr <= weakRoleCutoff && (curOvr <= teamAvgOvr - 1 || curOvr <= 84);
+        // Only target genuinely deficient weak spots (OVR <= 84 and bottom-2 on team)
+        const isWeakSpot = curOvr <= 84 && curOvr <= weakRoleCutoff && curOvr <= teamAvgOvr;
         if (!isWeakSpot) continue;
 
         const roleFas = G.freeAgents
@@ -2321,37 +2326,24 @@
         for (const fa of roleFas) {
           const faOvr = getOvr(fa);
           const gap = faOvr - curOvr;
-          // Clear upgrade thresholds by team motivation
-          let motive = null;
-          if (isContender && faOvr >= 85 && gap >= (isMidSeasonWindow && faOvr >= 87 ? 2 : 3)) {
-            motive = 'CONTENDER';
-          } else if (isStruggling && faOvr >= 81 && gap >= 2) {
-            motive = 'STRUGGLING';
-          } else if (isMidSeasonWindow && faOvr >= 84 && gap >= 3) {
-            motive = 'MIDSEASON';
-          }
-          if (!motive) continue;
+          if (faOvr < 81 || gap < 2) continue;
 
-          const fee = Math.round(getPrice(fa) * (isMidSeasonWindow ? 1.0 : 1.05));
-          // Always keep at least 8억 reserve for club shop & operations
-          if (t.budget < fee + 8) continue;
+          // Mutual-need in-season fee (FA avoids sitting out a split; team never drains its treasury)
+          const fee = Math.round(getPrice(fa) * 0.92);
+          if (t.budget < fee + 14 || fee > t.budget * 0.60) continue;
 
           const weaknessBonus = Math.max(0, teamAvgOvr - curOvr) * 1.4;
-          const score = gap * 3.2 + weaknessBonus + (faOvr - 80) * 0.65 - (fee * 0.08);
+          const score = gap * 3.0 + weaknessBonus + (faOvr - 80) * 0.55 - (fee * 0.08);
           if (!bestMove || score > bestMove.score) {
-            bestMove = { role: r, cur, fa, faOvr, gap, fee, motive, score };
+            bestMove = { role: r, cur, fa, faOvr, gap, fee, score };
           }
         }
       }
 
       if (!bestMove) continue;
-      const triggerChance = bestMove.motive === 'CONTENDER'
-        ? (isMidSeasonWindow ? 0.68 : 0.45)
-        : (isMidSeasonWindow ? 0.74 : 0.50);
-      if (Math.random() > triggerChance) continue;
+      if (Math.random() > (isMidSeasonWindow ? 0.58 : 0.42)) continue;
 
-      // Commit the restrained AI in-season FA signing!
-      const { role, cur, fa, faOvr, fee, motive } = bestMove;
+      const { role, cur, fa, faOvr, fee } = bestMove;
       t.budget = Math.max(0, +(t.budget - fee).toFixed(1));
       G.freeAgents = G.freeAgents.filter(x => x.id !== fa.id);
       t.roster.filter(x => x.role === role).forEach(x => { x.isStarter = false; });
@@ -2365,13 +2357,9 @@
       signedCount++;
 
       const prevNote = cur ? ` · 기존 ${cur.name} 백업 전환` : '';
-      if (motive === 'CONTENDER') {
-        addNews('🔥 우승승부수', `${t.short}(${rank}위), 우승 도전을 위해 FA ${fa.name}(${role}·OVR ${faOvr}) 전격 영입! (${fa.contract}년 ${fee}억${prevNote})`);
-      } else if (motive === 'STRUGGLING') {
-        addNews('🚨 반등수혈', `${t.short}(${rank}위), 성적 반등을 위해 FA ${fa.name}(${role}·OVR ${faOvr}) 긴급 영입! (${fa.contract}년 ${fee}억${prevNote})`);
-      } else {
-        addNews('✍️ 미드시즌영입', `${t.short}(${rank}위), 후반기 승부수로 FA ${fa.name}(${role}·OVR ${faOvr}) 영입! (${fa.contract}년 ${fee}억${prevNote})`);
-      }
+      const tag = isMidSeasonWindow ? '✍️ 미드시즌영입' : '🚨 반등수혈';
+      const reason = isMidSeasonWindow ? '후반기 반등을 위해' : '성적 반등을 위해';
+      addNews(tag, `${t.short}(${rank}위), ${reason} 취약 포지션 FA ${fa.name}(${role}·OVR ${faOvr}) 영입! (${fa.contract}년 ${fee}억${prevNote})`);
     }
   }
 
